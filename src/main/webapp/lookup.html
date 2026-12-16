@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="vi" data-type="place" data-radius="sharp" data-buttons="arrow" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tra cứu đơn đặt phòng — Khách sạn An Tràm</title>
+<meta name="description" content="Tra cứu thông tin phòng, trạng thái xác nhận, điểm thành viên và hủy đặt phòng miễn phí trước 48 giờ bằng mã đơn và số điện thoại tại Khách sạn An Tràm, Đà Nẵng.">
+<meta name="site-kind" content="other">
+<meta name="page-type" content="place">
+<meta name="page-kind" content="place">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#eeecea">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..600&family=Hanken+Grotesk:wght@400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<style>
+:root {
+  --p-bg: #eeecea; --p-surface: #e4e1dd; --p-ink: #333231; --p-muted: #625f5b;
+  --p-accent: #5c6b54; --p-accent-ink: #ffffff; --p-action: #5c6b54; --p-action-ink: #ffffff;
+  --p-inv-bg: #333231; --p-inv-surface: #3e3d3c; --p-inv-ink: #eeecea; --p-inv-muted: #adaba9;
+  --font-display: "Newsreader", Georgia, serif;
+  --font-text: "Hanken Grotesk", system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.018em;
+}
+main.lookup-page {
+  padding: calc(var(--nav) + 40px) 0 64px;
+  min-height: calc(100svh - 84px);
+}
+.lookup-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-5);
+  flex-wrap: wrap;
+  margin-bottom: var(--s-6);
+}
+.lookup-head h1 {
+  font-size: clamp(32px, 3vw + 16px, 46px);
+  line-height: 1.12;
+  margin-bottom: var(--s-3);
+}
+.lookup-head p {
+  max-width: 58ch;
+  color: var(--ink);
+  font-size: var(--t-lead);
+}
+.lookup-panel {
+  background: var(--surface);
+  padding: var(--s-6);
+  display: grid;
+  gap: var(--s-5);
+  align-content: start;
+}
+.lookup-form {
+  display: grid;
+  gap: var(--s-4);
+}
+.lookup-form .field :is(input, textarea) {
+  background: var(--bg);
+}
+.lookup-demo {
+  border-top: 1px solid var(--line);
+  padding-top: var(--s-4);
+  font-size: var(--t-small);
+  color: var(--ink);
+}
+.lookup-demo summary {
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--ink);
+}
+.lookup-demo ul {
+  margin-top: var(--s-3);
+  display: grid;
+  gap: var(--s-2);
+  list-style: none;
+  padding: 0;
+}
+.lookup-demo button.sample-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--action);
+  font: 500 var(--t-small)/1.4 var(--font-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  text-align: left;
+}
+.lookup-result {
+  display: grid;
+  gap: var(--s-5);
+  align-content: start;
+}
+.result-card {
+  border: 1px solid var(--line-strong);
+  background: var(--bg);
+  padding: var(--s-6);
+  display: grid;
+  gap: var(--s-5);
+}
+.result-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-4);
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: var(--s-4);
+}
+.result-card__code {
+  font-family: var(--font-display);
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: var(--display-tracking);
+}
+.result-card__sub {
+  font-size: var(--t-small);
+  color: var(--muted);
+  margin-top: var(--s-1);
+}
+.status-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 var(--s-3);
+  font-size: var(--t-small);
+  font-weight: 500;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+}
+.status-tag--ok { background: #5c6b54; color: #ffffff; border-color: #5c6b54; }
+.status-tag--stay { background: #333231; color: #eeecea; border-color: #333231; }
+.status-tag--cancelled { background: #f2e4e2; color: #8c261d; border-color: #d6b2ae; }
+.rows .rows__sub { display: block; font-weight: 400; color: var(--ink); font-size: var(--t-small); }
+.policy-box {
+  background: var(--surface);
+  padding: var(--s-4);
+  font-size: var(--t-small);
+  color: var(--ink);
+  display: grid;
+  gap: var(--s-3);
+}
+.cancel-box {
+  border-top: 1px solid var(--line);
+  padding-top: var(--s-4);
+  display: grid;
+  gap: var(--s-3);
+}
+.btn--danger {
+  background: #8c261d;
+  color: #ffffff;
+  border-color: #8c261d;
+}
+.btn--danger:hover {
+  background: #6f1d16;
+  border-color: #6f1d16;
+}
+.lookup-alert {
+  padding: var(--s-3) var(--s-4);
+  font-size: var(--t-small);
+  border-left: 3px solid var(--action);
+  background: var(--surface);
+  color: var(--ink);
+}
+.lookup-alert--error {
+  border-left-color: #8c261d;
+  background: #f2e4e2;
+  color: #6f1d16;
+}
+.lookup-footer {
+  border-top: 1px solid var(--line);
+  padding: var(--s-6) 0;
+  font-size: var(--t-small);
+  color: var(--muted);
+}
+.lookup-footer .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+.lookup-footer a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 639px) {
+  .lookup-panel, .result-card { padding: var(--s-5); }
+}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Chuyển tới nội dung</a>
+    <a class="nav__logo" href="index.html"><span class="mark" data-mark="petal" aria-hidden="true"></span>Khách sạn An Tràm</a>
+    <nav class="nav__links" aria-label="Điều hướng chính">
+      <div class="nav__item"><a class="nav__link" href="index.html#rooms">Phòng</a></div>
+      <div class="nav__item"><a class="nav__link" href="index.html#services">Dịch vụ</a></div>
+      <div class="nav__item"><a class="nav__link" href="index.html#visit">Vị trí</a></div>
+      <div class="nav__item"><a class="nav__link" href="lookup.html" aria-current="page">Tra cứu đơn</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="login.html">Quản trị PMS</a>
+      <a class="btn btn--primary" href="index.html#booking">Đặt phòng<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Mở trình đơn">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top" class="lookup-page">
+  <div class="wrap">
+    <div class="lookup-head">
+      <div>
+        <h1>Tra cứu đơn đặt phòng</h1>
+        <p>Nhập mã đặt phòng và số điện thoại đã dùng khi đặt để xem trạng thái phòng, dịch vụ, điểm thành viên hoặc hủy miễn phí trước 48 giờ.</p>
+      </div>
+      <a class="link" href="index.html#booking">Tạo đơn đặt phòng mới</a>
+    </div>
+
+    <div class="grid grid--top">
+      <section class="lookup-panel span-5" aria-labelledby="lookup-form-h">
+        <h2 id="lookup-form-h" style="font-size: 24px;">Thông tin tra cứu</h2>
+        <form id="lookupForm" class="lookup-form" novalidate>
+          <div class="field">
+            <label for="l-code">Mã đặt phòng</label>
+            <input id="l-code" name="code" type="text" placeholder="Ví dụ: BK-202612-004" autocomplete="off" required aria-describedby="l-code-err">
+            <p class="field__error" id="l-code-err" hidden>Nhập mã đặt phòng được cấp khi xác nhận.</p>
+          </div>
+          <div class="field">
+            <label for="l-phone">Số điện thoại đã đặt</label>
+            <input id="l-phone" name="phone" type="tel" placeholder="Ví dụ: 0918234567" autocomplete="tel" required aria-describedby="l-phone-err">
+            <p class="field__error" id="l-phone-err" hidden>Nhập đúng số điện thoại (ít nhất 8 chữ số).</p>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn--primary" type="submit" id="lookupBtn">Tra cứu đơn<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button>
+          </div>
+          <p class="form__status" role="status" id="lookupStatus"></p>
+        </form>
+
+        <details class="lookup-demo">
+          <summary>Mã đơn mẫu có sẵn để kiểm thử nhanh</summary>
+          <ul>
+            <li><button type="button" class="sample-btn" data-sample-code="BK-202612-001" data-sample-phone="0909123456">BK-202612-001 · 0909123456 (Đang lưu trú, VIP Diamond)</button></li>
+            <li><button type="button" class="sample-btn" data-sample-code="BK-202612-004" data-sample-phone="0918234567">BK-202612-004 · 0918234567 (Đã xác nhận, trong khung 48h)</button></li>
+            <li><button type="button" class="sample-btn" data-sample-code="BK-202612-006" data-sample-phone="0935118822">BK-202612-006 · 0935118822 (Đặt qua Website, có mã giảm giá)</button></li>
+          </ul>
+        </details>
+      </section>
+
+      <section class="lookup-result span-7 start-6" id="lookupResult" aria-live="polite">
+        <div class="result-card">
+          <div class="result-card__head">
+            <div>
+              <h2 style="font-size: 24px;">Không cần tạo tài khoản</h2>
+              <p class="result-card__sub">Hồ sơ lưu trú và điểm hạng thành viên được tự động ghi nhận theo số điện thoại tại Khách sạn An Tràm.</p>
+            </div>
+          </div>
+          <ul class="rows">
+            <li><span class="rows__name">Kiểm tra xác nhận &amp; số phòng<span class="rows__sub">Xem trực tiếp hạng phòng, số phòng đã xếp và tổng tạm tính</span></span><span class="rows__value">Tức thì</span></li>
+            <li><span class="rows__name">Điểm thưởng &amp; hạng khách hàng<span class="rows__sub">Tự động cộng điểm sau mỗi lần trả phòng tại quầy lễ tân</span></span><span class="rows__value">CRM</span></li>
+            <li><span class="rows__name">Hủy miễn phí trước 48 giờ<span class="rows__sub">Tự hủy trực tuyến nếu còn từ 48 giờ trở lên trước 14:00 ngày nhận phòng</span></span><span class="rows__value">48 giờ</span></li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="lookup-footer">
+  <div class="wrap">
+    <span>&copy; 2026 Khách sạn An Tràm · Đường Võ Nguyên Giáp, quận Sơn Trà, Đà Nẵng</span>
+    <span><a href="index.html">Trang chủ</a> &nbsp; <a href="privacy.html">Bảo mật</a> &nbsp; <a href="terms.html">Điều khoản</a></span>
+  </div>
+</footer>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script src="js/lookup.js" defer></script>
+</body>
+</html>

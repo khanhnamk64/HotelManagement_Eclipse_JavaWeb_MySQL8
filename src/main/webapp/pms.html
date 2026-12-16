@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quản trị vận hành PMS — Khách sạn An Tràm</title>
+<meta name="description" content="Hệ thống quản lý vận hành 12 phân hệ Khách sạn An Tràm kết nối trực tiếp MySQL 8.0.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#eeecea">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..600&family=Hanken+Grotesk:wght@400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/pms.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+</head>
+<body>
+<div class="pms-shell">
+  <aside id="pmsSidebar" class="pms-sidebar" aria-label="Điều hướng 12 phân hệ">
+    <div class="pms-brand">
+      <a href="index.html">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Khách sạn An Tràm<small>Vận hành nội bộ</small></span>
+      </a>
+    </div>
+
+    <div class="pms-user">
+      <div id="userFullName" class="pms-user__name">Đang tải phiên...</div>
+      <div id="userRoleLabel" class="pms-user__role">—</div>
+    </div>
+
+    <nav id="pmsNav" class="pms-nav" aria-label="Danh mục phân hệ"></nav>
+
+    <div class="pms-sidebar__foot">
+      <a class="p-btn p-btn--secondary p-btn--sm p-btn--full" href="index.html">Xem trang khách hàng</a>
+      <button type="button" id="logoutBtn" class="p-btn p-btn--danger p-btn--sm p-btn--full">Đăng xuất</button>
+    </div>
+  </aside>
+
+  <div class="pms-main">
+    <header class="pms-topbar">
+      <div class="pms-topbar__left">
+        <button type="button" id="mobileMenuBtn" class="p-btn p-btn--secondary p-btn--sm mobile-menu-btn" aria-label="Mở menu">Menu</button>
+        <div>
+          <h1 id="modTitle">Quản lý đặt phòng</h1>
+          <p id="modSub" class="pms-topbar__sub">Tìm phòng trống theo ngày, đặt phòng đa kênh và theo dõi lịch giữ phòng.</p>
+        </div>
+      </div>
+      <div class="pms-topbar__actions">
+        <button type="button" id="quickRoomsBtn" class="p-btn p-btn--secondary p-btn--sm">Sơ đồ phòng (<span id="topAvailCount">0</span> trống)</button>
+        <button type="button" id="refreshStateBtn" class="p-btn p-btn--secondary p-btn--sm">Làm mới dữ liệu</button>
+      </div>
+    </header>
+
+    <section class="kpi-strip" aria-label="Chỉ số vận hành hiện tại">
+      <div class="kpi-cell">
+        <span class="kpi-cell__label">Công suất phòng</span>
+        <span id="kpiOcc" class="kpi-cell__value">0%</span>
+        <span id="kpiOccSub" class="kpi-cell__sub">0 / 12 phòng có khách</span>
+      </div>
+      <div class="kpi-cell">
+        <span class="kpi-cell__label">Giá trung bình (ADR)</span>
+        <span id="kpiAdr" class="kpi-cell__value">0 ₫</span>
+        <span class="kpi-cell__sub">Theo đơn đang ở &amp; đã trả</span>
+      </div>
+      <div class="kpi-cell">
+        <span class="kpi-cell__label">Doanh thu / phòng (RevPAR)</span>
+        <span id="kpiRevpar" class="kpi-cell__value">0 ₫</span>
+        <span class="kpi-cell__sub">ADR × tỷ lệ lấp đầy</span>
+      </div>
+      <div class="kpi-cell">
+        <span class="kpi-cell__label">Lưu trú / Chờ nhận</span>
+        <span id="kpiBookings" class="kpi-cell__value">0 / 0</span>
+        <span class="kpi-cell__sub">Đang ở / Đã xác nhận</span>
+      </div>
+      <div class="kpi-cell">
+        <span class="kpi-cell__label">Cần dọn / Bảo trì</span>
+        <span id="kpiHk" class="kpi-cell__value">0 / 0</span>
+        <span class="kpi-cell__sub">Trạng thái buồng phòng</span>
+      </div>
+      <div class="kpi-cell">
+        <span class="kpi-cell__label">Doanh thu đã thu</span>
+        <span id="kpiRev" class="kpi-cell__value">0 ₫</span>
+        <span class="kpi-cell__sub">Tổng hóa đơn đã thanh toán</span>
+      </div>
+    </section>
+
+    <main id="workspace" class="pms-workspace"></main>
+  </div>
+</div>
+
+<div id="pmsModal" class="p-modal" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
+  <div class="p-modal__dialog">
+    <div class="p-modal__head">
+      <h3 id="modalHeading">Chi tiết</h3>
+      <button type="button" id="modalCloseBtn" class="p-modal__close" aria-label="Đóng">×</button>
+    </div>
+    <div id="modalContent" class="p-modal__body"></div>
+  </div>
+</div>
+
+<div id="toastStack" class="p-toasts" aria-live="polite"></div>
+
+<script src="js/pms-app.js"></script>
+</body>
+</html>

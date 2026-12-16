@@ -1,0 +1,29 @@
+# Maven & Java build outputs
+target/
+bin/
+*.class
+*.jar
+*.war
+*.ear
+
+# Eclipse workspace / local IDE metadata
+.metadata/
+*.tmp
+*.bak
+*.swp
+*~.nib
+.recommenders/
+.apt_generated/
+.factorypath
+
+# Local database credentials (copy db.properties.example -> db.properties)
+src/main/resources/db.properties
+
+# Temporary audit/browser caches & logs
+src/main/webapp/.taste-skill/
+.taste-skill/
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="vi" data-type="place" data-radius="sharp" data-buttons="arrow" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Khách sạn An Tràm: 12 phòng bên biển Sơn Trà, Đà Nẵng</title>
+<meta name="description" content="Khách sạn 4 tầng, 12 phòng trên đường Võ Nguyên Giáp, quận Sơn Trà, Đà Nẵng. Nhận phòng từ 14:00, bữa sáng tầng 1, giá từ 850.000 ₫ mỗi đêm.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Khách sạn An Tràm: 12 phòng bên biển Sơn Trà, Đà Nẵng">
+<meta property="og:description" content="12 phòng lưu trú trên đường Võ Nguyên Giáp, quận Sơn Trà, Đà Nẵng. Giá từ 850.000 ₫ mỗi đêm.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#eeecea">
+<!-- <link rel="canonical" href="https://antramhotel.example/"> -->
+<meta name="site-kind" content="other">
+<meta name="page-type" content="place">
+<meta name="page-kind" content="place">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..600&family=Hanken+Grotesk:wght@400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<style>
+:root {
+  --p-bg: #eeecea; --p-surface: #e4e1dd; --p-ink: #333231; --p-muted: #625f5b;
+  --p-accent: #5c6b54; --p-accent-ink: #ffffff; --p-action: #5c6b54; --p-action-ink: #ffffff;
+  --p-inv-bg: #333231; --p-inv-surface: #3e3d3c; --p-inv-ink: #eeecea; --p-inv-muted: #adaba9;
+  --p-inv-accent: #eeecea; --p-inv-accent-ink: #333231; --p-inv-action: #eeecea; --p-inv-action-ink: #333231;
+  --font-display: "Newsreader", Georgia, serif;
+  --font-text: "Hanken Grotesk", system-ui, sans-serif;
+  --display-weight: 400;
+  --display-tracking: -0.018em;
+}
+/* picture-develops: right column of Visit, matching the visit column height */
+.develop { margin: 0; overflow: hidden; height: min(480px, var(--pl-room)); background: var(--surface); }
+.develop > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (min-width: 1024px) {
+  #visit .visit { display: flex; flex-direction: column; gap: var(--s-4); height: 100%; }
+  #visit .visit__cols { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+  #visit .visit__rows { margin-top: auto; }
+}
+@media (min-width: 640px) and (max-width: 1023px) { .develop { height: auto; aspect-ratio: 16 / 9; } }
+@media (max-width: 639px) {
+  .develop { height: auto; aspect-ratio: 16 / 9; }
+  #visit .visit { gap: var(--s-3); }
+  #visit .visit__rows li { padding-block: var(--s-2); }
+}
+
+/* rooms side layout: head + 3 portrait tiles (equal row height) + 2 remaining room rows merged below */
+.rooms-head { display: flex; flex-direction: column; gap: var(--s-4); }
+.rooms-head p { color: var(--ink); font-size: var(--t-body); }
+@media (min-width: 1024px) {
+  .rooms-head { height: 100%; }
+  .rooms-head .rooms-head__end { margin-top: auto; }
+}
+#rooms .tile__media { aspect-ratio: 4 / 5; }
+.rooms-more { margin-top: var(--s-6); }
+@media (min-width: 640px) and (max-width: 1023px) {
+  #rooms .grid > .tile { grid-column: auto / span 4; }
+  #rooms .rooms-more { margin-top: var(--s-5); }
+}
+@media (max-width: 639px) {
+  #rooms { --hm: 2; }
+  #rooms .grid > .tile { grid-column: 1 / -1; }
+  #rooms .tile__media { aspect-ratio: 4 / 3; }
+}
+
+/* offer pair photographs */
+.pair-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gutter); align-self: start; }
+.pair-photos__item { display: block; overflow: hidden; aspect-ratio: 4 / 5; }
+.pair-photos__item > img { width: 100%; height: 100%; object-fit: cover; }
+@media (min-width: 640px) and (max-width: 1023px) {
+  #services .svc-col { grid-column: auto / span 6; }
+  .pair-photos__item { aspect-ratio: 4 / 3; }
+}
+@media (max-width: 639px) {
+  #services { --hm: 2; }
+  .pair-photos { grid-template-columns: 1fr; }
+  .pair-photos__item { aspect-ratio: 4 / 3; }
+}
+
+/* place detail strip: four 4:5 frames on desktop, 2x2 on tablet and phone */
+.strip-tile { display: block; overflow: hidden; aspect-ratio: 4 / 5; }
+.strip-tile > img { width: 100%; height: 100%; object-fit: cover; }
+@media (min-width: 640px) and (max-width: 1023px) {
+  #place .grid > .strip-tile { grid-column: auto / span 6; aspect-ratio: 4 / 3; }
+}
+@media (max-width: 639px) {
+  #place .grid > .strip-tile { grid-column: auto / span 6; aspect-ratio: 1 / 1; }
+}
+
+/* offer rows small note at 16px ink (7:1+ contrast) */
+.rows .rows__sub { display: block; font-weight: 400; color: var(--ink); font-size: var(--t-body); }
+.group-label { margin-bottom: var(--s-3); color: var(--ink); }
+
+/* booking panel + room photograph aside */
+.booking-panel { background: var(--surface); padding: var(--s-6); }
+.booking-aside { display: flex; flex-direction: column; gap: var(--s-5); }
+.booking-photo { margin: 0; overflow: hidden; flex: 1 1 280px; min-height: 280px; }
+.booking-photo > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.avail-line { font-size: var(--t-small); color: var(--ink); font-weight: 500; }
+@media (max-width: 1023px) {
+  .booking-photo { flex: none; min-height: 0; aspect-ratio: 3 / 2; }
+}
+@media (max-width: 639px) {
+  #booking { --hm: 2; }
+  .booking-panel { padding: var(--s-5); }
+  .booking-photo { aspect-ratio: 5 / 4; }
+}
+
+/* colour-band close-word contrast, Vietnamese diacritic clearance & white petal mark */
+footer.closing.ground-brand { --accent: var(--p-accent-ink); --muted: color-mix(in oklab, var(--p-accent-ink) 92%, var(--p-accent)); }
+footer.closing.ground-brand .close__word { color: var(--ink); font-size: clamp(56px, 11vw, 156px); line-height: 1.06; overflow: visible; }
+footer.closing.ground-brand .footer__col h3 { color: var(--muted); }
+footer.closing.ground-brand .footer__legal a { color: var(--ink); }
+.legal-links { display: inline-flex; gap: var(--s-4); }
+@media (max-width: 639px) {
+  .footer__legal { gap: var(--s-2) var(--s-5); }
+  .footer__legal > span:first-child { flex-basis: 100%; }
+}
+</style>
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/picture-develops/moment.js">
+</head>
+<body>
+<!-- type: place
+     deal: palette three-stones (stone ground and muted olive accent answer coastal walls, timber and tram trees of Son Tra),
+           type newsreader (place serif pairing with full Vietnamese subset for lang="vi"; switched from fraunces whose Figtree lacks vietnamese glyphs),
+           hero place (never dealt), nav nav-cards, footer footer-columns, close close-word (type moment name),
+           rhythm colour-band, buttons arrow, mark petal, offer pair, place strip, rooms side
+     moments: picture-develops (film) on #visit terrace photograph -->
+
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Chuyển tới nội dung</a>
+    <a class="nav__logo" href="#top"><span class="mark" data-mark="petal" aria-hidden="true"></span>Khách sạn An Tràm</a>
+    <nav class="nav__links" aria-label="Điều hướng chính">
+      <div class="nav__item">
+        <a class="nav__link" href="#rooms">Phòng <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-4">
+              <p class="t-label">Phòng tiêu chuẩn &amp; hướng phố</p>
+              <a href="#booking" data-select-room="1">Standard Phố<span>26 m² · từ 850.000 ₫/đêm</span></a>
+              <a href="#booking" data-select-room="2">Superior Ban Công<span>32 m² · từ 1.250.000 ₫/đêm</span></a>
+            </div>
+            <div class="menu-col span-4">
+              <p class="t-label">Phòng hướng biển &amp; gia đình</p>
+              <a href="#booking" data-select-room="3">Deluxe Hướng Biển<span>42 m² · từ 1.850.000 ₫/đêm</span></a>
+              <a href="#booking" data-select-room="4">Suite Gia Đình<span>64 m² · từ 3.200.000 ₫/đêm</span></a>
+            </div>
+            <div class="menu-col span-4">
+              <p class="t-label">Tầng thượng</p>
+              <a href="#booking" data-select-room="5">Suite Sân Hiên Tầng 4<span>78 m² · từ 4.600.000 ₫/đêm</span></a>
+              <a href="#rooms">Xem bảng phòng và giá<span>Tất cả 12 phòng trên 4 tầng</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#services">Dịch vụ</a></div>
+      <div class="nav__item"><a class="nav__link" href="#place">Không gian</a></div>
+      <div class="nav__item"><a class="nav__link" href="#visit">Vị trí</a></div>
+      <div class="nav__item"><a class="nav__link" href="lookup.html">Tra cứu đơn</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="login.html">Quản trị PMS</a>
+      <a class="btn btn--primary" href="#booking">Đặt phòng<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Mở trình đơn">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <!-- SCREEN 1: PLACE HERO -->
+  <section class="hero hero--place" data-enter aria-labelledby="hero-h">
+    <img class="hero__bg" data-phone-fill src="assets/img/photo-f201703820-1280.jpg" srcset="assets/img/photo-f201703820-500.jpg 500w, assets/img/photo-f201703820-960.jpg 960w, assets/img/photo-f201703820-1280.jpg 1280w" sizes="(max-width: 639px) 188vw, 100vw" width="1280" height="853" alt="Phòng ngủ hướng biển với cửa kính trượt mở ra ban công gỗ và bồn tắm nhìn ra vịnh" style="--ly-pos: 50% 52%" fetchpriority="high" decoding="async" data-source="stand-in" data-subject="stand-in">
+    <div class="wrap">
+      <div class="hero-text">
+        <div class="hero__text">
+          <h1 id="hero-h">Khách sạn An Tràm, Sơn Trà</h1>
+          <p class="hero__lead">12 phòng trên đường Võ Nguyên Giáp. Nhận phòng từ 14:00, giá từ 850.000 ₫.</p>
+          <div class="btn-row">
+            <a class="btn btn--primary" href="#booking">Đặt phòng<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: VISIT (6/6 split + dealt picture-develops film moment) -->
+  <section class="section" id="visit" data-place="visit" aria-labelledby="visit-h">
+    <div class="wrap grid">
+      <div class="visit span-6">
+        <div class="visit__head">
+          <h2 id="visit-h">Vị trí Khách sạn An Tràm</h2>
+        </div>
+        <div class="visit__cols">
+          <div class="visit__col stack-4">
+            <address class="visit__address">Đường Võ Nguyên Giáp<br>Quận Sơn Trà, Đà Nẵng</address>
+            <p><a class="link" href="https://www.openstreetmap.org/search?query=Vo%20Nguyen%20Giap%20Son%20Tra%20Da%20Nang" target="_blank" rel="noopener">Chỉ đường</a></p>
+          </div>
+          <div class="visit__col">
+            <dl class="hours">
+              <dt>Lễ tân</dt><dd>Trực 24/24</dd>
+              <dt>Nhận phòng</dt><dd>Từ 14:00</dd>
+              <dt>Trả phòng</dt><dd>Trước 12:00</dd>
+              <dt>Bữa sáng</dt><dd>06:30 – 09:30</dd>
+            </dl>
+          </div>
+        </div>
+        <ul class="visit__rows">
+          <li><span>Chính sách hủy</span><span>Miễn phí trước 48 giờ</span></li>
+          <li><span>Sân bay Đà Nẵng</span><span>Cách 15 phút đi xe</span></li>
+        </ul>
+      </div>
+      <figure class="develop span-6 start-7" data-moment="picture-develops">
+        <img src="assets/img/photo-f184662445-960.jpg" srcset="assets/img/photo-f184662445-500.jpg 500w, assets/img/photo-f184662445-960.jpg 960w" sizes="(max-width: 1023px) 100vw, 50vw" width="960" height="575" alt="Ban công đá và lan can gỗ nhìn qua hàng dừa ra bờ biển nắng sáng" loading="lazy" decoding="async" data-source="stand-in" data-subject="stand-in">
+      </figure>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: ROOMS (dealt side layout + 2 remaining room categories in rows below so all 5 appear once) -->
+  <section class="section" id="rooms" aria-labelledby="rooms-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="rooms-head span-3">
+          <h2 id="rooms-h">Phòng và giá</h2>
+          <p>Bữa sáng phục vụ 06:30 đến 09:30 tại tầng 1. Năm hạng phòng từ 26 m² đến 78 m² trên bốn tầng.</p>
+          <p class="rooms-head__end"><a class="link" href="#booking">Chọn ngày đặt phòng</a></p>
+        </div>
+
+        <a class="tile span-3" href="#booking" data-select-room="1">
+          <div class="tile__media">
+            <img src="assets/img/photo-m61856012-600.jpg" width="600" height="400" alt="Đầu giường gỗ sáng cùng gối vải lanh kẻ sọc cạnh ánh nắng cửa sổ" loading="lazy" decoding="async" data-source="library-057" data-subject="detail" style="object-position: 65% 55%">
+          </div>
+          <div class="tile__head">
+            <h3>Phòng Standard</h3>
+            <span class="tile__price">850.000 ₫</span>
+          </div>
+          <p class="tile__facts">26 m² · 2 người lớn · Tầng 1</p>
+        </a>
+
+        <a class="tile span-3" href="#booking" data-select-room="3">
+          <div class="tile__media">
+            <img src="assets/img/photo-f187101691-960.jpg" srcset="assets/img/photo-f187101691-500.jpg 500w, assets/img/photo-f187101691-960.jpg 960w" sizes="(max-width: 639px) 100vw, 25vw" width="960" height="1433" alt="Giường ngủ phủ ga trắng nhiều gối sát rèm cửa đón ánh sáng ban ngày" loading="lazy" decoding="async" data-source="stand-in" data-subject="stand-in">
+          </div>
+          <div class="tile__head">
+            <h3>Phòng Deluxe Biển</h3>
+            <span class="tile__price">1.850.000 ₫</span>
+          </div>
+          <p class="tile__facts">42 m² · 3 người lớn · Bồn tắm nằm</p>
+        </a>
+
+        <a class="tile span-3" href="#booking" data-select-room="4">
+          <div class="tile__media">
+            <img src="assets/img/photo-m61847874-600.jpg" width="600" height="480" alt="Đầu giường gỗ nâu trầm và chăn vải lanh màu xám đá cạnh tường ván sáng" loading="lazy" decoding="async" data-source="library-057" data-subject="detail" style="object-position: 70% 60%">
+          </div>
+          <div class="tile__head">
+            <h3>Phòng Suite Gia Đình</h3>
+            <span class="tile__price">3.200.000 ₫</span>
+          </div>
+          <p class="tile__facts">64 m² · 4 người lớn · 2 phòng ngủ</p>
+        </a>
+      </div>
+
+      <div class="grid rooms-more">
+        <ul class="rows span-6">
+          <li><span class="rows__name">Superior Ban Công<span class="rows__sub">32 m² · Ban công hướng phố Sơn Trà · Cuối tuần 1.450.000 ₫</span></span><span class="rows__value">1.250.000 ₫</span></li>
+        </ul>
+        <ul class="rows span-6 start-7">
+          <li><span class="rows__name">Suite Sân Hiên Tầng 4<span class="rows__sub">78 m² · Sân hiên riêng hướng biển · Cuối tuần 5.400.000 ₫</span></span><span class="rows__value">4.600.000 ₫</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 4: OFFER / SERVICES & BREAKFAST (dealt pair composition) -->
+  <section class="section" id="services" aria-labelledby="services-h">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <div>
+          <h2 id="services-h">Bữa sáng và dịch vụ</h2>
+          <p>Đặt trước cùng phòng hoặc gọi trực tiếp qua quầy lễ tân trong thời gian lưu trú.</p>
+        </div>
+        <a class="link" href="#booking">Ghi chú khi đặt phòng</a>
+      </div>
+      <div class="grid grid--top">
+        <div class="span-3 svc-col">
+          <p class="t-label group-label">Nhà hàng tầng 1</p>
+          <ul class="rows">
+            <li><span class="rows__name">Bữa sáng tự chọn<span class="rows__sub">Phục vụ 06:30 – 09:30</span></span><span class="rows__value">220.000 ₫</span></li>
+            <li><span class="rows__name">Set hải sản tại phòng<span class="rows__sub">Đặt trước 60 phút</span></span><span class="rows__value">680.000 ₫</span></li>
+            <li><span class="rows__name">Cà phê phin sáng<span class="rows__sub">Rang xay Sơn Trà</span></span><span class="rows__value">65.000 ₫</span></li>
+          </ul>
+        </div>
+        <div class="span-3 svc-col">
+          <p class="t-label group-label">Dịch vụ lưu trú</p>
+          <ul class="rows">
+            <li><span class="rows__name">Giặt ủi nhanh<span class="rows__sub">Trả trong 4 giờ, mỗi kg</span></span><span class="rows__value">110.000 ₫</span></li>
+            <li><span class="rows__name">Massage thảo dược<span class="rows__sub">90 phút tại tầng 2</span></span><span class="rows__value">550.000 ₫</span></li>
+            <li><span class="rows__name">Xe 7 chỗ sân bay<span class="rows__sub">Một chiều sân bay</span></span><span class="rows__value">350.000 ₫</span></li>
+          </ul>
+        </div>
+        <div class="pair-photos span-6 start-7">
+          <a class="pair-photos__item m-zoom" href="#booking">
+            <img src="assets/img/photo-m61665613-960.jpg" srcset="assets/img/photo-m61665613-500.jpg 500w, assets/img/photo-m61665613-960.jpg 960w" sizes="(max-width: 639px) 100vw, 25vw" width="960" height="1433" alt="Bình sữa tươi cùng bát trái cây và ngũ cốc đặt trên đế bần cạnh cửa sổ sáng" loading="lazy" decoding="async" data-source="library-057" data-subject="breakfast">
+          </a>
+          <a class="pair-photos__item m-zoom" href="#booking">
+            <img src="assets/img/photo-m150619721-500.jpg" srcset="assets/img/photo-m150619721-500.jpg 500w" sizes="(max-width: 639px) 100vw, 25vw" width="500" height="769" alt="Bánh mì lát trong bát gốm xanh cùng phần bơ tươi trên đĩa gốm sẫm" loading="lazy" decoding="async" data-source="library-057" data-subject="breakfast">
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 5: THE PLACE (dealt strip composition) -->
+  <section class="section" id="place" aria-labelledby="place-h">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <div>
+          <h2 id="place-h">Bốn tầng tại Sơn Trà</h2>
+          <p>Mười hai phòng lưu trú dùng vật liệu gỗ sậm, vải lanh và đá mài, đi bộ vài phút ra bãi biển Mỹ Khê.</p>
+        </div>
+        <a class="link" href="#visit">Xem đường đi và giờ nhận phòng</a>
+      </div>
+      <div class="grid">
+        <a class="strip-tile m-zoom span-3" href="#rooms">
+          <img src="assets/img/photo-m61777177-600.jpg" srcset="assets/img/photo-m61777177-500.jpg 360w, assets/img/photo-m61777177-600.jpg 600w" sizes="(max-width: 639px) 165px, 580px" width="600" height="390" alt="Chồng chăn len dệt tông xanh ô liu và xám đá xếp gọn trên bàn gỗ sẫm" loading="lazy" decoding="async" data-source="library-057" data-subject="detail" style="object-position: 45% 50%">
+        </a>
+        <a class="strip-tile m-zoom span-3" href="#rooms">
+          <img src="assets/img/photo-m61880133-960.jpg" srcset="assets/img/photo-m61880133-500.jpg 500w, assets/img/photo-m61880133-960.jpg 960w" sizes="(max-width: 639px) 50vw, 25vw" width="960" height="1455" alt="Góc ngồi cạnh cửa sổ rèm trắng cùng đèn bàn nhỏ và gối tựa" loading="lazy" decoding="async" data-source="library-057" data-subject="detail">
+        </a>
+        <a class="strip-tile m-zoom span-3" href="#rooms">
+          <img src="assets/img/photo-d88-960.jpg" srcset="assets/img/photo-d88-500.jpg 500w, assets/img/photo-d88-960.jpg 960w" sizes="(max-width: 639px) 50vw, 25vw" width="960" height="1315" alt="Đèn bàn gốm màu kem dưới nắng chiều đổ bóng lên tường sơn nhám" loading="lazy" decoding="async" data-source="library-057" data-subject="detail">
+        </a>
+        <a class="strip-tile m-zoom span-3" href="#visit">
+          <img src="assets/img/photo-f198790824-600.jpg" srcset="assets/img/photo-f198790824-500.jpg 360w, assets/img/photo-f198790824-600.jpg 600w" sizes="(max-width: 639px) 165px, 580px" width="600" height="399" alt="Góc bàn ghế dưới bóng cây và dù trắng hướng ra bờ biển nắng nhẹ" loading="lazy" decoding="async" data-source="stand-in" data-subject="stand-in">
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 6: LIVE MYSQL BOOKING FORM + ROOM PHOTOGRAPH & BOOKING TERMS -->
+  <section class="section" id="booking" aria-labelledby="booking-h">
+    <div class="wrap">
+      <div class="section-head section-head--split">
+        <div>
+          <h2 id="booking-h">Đặt phòng trực tuyến</h2>
+          <p>Yêu cầu được lưu thẳng vào lịch phòng lễ tân và kiểm tra phòng trống theo ngày.</p>
+        </div>
+        <a class="link" href="lookup.html">Tra cứu hoặc hủy đơn đã đặt</a>
+      </div>
+
+      <div class="grid">
+        <div class="booking-panel span-6">
+          <form id="publicBookingForm" class="form" action="mailto:datphong@antramhotel.example" method="post" data-endpoint="/HotelManagementWeb/api/public/book" data-fix="Còn {n} thông tin cần điền đúng." data-sending="Đang lưu đơn đặt phòng..." data-sent="Đơn đặt phòng đã được ghi nhận vào hệ thống lễ tân Khách sạn An Tràm. Nhân viên xác nhận trong ngày." data-failed="Không kết nối được máy chủ đặt phòng. Thông tin bạn đã nhập vẫn giữ nguyên." novalidate>
+            <div class="field">
+              <label for="f-room">Hạng phòng</label>
+              <select id="f-room" name="roomTypeId" required aria-describedby="f-room-err">
+                <option value="1">Standard Phố (850.000 ₫)</option>
+                <option value="2">Superior Ban Công (1.250.000 ₫)</option>
+                <option value="3">Deluxe Hướng Biển (1.850.000 ₫)</option>
+                <option value="4">Suite Gia Đình (3.200.000 ₫)</option>
+                <option value="5">Suite Sân Hiên (4.600.000 ₫)</option>
+              </select>
+              <p class="field__error" id="f-room-err" hidden>Chọn một hạng phòng.</p>
+            </div>
+            <div class="field">
+              <label for="f-adults">Số khách</label>
+              <input id="f-adults" name="adults" type="text" inputmode="numeric" value="2" pattern="[1-6]" autocomplete="off" required aria-describedby="f-adults-err">
+              <p class="field__error" id="f-adults-err" hidden>Nhập số khách từ 1 đến 6.</p>
+            </div>
+            <div class="field">
+              <label for="f-checkin">Ngày nhận phòng</label>
+              <input id="f-checkin" name="checkIn" type="text" value="2026-12-15" pattern="\d{4}-\d{2}-\d{2}" autocomplete="off" required aria-describedby="f-checkin-err">
+              <p class="field__error" id="f-checkin-err" hidden>Nhập ngày theo dạng YYYY-MM-DD, ví dụ 2026-12-15.</p>
+            </div>
+            <div class="field">
+              <label for="f-checkout">Ngày trả phòng</label>
+              <input id="f-checkout" name="checkOut" type="text" value="2026-12-17" pattern="\d{4}-\d{2}-\d{2}" autocomplete="off" required aria-describedby="f-checkout-err">
+              <p class="field__error" id="f-checkout-err" hidden>Nhập ngày trả phòng theo dạng YYYY-MM-DD.</p>
+            </div>
+            <div class="field">
+              <label for="f-name">Họ và tên</label>
+              <input id="f-name" name="fullName" type="text" autocomplete="name" required aria-describedby="f-name-err">
+              <p class="field__error" id="f-name-err" hidden>Nhập họ và tên người đặt phòng.</p>
+            </div>
+            <div class="field">
+              <label for="f-phone">Số điện thoại</label>
+              <input id="f-phone" name="phone" type="tel" autocomplete="tel" required aria-describedby="f-phone-err">
+              <p class="field__error" id="f-phone-err" hidden>Nhập số điện thoại để lễ tân liên hệ xác nhận.</p>
+            </div>
+            <div class="btn-row">
+              <button class="btn btn--primary" type="submit">Đặt phòng<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button>
+            </div>
+            <p class="form__status" role="status" data-form-status></p>
+            <p class="avail-line" id="liveAvailNote">Hệ thống tự kiểm tra phòng trống khi bạn chọn ngày.</p>
+          </form>
+        </div>
+
+        <div class="booking-aside span-6 start-7">
+          <figure class="booking-photo">
+            <img src="assets/img/photo-f146824879-960.jpg" srcset="assets/img/photo-f146824879-500.jpg 500w, assets/img/photo-f146824879-960.jpg 960w" sizes="(max-width: 1023px) 100vw, 50vw" width="960" height="659" alt="Phòng đôi sáng ánh nắng với đầu giường gỗ sẫm, ga trắng và tủ gỗ sồi cạnh cửa sổ" loading="lazy" decoding="async" data-source="stand-in" data-subject="stand-in">
+          </figure>
+          <ul class="rows">
+            <li><span class="rows__name">Xác nhận và đổi lịch<span class="rows__sub">Gọi xác nhận trong ngày, miễn phí hủy trước 48 giờ</span></span><span class="rows__value">48 giờ</span></li>
+            <li><span class="rows__name">Thuế VAT và cuối tuần<span class="rows__sub">Xuất hóa đơn GTGT cho đoàn; giá cuối tuần áp dụng T6 – T7</span></span><span class="rows__value">VAT 8%</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- SCREEN 7: FOOTER.CLOSING (dealt colour-band + close-word + footer-columns) -->
+<footer class="footer closing ground-brand" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div>
+          <h2 id="close-h">Ở lại bên biển Sơn Trà</h2>
+          <p class="t-lead">Lễ tân trực 24/24 trên đường Võ Nguyên Giáp, quận Sơn Trà, Đà Nẵng.</p>
+        </div>
+        <a class="btn btn--primary" href="#booking">Đặt phòng<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      </div>
+      <p class="close__word" aria-hidden="true">An Tràm</p>
+    </div>
+
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><span class="mark" data-mark="petal" aria-hidden="true"></span>Khách sạn An Tràm</a>
+          <p class="footer__lede">12 phòng lưu trú trên đường Võ Nguyên Giáp, quận Sơn Trà, Đà Nẵng.</p>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>Phòng</h3>
+          <ul>
+            <li><a href="#rooms">Standard Phố</a></li>
+            <li><a href="#rooms">Deluxe Hướng Biển</a></li>
+            <li><a href="#rooms">Suite Gia Đình</a></li>
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>Dịch vụ</h3>
+          <ul>
+            <li><a href="#services">Bữa sáng tầng 1</a></li>
+            <li><a href="#services">Massage thảo dược</a></li>
+            <li><a href="#services">Đưa đón sân bay</a></li>
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>Khách sạn</h3>
+          <ul>
+            <li><a href="#visit">Vị trí &amp; giờ mở cửa</a></li>
+            <li><a href="#place">Bốn tầng An Tràm</a></li>
+            <li><a href="#booking">Đặt phòng</a></li>
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>Hệ thống</h3>
+          <ul>
+            <li><a href="lookup.html">Tra cứu đơn đặt phòng</a></li>
+            <li><a href="login.html">Quản trị PMS</a></li>
+            <li><a href="https://www.openstreetmap.org/search?query=Vo%20Nguyen%20Giap%20Son%20Tra%20Da%20Nang" target="_blank" rel="noopener">Chỉ đường</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer__legal">
+        <span>&copy; 2026 Khách sạn An Tràm</span>
+        <span class="legal-links"><a href="privacy.html">Bảo mật</a><a href="terms.html">Điều khoản</a></span>
+        <div class="socials"></div>
+        <a class="credits" href="credits.html">Photographs via Wikimedia Commons</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<nav class="actionbar" aria-label="Thao tác nhanh">
+  <a class="btn btn--primary" href="#booking">Đặt phòng</a>
+</nav>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+<script src="js/guest-booking.js" defer></script>
+</body>
+</html>

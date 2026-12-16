@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Đăng nhập hệ thống quản lý — Khách sạn An Tràm</title>
+<meta name="description" content="Cổng đăng nhập nội bộ cho lễ tân, buồng phòng, kế toán và quản trị Khách sạn An Tràm.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#eeecea">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..600&family=Hanken+Grotesk:wght@400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/pms.css">
+</head>
+<body>
+<div class="login-shell">
+  <aside class="login-aside">
+    <a class="login-aside__brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>Khách sạn An Tràm</span>
+    </a>
+    <div class="login-aside__body">
+      <h1>Hệ thống quản lý vận hành 12 phân hệ</h1>
+      <p>Kết nối trực tiếp cơ sở dữ liệu MySQL 8.0 cho quầy lễ tân, buồng phòng, kế toán và ban quản lý. Mọi đơn đặt phòng từ trang khách hàng đổ thẳng vào lịch phòng.</p>
+    </div>
+    <div class="login-aside__meta">
+      <span>Đường Võ Nguyên Giáp, quận Sơn Trà, Đà Nẵng</span>
+      <a href="index.html" style="text-decoration:underline;text-underline-offset:4px;">Về trang khách hàng</a>
+    </div>
+  </aside>
+
+  <main class="login-main">
+    <div class="login-card">
+      <div>
+        <h2>Đăng nhập nội bộ</h2>
+        <p class="muted" style="margin-top:6px;">Sử dụng tài khoản nhân viên được cấp quyền trong hệ thống.</p>
+      </div>
+
+      <form id="loginForm" class="p-form p-form--1" novalidate>
+        <div class="p-field">
+          <label for="username">Tên đăng nhập</label>
+          <input id="username" name="username" type="text" autocomplete="username" required aria-describedby="usernameErr">
+          <p class="p-field__err" id="usernameErr" hidden>Nhập tên đăng nhập nhân viên.</p>
+        </div>
+
+        <div class="p-field">
+          <label for="password">Mật khẩu</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required aria-describedby="passwordErr">
+          <p class="p-field__err" id="passwordErr" hidden>Nhập mật khẩu tài khoản.</p>
+        </div>
+
+        <p class="p-field__err" id="formErr" role="alert" hidden></p>
+
+        <button class="p-btn p-btn--primary p-btn--full" type="submit" id="loginBtn" style="height:44px;">Đăng nhập vào PMS</button>
+      </form>
+
+      <details class="accounts-box">
+        <summary>Tài khoản mẫu phân quyền (phục vụ kiểm thử đồ án)</summary>
+        <div class="accounts-list">
+          <div class="account-row">
+            <span><strong>admin</strong> / admin123 — Quản trị viên (12 phân hệ)</span>
+            <button type="button" data-fill="admin:admin123">Điền</button>
+          </div>
+          <div class="account-row">
+            <span><strong>quanly01</strong> / quanly123 — Quản lý khách sạn</span>
+            <button type="button" data-fill="quanly01:quanly123">Điền</button>
+          </div>
+          <div class="account-row">
+            <span><strong>letan01</strong> / letan123 — Lễ tân (Front Desk)</span>
+            <button type="button" data-fill="letan01:letan123">Điền</button>
+          </div>
+          <div class="account-row">
+            <span><strong>buongphong01</strong> / bp123 — Buồng phòng</span>
+            <button type="button" data-fill="buongphong01:bp123">Điền</button>
+          </div>
+          <div class="account-row">
+            <span><strong>ketoan01</strong> / kt123 — Kế toán &amp; Báo cáo</span>
+            <button type="button" data-fill="ketoan01:kt123">Điền</button>
+          </div>
+        </div>
+      </details>
+    </div>
+  </main>
+</div>
+
+<script>
+const form = document.getElementById('loginForm');
+const uInput = document.getElementById('username');
+const pInput = document.getElementById('password');
+const uErr = document.getElementById('usernameErr');
+const pErr = document.getElementById('passwordErr');
+const formErr = document.getElementById('formErr');
+const btn = document.getElementById('loginBtn');
+
+document.querySelectorAll('[data-fill]').forEach(b => {
+  b.addEventListener('click', () => {
+    const [u, p] = b.dataset.fill.split(':');
+    uInput.value = u;
+    pInput.value = p;
+    uErr.hidden = pErr.hidden = formErr.hidden = true;
+    uInput.removeAttribute('aria-invalid');
+    pInput.removeAttribute('aria-invalid');
+    uInput.focus();
+  });
+});
+
+// Kiem tra neu da dang nhap san
+fetch('api/pms/auth/me').then(r => { if (r.ok) location.href = 'pms.html'; }).catch(() => {});
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  uErr.hidden = pErr.hidden = formErr.hidden = true;
+  uInput.removeAttribute('aria-invalid');
+  pInput.removeAttribute('aria-invalid');
+
+  let firstBad = null;
+  if (!uInput.value.trim()) {
+    uErr.hidden = false;
+    uInput.setAttribute('aria-invalid', 'true');
+    firstBad = firstBad || uInput;
+  }
+  if (!pInput.value) {
+    pErr.hidden = false;
+    pInput.setAttribute('aria-invalid', 'true');
+    firstBad = firstBad || pInput;
+  }
+  if (firstBad) { firstBad.focus(); return; }
+
+  btn.disabled = true;
+  btn.textContent = 'Đang xác thực...';
+  try {
+    const res = await fetch('api/pms/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: uInput.value.trim(), password: pInput.value })
+    });
+    const data = await res.json();
+    if (!res.ok || data.status !== 'success') {
+      formErr.textContent = data.message || 'Tên đăng nhập hoặc mật khẩu không đúng.';
+      formErr.hidden = false;
+      pInput.focus();
+      return;
+    }
+    location.href = 'pms.html';
+  } catch (err) {
+    formErr.textContent = 'Không kết nối được máy chủ Tomcat. Kiểm tra máy chủ đã khởi chạy chưa.';
+    formErr.hidden = false;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Đăng nhập vào PMS';
+  }
+});
+</script>
+</body>
+</html>
