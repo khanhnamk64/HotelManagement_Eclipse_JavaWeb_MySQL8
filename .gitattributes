@@ -1,0 +1,15 @@
+# Dong bo ky tu xuong dong giua Windows va macOS/Linux khi lam viec nhom
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Tep nhi phan
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.jar binary
+*.war binary

@@ -2,6 +2,8 @@ package com.hotel.config;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -24,7 +26,7 @@ public class DBConnection {
     static {
         try (InputStream is = DBConnection.class.getClassLoader().getResourceAsStream("db.properties")) {
             if (is != null) {
-                PROPS.load(is);
+                PROPS.load(new InputStreamReader(is, StandardCharsets.UTF_8));
             }
         } catch (IOException ignored) {
             // Su dung gia tri mac dinh khi khong doc duoc db.properties

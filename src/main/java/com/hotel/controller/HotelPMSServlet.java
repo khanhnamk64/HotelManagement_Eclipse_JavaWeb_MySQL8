@@ -364,16 +364,32 @@ public class HotelPMSServlet extends HttpServlet {
         }
     }
 
-    private void streamRealSqlBackup(HttpServletRequest req, HttpServletResponse resp, Map<String, Object> user) throws IOException {
-        File dumpBin = new File(DBConnection.getMysqlDumpPath());
-        if (!dumpBin.exists()) {
-            JsonUtil.sendError(resp, HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
-                    "Không tìm thấy mysqldump.exe tại " + dumpBin.getPath());
-            return;
+    private String resolveMysqlDumpExecutable() {
+        String configured = DBConnection.getMysqlDumpPath();
+        String[] candidates = {
+                configured,
+                "C:/Program Files/MySQL/MySQL Server 8.0/bin/mysqldump.exe",
+                "C:/Program Files/MySQL/MySQL Server 8.4/bin/mysqldump.exe",
+                "D:/Program Files/MySQL/MySQL Server 8.0/bin/mysqldump.exe",
+                "D:/Program Files/MySQL/MySQL Server 8.4/bin/mysqldump.exe",
+                "C:/xampp/mysql/bin/mysqldump.exe",
+                "/opt/homebrew/bin/mysqldump",
+                "/usr/local/mysql/bin/mysqldump",
+                "/usr/bin/mysqldump"
+        };
+        for (String c : candidates) {
+            if (c != null && !c.isBlank() && new File(c).isFile()) {
+                return new File(c).getAbsolutePath();
+            }
         }
+        return "mysqldump";
+    }
+
+    private void streamRealSqlBackup(HttpServletRequest req, HttpServletResponse resp, Map<String, Object> user) throws IOException {
+        String dumpCmd = resolveMysqlDumpExecutable();
         String fileName = "hotel_pms_db_backup_" + LocalDate.now() + ".sql";
         ProcessBuilder pb = new ProcessBuilder(
-                dumpBin.getAbsolutePath(),
+                dumpCmd,
                 "-u" + DBConnection.getJdbcUser(),
                 "-p" + DBConnection.getJdbcPass(),
                 "--default-character-set=utf8mb4",
@@ -381,7 +397,14 @@ public class HotelPMSServlet extends HttpServlet {
                 "--triggers",
                 DBConnection.getDatabaseName()
         );
-        Process proc = pb.start();
+        Process proc;
+        try {
+            proc = pb.start();
+        } catch (IOException e) {
+            JsonUtil.sendError(resp, HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+                    "Không tìm thấy mysqldump. Hãy cập nhật db.mysqldump trong src/main/resources/db.properties.");
+            return;
+        }
         resp.setContentType("application/sql;charset=UTF-8");
         resp.setHeader("Content-Disposition", "attachment; filename=\"" + fileName + "\"");
         try (InputStream in = proc.getInputStream(); OutputStream out = resp.getOutputStream()) {

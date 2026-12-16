@@ -15,6 +15,9 @@ bin/
 .recommenders/
 .apt_generated/
 .factorypath
+# Cau hinh runtime Tomcat & m2e rieng tren tung may thanh vien
+.settings/org.eclipse.wst.common.project.facet.core.prefs.xml
+.settings/org.eclipse.m2e.core.prefs
 
 # Local database credentials (copy db.properties.example -> db.properties)
 src/main/resources/db.properties

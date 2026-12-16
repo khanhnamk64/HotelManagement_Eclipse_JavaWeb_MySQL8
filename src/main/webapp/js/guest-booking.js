@@ -10,7 +10,9 @@
   const availNote = document.getElementById('liveAvailNote');
   const statusEl = form ? form.querySelector('[data-form-status]') : null;
 
-  const isTomcatApp = window.location.pathname.indexOf('/HotelManagementWeb') === 0;
+  const isStaticPreview = window.location.protocol === 'file:'
+    || (window.location.hostname === '127.0.0.1' && (window.location.pathname === '/' || window.location.pathname === '/index.html') && window.location.port !== '8080');
+  const isTomcatApp = !isStaticPreview;
   const vnd = n => Math.round(Number(n || 0)).toLocaleString('vi-VN') + ' ₫';
 
   // Chon nhanh hang phong tu cac the phong / menu
@@ -92,7 +94,7 @@
       if (statusEl) statusEl.textContent = 'Đang lưu đơn đặt phòng vào hệ thống lễ tân...';
       if (btn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); }
       try {
-        const res = await fetch(form.dataset.endpoint || 'api/public/book', {
+        const res = await fetch('api/public/book', {
           method: 'POST',
           body: new FormData(form),
           headers: { Accept: 'application/json' }
