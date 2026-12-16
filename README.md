@@ -8,7 +8,9 @@
 - **Cổng quản trị PMS 12 phân hệ (`login.html` → `pms.html`):** Đăng nhập session với mật khẩu băm SHA-256, phân quyền 5 vai trò (Admin, Manager, Receptionist, Housekeeping, Accountant), Check-in/Check-out xuất hóa đơn VAT 8%, buồng phòng, CRM, dịch vụ, giá theo mùa & khuyến mãi, nhân sự chấm công, kho vật tư, báo cáo doanh thu Chart.js từ SQL thật, nhật ký hệ thống và sao lưu `.sql` bằng `mysqldump`.
 
 ## Cài đặt nhanh
-1. Nạp file `database/hotel_management_mysql8.sql` vào MySQL 8.0 (tạo CSDL `hotel_pms_db` gồm 19 bảng và dữ liệu mẫu).
+1. Nạp cơ sở dữ liệu vào **MySQL Workbench 8.0 CE** (`File -> Open SQL Script -> Execute`, chọn **1 trong 2** file trong thư mục `database/`):
+   - `database/hotel_management_mysql8.sql`: bản gốc cấu trúc 19 bảng + view + dữ liệu mẫu sạch ban đầu.
+   - `database/hotel_pms_db_workbench_export.sql`: bản xuất đầy đủ (Self-Contained Dump) từ MySQL 8.0 hiện tại (gồm cả dữ liệu mới nhất).
 2. Sao chép `src/main/resources/db.properties.example` thành `src/main/resources/db.properties` và cập nhật mật khẩu MySQL nếu khác mặc định.
 3. Trong **Eclipse IDE**: `Import -> Existing Maven Projects` → `Maven -> Update Project` → `Run As -> Run on Server (Tomcat v10.1)`.
 
