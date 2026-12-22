@@ -22,22 +22,38 @@
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
   let roomsCache = [];
+  let currentUser = null;
+  let toastTimer = null;
+
+  function showNavToast(msg) {
+    let el = document.getElementById('navAuthToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'navAuthToast';
+      el.className = 'nav-toast';
+      el.setAttribute('role', 'status');
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 3600);
+  }
 
   function setNavAuth(user) {
-    if (!navAuthLink || !navManageLink || !navLogoutBtn) return;
-    if (user) {
-      navAuthLink.hidden = true;
-      navManageLink.hidden = false;
-      navLogoutBtn.hidden = false;
-    } else {
-      navAuthLink.hidden = false;
-      navManageLink.hidden = true;
-      navLogoutBtn.hidden = true;
+    currentUser = user || null;
+    if (navManageLink) {
+      navManageLink.hidden = !currentUser;
+    }
+    if (navLogoutBtn) {
+      navLogoutBtn.title = currentUser
+        ? `Đăng xuất khỏi tài khoản ${currentUser.fullName || currentUser.username}`
+        : 'Đăng xuất phiên làm việc hiện tại';
     }
   }
 
   async function syncNavSession() {
-    if (!navAuthLink || !navManageLink || !navLogoutBtn) return;
+    if (!navLogoutBtn) return;
     try {
       const res = await fetch('api/pms/auth/me', { headers: { Accept: 'application/json' } });
       if (!res.ok) {
@@ -53,12 +69,24 @@
 
   if (navLogoutBtn) {
     navLogoutBtn.addEventListener('click', async () => {
+      if (!isTomcatApp) {
+        showNavToast('Hiện chưa có tài khoản nào đang đăng nhập.');
+        return;
+      }
       navLogoutBtn.disabled = true;
+      const prevUser = currentUser;
       try {
-        await fetch('api/pms/auth/logout', { method: 'POST', headers: { Accept: 'application/json' } });
-      } catch { /* ignore */ } finally {
-        navLogoutBtn.disabled = false;
+        const res = await fetch('api/pms/auth/logout', { method: 'POST', headers: { Accept: 'application/json' } });
         setNavAuth(null);
+        if (prevUser) {
+          showNavToast(`Đã đăng xuất khỏi tài khoản ${prevUser.fullName || prevUser.username}.`);
+        } else if (res.ok) {
+          showNavToast('Hiện chưa có tài khoản nào đang đăng nhập.');
+        }
+      } catch {
+        showNavToast('Không kết nối được máy chủ Tomcat để đăng xuất.');
+      } finally {
+        navLogoutBtn.disabled = false;
       }
     });
   }

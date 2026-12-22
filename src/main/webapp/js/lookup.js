@@ -17,32 +17,54 @@
   const isStaticPreview = window.location.protocol === 'file:'
     || (window.location.hostname === '127.0.0.1' && window.location.port !== '8080');
 
-  function setNavAuth(user) {
-    if (!navAuthLink || !navManageLink || !navLogoutBtn) return;
-    if (user) {
-      navAuthLink.hidden = true;
-      navManageLink.hidden = false;
-      navLogoutBtn.hidden = false;
-    } else {
-      navAuthLink.hidden = false;
-      navManageLink.hidden = true;
-      navLogoutBtn.hidden = true;
+  let currentUser = null;
+  let toastTimer = null;
+
+  function showNavToast(msg) {
+    let el = document.getElementById('navAuthToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'navAuthToast';
+      el.className = 'nav-toast';
+      el.setAttribute('role', 'status');
+      document.body.appendChild(el);
     }
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 3600);
   }
 
-  if (!isStaticPreview && navAuthLink && navManageLink && navLogoutBtn) {
+  function setNavAuth(user) {
+    currentUser = user || null;
+    if (navManageLink) navManageLink.hidden = !currentUser;
+  }
+
+  if (!isStaticPreview && navLogoutBtn) {
     fetch('api/pms/auth/me', { headers: { Accept: 'application/json' } })
       .then(r => r.ok ? r.json() : null)
       .then(json => setNavAuth(json && json.status === 'success' && json.data ? json.data : null))
       .catch(() => setNavAuth(null));
+  }
 
+  if (navLogoutBtn) {
     navLogoutBtn.addEventListener('click', async () => {
+      if (isStaticPreview) {
+        showNavToast('Hiện chưa có tài khoản nào đang đăng nhập.');
+        return;
+      }
       navLogoutBtn.disabled = true;
+      const prevUser = currentUser;
       try {
         await fetch('api/pms/auth/logout', { method: 'POST', headers: { Accept: 'application/json' } });
-      } catch { /* ignore */ } finally {
-        navLogoutBtn.disabled = false;
         setNavAuth(null);
+        showNavToast(prevUser
+          ? `Đã đăng xuất khỏi tài khoản ${prevUser.fullName || prevUser.username}.`
+          : 'Hiện chưa có tài khoản nào đang đăng nhập.');
+      } catch {
+        showNavToast('Không kết nối được máy chủ Tomcat để đăng xuất.');
+      } finally {
+        navLogoutBtn.disabled = false;
       }
     });
   }
