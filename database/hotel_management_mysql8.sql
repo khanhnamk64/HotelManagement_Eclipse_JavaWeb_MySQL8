@@ -120,6 +120,17 @@ CREATE TABLE customers (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
+CREATE TABLE customer_accounts (
+    account_id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT NOT NULL UNIQUE,
+    username VARCHAR(60) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    status ENUM('ACTIVE', 'LOCKED') DEFAULT 'ACTIVE',
+    last_login_at DATETIME NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (customer_id) REFERENCES customers(customer_id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 CREATE TABLE customer_feedbacks (
     feedback_id INT AUTO_INCREMENT PRIMARY KEY,
     customer_id INT NOT NULL,
@@ -391,6 +402,11 @@ INSERT INTO customers (cust_code, full_name, id_card_passport, nationality, phon
 ('KH004', 'Công ty Du lịch Sông Thu (Đoàn MICE)', '0401234567', 'Việt Nam', '02363822898', 'booking@songthu.example', 'VIP_DIAMOND', 6200, 14, 142000000, 'Check-in nhanh theo danh sách đoàn, xuất hóa đơn VAT 8%'),
 ('KH005', 'Nguyễn Trương Bảo Ngọc', '040198009876', 'Việt Nam', '0983456789', 'baongoc.nt@mail.example', 'STANDARD', 320, 1, 4500000, 'Cần thêm nôi trẻ em'),
 ('KH006', 'Trần Đức Thắng', '048091003344', 'Việt Nam', '0935118822', 'thang.td@mail.example', 'SILVER', 1120, 3, 18900000, 'Hóa đơn VAT về công ty xây dựng');
+
+-- Tai khoan khach hang mau (mat khau deu la: 123456)
+INSERT INTO customer_accounts (customer_id, username, password_hash, status) VALUES
+(1, 'khach01', SHA2('123456', 256), 'ACTIVE'),
+(2, 'khach02', SHA2('123456', 256), 'ACTIVE');
 
 INSERT INTO customer_feedbacks (customer_id, rating, channel, comment, special_request, status) VALUES
 (1, 5, 'Trực tiếp', 'Phòng 301 thoáng, hai phòng ngủ tách biệt rất tiện cho gia đình có trẻ nhỏ.', 'Giữ lại 2 gối mềm cho lần lưu trú sau', 'RESOLVED'),

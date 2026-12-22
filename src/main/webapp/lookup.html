@@ -209,7 +209,6 @@ main.lookup-page {
   .nav__actions { gap: var(--s-2); }
   .nav-auth-btn { padding: 0 9px; font-size: 13.5px; }
   .nav__actions .btn { padding-inline: 12px; font-size: 13.5px; }
-  #navManageLink { display: none !important; }
 }
 @media (max-width: 1023px) {
   .nav.is-open .nav-auth-btn { width: 100%; height: 44px; font-size: var(--t-body); }
@@ -231,9 +230,10 @@ main.lookup-page {
       <div class="nav__item"><a class="nav__link" href="lookup.html" aria-current="page">Tra cứu đơn</a></div>
     </nav>
     <div class="nav__actions">
-      <a class="nav__link" id="navManageLink" href="pms.html" hidden>Quản lý</a>
-      <a class="nav-auth-btn" id="navAuthLink" href="login.html">Đăng nhập</a>
-      <button class="nav-auth-btn nav-auth-btn--logout" id="navLogoutBtn" type="button">Đăng xuất</button>
+      <a class="nav-auth-btn" id="navLoginBtn" href="login.html">Đăng nhập</a>
+      <a class="nav-auth-btn" id="navRegisterBtn" href="login.html?tab=register">Đăng ký</a>
+      <a class="nav-auth-btn" id="navAccountLink" href="lookup.html" hidden>Đơn của tôi</a>
+      <button class="nav-auth-btn nav-auth-btn--logout" id="navLogoutBtn" type="button" hidden>Đăng xuất</button>
       <a class="btn btn--primary" href="index.html#booking">Đặt phòng<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Mở trình đơn">
@@ -286,8 +286,8 @@ main.lookup-page {
         <div class="result-card">
           <div class="result-card__head">
             <div>
-              <h2 style="font-size: 24px;">Không cần tạo tài khoản</h2>
-              <p class="result-card__sub">Hồ sơ lưu trú và điểm hạng thành viên được tự động ghi nhận theo số điện thoại tại Khách sạn An Tràm.</p>
+              <h2 style="font-size: 24px;">Tra cứu nhanh hoặc tài khoản thành viên</h2>
+              <p class="result-card__sub">Tra cứu ngay bằng mã đơn và số điện thoại, hoặc <a class="link" href="login.html?tab=register">đăng ký tài khoản khách hàng</a> để tự động lưu lịch sử đặt phòng và điểm thưởng.</p>
             </div>
           </div>
           <ul class="rows">

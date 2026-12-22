@@ -19,6 +19,28 @@ import java.util.*;
  */
 public class HotelPMSDao {
 
+    private static volatile boolean customerAccountsReady = false;
+
+    private void ensureCustomerAccountsTable(Connection conn) throws SQLException {
+        if (customerAccountsReady) {
+            return;
+        }
+        String ddl = "CREATE TABLE IF NOT EXISTS customer_accounts ("
+                + "account_id INT AUTO_INCREMENT PRIMARY KEY, "
+                + "customer_id INT NOT NULL UNIQUE, "
+                + "username VARCHAR(60) NOT NULL UNIQUE, "
+                + "password_hash VARCHAR(255) NOT NULL, "
+                + "status ENUM('ACTIVE', 'LOCKED') DEFAULT 'ACTIVE', "
+                + "last_login_at DATETIME NULL, "
+                + "created_at DATETIME DEFAULT CURRENT_TIMESTAMP, "
+                + "FOREIGN KEY (customer_id) REFERENCES customers(customer_id) ON DELETE CASCADE"
+                + ") ENGINE=InnoDB";
+        try (Statement st = conn.createStatement()) {
+            st.execute(ddl);
+            customerAccountsReady = true;
+        }
+    }
+
     // =========================================================================
     // XAC THUC & AUDIT LOG
     // =========================================================================
@@ -51,6 +73,307 @@ public class HotelPMSDao {
             }
         }
         return null;
+    }
+
+    public Map<String, Object> getCustomerAccountProfile(int customerId) throws SQLException {
+        String sql = "SELECT ca.account_id, ca.username, ca.status, ca.last_login_at, ca.created_at, "
+                + "c.customer_id, c.cust_code, c.full_name, c.phone, c.email, "
+                + "c.membership_tier, c.loyalty_points, c.total_stays, c.total_spent "
+                + "FROM customer_accounts ca JOIN customers c ON ca.customer_id = c.customer_id "
+                + "WHERE c.customer_id = ?";
+        try (Connection conn = DBConnection.getConnection()) {
+            ensureCustomerAccountsTable(conn);
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setInt(1, customerId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (!rs.next()) {
+                        return null;
+                    }
+                    return mapCustomerAccountRow(rs);
+                }
+            }
+        }
+    }
+
+    private Map<String, Object> mapCustomerAccountRow(ResultSet rs) throws SQLException {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("accountType", "CUSTOMER");
+        m.put("accountId", rs.getInt("account_id"));
+        m.put("customerId", rs.getInt("customer_id"));
+        m.put("custCode", rs.getString("cust_code"));
+        m.put("username", rs.getString("username"));
+        m.put("fullName", rs.getString("full_name"));
+        m.put("phone", rs.getString("phone"));
+        m.put("email", rs.getString("email"));
+        m.put("membershipTier", rs.getString("membership_tier"));
+        m.put("loyaltyPoints", rs.getInt("loyalty_points"));
+        m.put("totalStays", rs.getInt("total_stays"));
+        m.put("totalSpent", rs.getBigDecimal("total_spent"));
+        return m;
+    }
+
+    public Map<String, Object> authenticateCustomer(String identifier, String rawPassword) throws SQLException {
+        String id = identifier == null ? "" : identifier.trim();
+        if (id.isEmpty() || rawPassword == null || rawPassword.isEmpty()) {
+            return null;
+        }
+        String phoneNorm = normalizePhone(id);
+        String hashed = PasswordUtil.sha256(rawPassword);
+        String sql = "SELECT ca.account_id, ca.username, ca.status, ca.last_login_at, ca.created_at, "
+                + "c.customer_id, c.cust_code, c.full_name, c.phone, c.email, "
+                + "c.membership_tier, c.loyalty_points, c.total_stays, c.total_spent "
+                + "FROM customer_accounts ca JOIN customers c ON ca.customer_id = c.customer_id "
+                + "WHERE ca.status = 'ACTIVE' AND ca.password_hash = ? "
+                + "AND (LOWER(ca.username) = LOWER(?) OR LOWER(COALESCE(c.email, '')) = LOWER(?) "
+                + "OR (? <> '' AND REPLACE(REPLACE(REPLACE(REPLACE(c.phone, ' ', ''), '-', ''), '.', ''), '+', '') = ?)) "
+                + "LIMIT 1";
+        try (Connection conn = DBConnection.getConnection()) {
+            ensureCustomerAccountsTable(conn);
+            try (PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setString(1, hashed);
+                ps.setString(2, id);
+                ps.setString(3, id);
+                ps.setString(4, phoneNorm);
+                ps.setString(5, phoneNorm);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (!rs.next()) {
+                        return null;
+                    }
+                    Map<String, Object> user = mapCustomerAccountRow(rs);
+                    try (PreparedStatement up = conn.prepareStatement(
+                            "UPDATE customer_accounts SET last_login_at = NOW() WHERE account_id = ?")) {
+                        up.setInt(1, (Integer) user.get("accountId"));
+                        up.executeUpdate();
+                    }
+                    return user;
+                }
+            }
+        }
+    }
+
+    public Map<String, Object> registerCustomerAccount(String fullName, String phone, String email,
+                                                       String username, String rawPassword, String ipAddress) throws SQLException {
+        String cleanName = fullName == null ? "" : fullName.trim();
+        String cleanPhoneRaw = phone == null ? "" : phone.trim();
+        String cleanPhoneNorm = normalizePhone(cleanPhoneRaw);
+        String cleanEmail = email == null ? "" : email.trim();
+        String cleanUser = username == null ? "" : username.trim();
+
+        if (cleanName.length() < 2) {
+            throw new IllegalArgumentException("Vui lòng nhập họ và tên đầy đủ.");
+        }
+        if (cleanPhoneNorm.length() < 8) {
+            throw new IllegalArgumentException("Số điện thoại không hợp lệ (cần ít nhất 8 chữ số).");
+        }
+        if (!cleanUser.matches("^[A-Za-z0-9._-]{4,40}$")) {
+            throw new IllegalArgumentException("Tên đăng nhập dài 4–40 ký tự, chỉ gồm chữ cái, số, dấu chấm, gạch ngang hoặc gạch dưới.");
+        }
+        if (rawPassword == null || rawPassword.length() < 6) {
+            throw new IllegalArgumentException("Mật khẩu phải có ít nhất 6 ký tự.");
+        }
+        if (!cleanEmail.isEmpty() && !cleanEmail.contains("@")) {
+            throw new IllegalArgumentException("Địa chỉ email không đúng định dạng.");
+        }
+
+        int customerId;
+        try (Connection conn = DBConnection.getConnection()) {
+            ensureCustomerAccountsTable(conn);
+            conn.setAutoCommit(false);
+            try {
+                // 1. Kiem tra trung username voi ca customer_accounts lan employees
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "SELECT 1 FROM customer_accounts WHERE LOWER(username) = LOWER(?) "
+                        + "UNION SELECT 1 FROM employees WHERE LOWER(username) = LOWER(?) LIMIT 1")) {
+                    ps.setString(1, cleanUser);
+                    ps.setString(2, cleanUser);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            throw new IllegalStateException("Tên đăng nhập '" + cleanUser + "' đã được sử dụng. Vui lòng chọn tên khác.");
+                        }
+                    }
+                }
+
+                // 2. Kiem tra ho so khach hang theo so dien thoai
+                Integer existingCustId = null;
+                String existingEmail = null;
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "SELECT customer_id, email FROM customers "
+                        + "WHERE REPLACE(REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '.', ''), '+', '') = ? LIMIT 1 FOR UPDATE")) {
+                    ps.setString(1, cleanPhoneNorm);
+                    try (ResultSet rs = ps.executeQuery()) {
+                        if (rs.next()) {
+                            existingCustId = rs.getInt("customer_id");
+                            existingEmail = rs.getString("email");
+                        }
+                    }
+                }
+
+                if (existingCustId != null) {
+                    try (PreparedStatement ps = conn.prepareStatement(
+                            "SELECT 1 FROM customer_accounts WHERE customer_id = ? LIMIT 1")) {
+                        ps.setInt(1, existingCustId);
+                        try (ResultSet rs = ps.executeQuery()) {
+                            if (rs.next()) {
+                                throw new IllegalStateException("Số điện thoại này đã đăng ký tài khoản. Vui lòng chuyển sang mục Đăng nhập.");
+                            }
+                        }
+                    }
+                    customerId = existingCustId;
+                    if (!cleanEmail.isEmpty() && (existingEmail == null || existingEmail.isBlank())) {
+                        try (PreparedStatement up = conn.prepareStatement(
+                                "UPDATE customers SET email = ? WHERE customer_id = ?")) {
+                            up.setString(1, cleanEmail);
+                            up.setInt(2, customerId);
+                            up.executeUpdate();
+                        }
+                    }
+                } else {
+                    String code = "KH" + String.format("%03d", nextSeq(conn, "SELECT COALESCE(MAX(customer_id), 0) + 1 FROM customers"));
+                    String idCard = "WEB-" + cleanPhoneNorm;
+                    try (PreparedStatement ps = conn.prepareStatement(
+                            "INSERT INTO customers (cust_code, full_name, id_card_passport, phone, email, membership_tier) "
+                            + "VALUES (?, ?, ?, ?, ?, 'STANDARD')", Statement.RETURN_GENERATED_KEYS)) {
+                        ps.setString(1, code);
+                        ps.setString(2, cleanName);
+                        ps.setString(3, idCard);
+                        ps.setString(4, cleanPhoneRaw);
+                        ps.setString(5, cleanEmail.isEmpty() ? null : cleanEmail);
+                        ps.executeUpdate();
+                        try (ResultSet keys = ps.getGeneratedKeys()) {
+                            if (!keys.next()) {
+                                throw new SQLException("Không thể tạo hồ sơ khách hàng mới.");
+                            }
+                            customerId = keys.getInt(1);
+                        }
+                    }
+                }
+
+                // 3. Tao tai khoan khach hang
+                try (PreparedStatement ps = conn.prepareStatement(
+                        "INSERT INTO customer_accounts (customer_id, username, password_hash, status, last_login_at) "
+                        + "VALUES (?, ?, ?, 'ACTIVE', NOW())")) {
+                    ps.setInt(1, customerId);
+                    ps.setString(2, cleanUser);
+                    ps.setString(3, PasswordUtil.sha256(rawPassword));
+                    ps.executeUpdate();
+                }
+
+                recordAudit(conn, null, "Khách hàng " + cleanUser + " (" + cleanName + ")",
+                        "Tài khoản khách hàng", "CUSTOMER_REGISTER",
+                        "Đăng ký tài khoản khách hàng mới (" + cleanPhoneRaw + ")", ipAddress);
+
+                conn.commit();
+            } catch (Exception ex) {
+                conn.rollback();
+                throw ex;
+            }
+        }
+        return getCustomerAccountProfile(customerId);
+    }
+
+    public List<Map<String, Object>> listCustomerBookings(int customerId) throws SQLException {
+        String sql = "SELECT r.reservation_id, r.booking_code, r.check_in_date, r.check_out_date, "
+                + "r.num_adults, r.num_children, r.room_rate_per_night, r.deposit_amount, r.promo_code, "
+                + "r.booking_channel, r.booking_status, r.special_requests, "
+                + "c.full_name, c.phone, c.email, c.membership_tier, c.loyalty_points, c.total_stays, "
+                + "rt.type_name, rt.bed_config, rt.area_m2, rm.room_number, rm.floor_number "
+                + "FROM reservations r "
+                + "JOIN customers c ON r.customer_id = c.customer_id "
+                + "JOIN room_types rt ON r.room_type_id = rt.room_type_id "
+                + "LEFT JOIN rooms rm ON r.room_id = rm.room_id "
+                + "WHERE r.customer_id = ? "
+                + "ORDER BY r.check_in_date DESC, r.reservation_id DESC";
+        List<Map<String, Object>> results = new ArrayList<>();
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, customerId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    int reservationId = rs.getInt("reservation_id");
+                    LocalDate inD = rs.getDate("check_in_date").toLocalDate();
+                    LocalDate outD = rs.getDate("check_out_date").toLocalDate();
+                    long nights = Math.max(1, ChronoUnit.DAYS.between(inD, outD));
+                    BigDecimal rate = rs.getBigDecimal("room_rate_per_night");
+                    BigDecimal roomSubtotal = rate.multiply(BigDecimal.valueOf(nights));
+                    String status = rs.getString("booking_status");
+
+                    List<Map<String, Object>> services = new ArrayList<>();
+                    BigDecimal serviceSubtotal = BigDecimal.ZERO;
+                    String svcSql = "SELECT sc.service_name, rs.quantity, rs.unit_price, rs.total_amount, rs.note "
+                            + "FROM reservation_services rs JOIN service_catalog sc ON rs.service_id = sc.service_id "
+                            + "WHERE rs.reservation_id = ? ORDER BY rs.res_service_id ASC";
+                    try (PreparedStatement sps = conn.prepareStatement(svcSql)) {
+                        sps.setInt(1, reservationId);
+                        try (ResultSet srs = sps.executeQuery()) {
+                            while (srs.next()) {
+                                Map<String, Object> sv = new LinkedHashMap<>();
+                                BigDecimal lineTotal = srs.getBigDecimal("total_amount");
+                                sv.put("serviceName", srs.getString("service_name"));
+                                sv.put("quantity", srs.getInt("quantity"));
+                                sv.put("unitPrice", srs.getBigDecimal("unit_price"));
+                                sv.put("lineTotal", lineTotal);
+                                sv.put("note", srs.getString("note"));
+                                services.add(sv);
+                                if (lineTotal != null) {
+                                    serviceSubtotal = serviceSubtotal.add(lineTotal);
+                                }
+                            }
+                        }
+                    }
+
+                    long hoursUntilCheckIn = Duration.between(LocalDateTime.now(), inD.atTime(14, 0)).toHours();
+                    boolean cancellableStatus = "PENDING".equals(status) || "CONFIRMED".equals(status);
+                    boolean canCancel = cancellableStatus && hoursUntilCheckIn >= 48;
+                    String cancelPolicyNote;
+                    if ("CANCELLED".equals(status)) {
+                        cancelPolicyNote = "Đơn đặt phòng này đã được hủy.";
+                    } else if ("CHECKED_IN".equals(status)) {
+                        cancelPolicyNote = "Đơn đang lưu trú tại khách sạn.";
+                    } else if ("CHECKED_OUT".equals(status)) {
+                        cancelPolicyNote = "Đơn đặt phòng này đã hoàn tất trả phòng.";
+                    } else if (canCancel) {
+                        cancelPolicyNote = "Đủ điều kiện hủy miễn phí trực tuyến (còn khoảng " + hoursUntilCheckIn + " giờ trước 14:00 ngày nhận phòng).";
+                    } else {
+                        cancelPolicyNote = "Đơn dưới 48 giờ trước giờ nhận phòng 14:00. Vui lòng liên hệ lễ tân 24/24 để được hỗ trợ.";
+                    }
+
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("bookingCode", rs.getString("booking_code"));
+                    m.put("customerName", rs.getString("full_name"));
+                    m.put("phone", rs.getString("phone"));
+                    m.put("email", rs.getString("email"));
+                    m.put("membershipTier", rs.getString("membership_tier"));
+                    m.put("loyaltyPoints", rs.getInt("loyalty_points"));
+                    m.put("totalStays", rs.getInt("total_stays"));
+                    m.put("roomTypeName", rs.getString("type_name"));
+                    m.put("bedConfig", rs.getString("bed_config"));
+                    m.put("areaM2", rs.getInt("area_m2"));
+                    m.put("roomNumber", rs.getString("room_number"));
+                    m.put("floorNumber", rs.getObject("floor_number"));
+                    m.put("checkIn", inD.toString());
+                    m.put("checkOut", outD.toString());
+                    m.put("nights", nights);
+                    m.put("adults", rs.getInt("num_adults"));
+                    m.put("children", rs.getInt("num_children"));
+                    m.put("guests", rs.getInt("num_adults") + rs.getInt("num_children"));
+                    m.put("ratePerNight", rate);
+                    m.put("roomSubtotal", roomSubtotal);
+                    m.put("serviceSubtotal", serviceSubtotal);
+                    m.put("estimatedTotal", roomSubtotal.add(serviceSubtotal));
+                    m.put("deposit", rs.getBigDecimal("deposit_amount"));
+                    m.put("promoCode", rs.getString("promo_code"));
+                    m.put("channel", rs.getString("booking_channel"));
+                    m.put("status", status);
+                    m.put("specialRequests", rs.getString("special_requests"));
+                    m.put("services", services);
+                    m.put("hoursUntilCheckIn", hoursUntilCheckIn);
+                    m.put("canCancel", canCancel);
+                    m.put("cancelPolicyNote", cancelPolicyNote);
+                    results.add(m);
+                }
+            }
+        }
+        return results;
     }
 
     public void recordAudit(Connection conn, Integer employeeId, String actorLabel, String moduleName,
@@ -559,13 +882,16 @@ public class HotelPMSDao {
     }
 
     private int findOrCreateCustomer(Connection conn, String fullName, String phone, String email, String idCard) throws SQLException {
+        String cleanPhoneNorm = normalizePhone(phone);
         String cleanCard = (idCard == null || idCard.isBlank())
-                ? "WEB-" + phone.replaceAll("[^0-9]", "")
+                ? "WEB-" + cleanPhoneNorm
                 : idCard.trim();
         try (PreparedStatement ps = conn.prepareStatement(
-                "SELECT customer_id FROM customers WHERE id_card_passport = ? OR phone = ? LIMIT 1")) {
+                "SELECT customer_id FROM customers WHERE id_card_passport = ? "
+                + "OR (? <> '' AND REPLACE(REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '.', ''), '+', '') = ?) LIMIT 1")) {
             ps.setString(1, cleanCard);
-            ps.setString(2, phone.trim());
+            ps.setString(2, cleanPhoneNorm);
+            ps.setString(3, cleanPhoneNorm);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {
                     return rs.getInt("customer_id");

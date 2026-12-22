@@ -145,7 +145,6 @@
   .nav__actions { gap: var(--s-2); }
   .nav-auth-btn { padding: 0 9px; font-size: 13.5px; }
   .nav__actions .btn { padding-inline: 12px; font-size: 13.5px; }
-  #navManageLink { display: none !important; }
 }
 @media (max-width: 1023px) {
   .nav.is-open .nav-auth-btn { width: 100%; height: 44px; font-size: var(--t-body); }
@@ -220,9 +219,10 @@ footer.closing.ground-brand .footer__legal a { color: var(--ink); }
       <div class="nav__item"><a class="nav__link" href="lookup.html">Tra cứu đơn</a></div>
     </nav>
     <div class="nav__actions">
-      <a class="nav__link" id="navManageLink" href="pms.html" hidden>Quản lý</a>
-      <a class="nav-auth-btn" id="navAuthLink" href="login.html">Đăng nhập</a>
-      <button class="nav-auth-btn nav-auth-btn--logout" id="navLogoutBtn" type="button">Đăng xuất</button>
+      <a class="nav-auth-btn" id="navLoginBtn" href="login.html">Đăng nhập</a>
+      <a class="nav-auth-btn" id="navRegisterBtn" href="login.html?tab=register">Đăng ký</a>
+      <a class="nav-auth-btn" id="navAccountLink" href="lookup.html" hidden>Đơn của tôi</a>
+      <button class="nav-auth-btn nav-auth-btn--logout" id="navLogoutBtn" type="button" hidden>Đăng xuất</button>
       <a class="btn btn--primary" href="#booking">Đặt phòng<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Mở trình đơn">
@@ -541,7 +541,7 @@ footer.closing.ground-brand .footer__legal a { color: var(--ink); }
           <h3>Hệ thống</h3>
           <ul>
             <li><a href="lookup.html">Tra cứu đơn đặt phòng</a></li>
-            <li><a href="login.html">Đăng nhập / Đăng xuất</a></li>
+            <li><a href="login.html">Đăng nhập / Đăng ký</a></li>
             <li><a href="pms.html">Quản lý khách sạn</a></li>
           </ul>
         </div>

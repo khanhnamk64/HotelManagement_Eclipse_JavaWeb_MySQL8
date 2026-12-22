@@ -1,5 +1,5 @@
-/* Tra cuu va huy don dat phong khong can tai khoan (Ma don + So dien thoai)
-   Ket noi truc tiep GET api/public/booking-lookup va POST api/public/booking-cancel */
+/* Tra cuu va huy don dat phong (ho tro ca khach chua dang nhap bang Ma don + SDT
+   va khach hang da dang nhap tu dong hien thi ho so thanh vien + lich su don dat phong) */
 (() => {
   const form = document.getElementById('lookupForm');
   const codeInput = document.getElementById('l-code');
@@ -10,66 +10,16 @@
   const resultEl = document.getElementById('lookupResult');
   const submitBtn = document.getElementById('lookupBtn');
 
-  const navAuthLink = document.getElementById('navAuthLink');
-  const navManageLink = document.getElementById('navManageLink');
+  const navLoginBtn = document.getElementById('navLoginBtn');
+  const navRegisterBtn = document.getElementById('navRegisterBtn');
+  const navAccountLink = document.getElementById('navAccountLink');
   const navLogoutBtn = document.getElementById('navLogoutBtn');
 
   const isStaticPreview = window.location.protocol === 'file:'
     || (window.location.hostname === '127.0.0.1' && window.location.port !== '8080');
 
-  let currentUser = null;
+  let sessionState = { loggedIn: false, accountType: null, user: null };
   let toastTimer = null;
-
-  function showNavToast(msg) {
-    let el = document.getElementById('navAuthToast');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'navAuthToast';
-      el.className = 'nav-toast';
-      el.setAttribute('role', 'status');
-      document.body.appendChild(el);
-    }
-    el.textContent = msg;
-    el.hidden = false;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.hidden = true; }, 3600);
-  }
-
-  function setNavAuth(user) {
-    currentUser = user || null;
-    if (navManageLink) navManageLink.hidden = !currentUser;
-  }
-
-  if (!isStaticPreview && navLogoutBtn) {
-    fetch('api/pms/auth/me', { headers: { Accept: 'application/json' } })
-      .then(r => r.ok ? r.json() : null)
-      .then(json => setNavAuth(json && json.status === 'success' && json.data ? json.data : null))
-      .catch(() => setNavAuth(null));
-  }
-
-  if (navLogoutBtn) {
-    navLogoutBtn.addEventListener('click', async () => {
-      if (isStaticPreview) {
-        showNavToast('Hiện chưa có tài khoản nào đang đăng nhập.');
-        return;
-      }
-      navLogoutBtn.disabled = true;
-      const prevUser = currentUser;
-      try {
-        await fetch('api/pms/auth/logout', { method: 'POST', headers: { Accept: 'application/json' } });
-        setNavAuth(null);
-        showNavToast(prevUser
-          ? `Đã đăng xuất khỏi tài khoản ${prevUser.fullName || prevUser.username}.`
-          : 'Hiện chưa có tài khoản nào đang đăng nhập.');
-      } catch {
-        showNavToast('Không kết nối được máy chủ Tomcat để đăng xuất.');
-      } finally {
-        navLogoutBtn.disabled = false;
-      }
-    });
-  }
-
-  if (!form || !codeInput || !phoneInput || !resultEl) return;
 
   const vnd = n => Math.round(Number(n || 0)).toLocaleString('vi-VN') + ' ₫';
   const esc = s => String(s == null ? '' : s)
@@ -90,6 +40,59 @@
     GOLD: 'Hạng Vàng (Gold)',
     VIP_DIAMOND: 'VIP Kim Cương (Diamond)'
   };
+
+  function showNavToast(msg) {
+    let el = document.getElementById('navAuthToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'navAuthToast';
+      el.className = 'nav-toast';
+      el.setAttribute('role', 'status');
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 3600);
+  }
+
+  function applyNavSession(payload) {
+    sessionState = (payload && payload.loggedIn && payload.user)
+      ? payload
+      : { loggedIn: false, accountType: null, user: null };
+    const loggedIn = sessionState.loggedIn;
+    if (navLoginBtn) navLoginBtn.hidden = loggedIn;
+    if (navRegisterBtn) navRegisterBtn.hidden = loggedIn;
+    if (navAccountLink) navAccountLink.hidden = !loggedIn;
+    if (navLogoutBtn) navLogoutBtn.hidden = !loggedIn;
+    if (loggedIn && navAccountLink) {
+      if (sessionState.accountType === 'STAFF') {
+        navAccountLink.textContent = 'Quản lý';
+        navAccountLink.href = 'pms.html';
+      } else {
+        navAccountLink.textContent = 'Đơn của tôi';
+        navAccountLink.href = 'lookup.html';
+      }
+    }
+  }
+
+  if (navLogoutBtn) {
+    navLogoutBtn.addEventListener('click', async () => {
+      navLogoutBtn.disabled = true;
+      const prevName = sessionState.user ? (sessionState.user.fullName || sessionState.user.username) : '';
+      try {
+        await fetch('api/customer/logout', { method: 'POST', headers: { Accept: 'application/json' } });
+        applyNavSession(null);
+        showNavToast(prevName ? `Đã đăng xuất khỏi tài khoản ${prevName}.` : 'Đã đăng xuất thành công.');
+      } catch {
+        showNavToast('Không kết nối được máy chủ Tomcat để đăng xuất.');
+      } finally {
+        navLogoutBtn.disabled = false;
+      }
+    });
+  }
+
+  if (!form || !codeInput || !phoneInput || !resultEl) return;
 
   function clearFieldError(input, errEl) {
     input.removeAttribute('aria-invalid');
@@ -126,7 +129,75 @@
     resultEl.innerHTML = `<div class="lookup-alert lookup-alert--error" role="alert">${esc(msg)}</div>`;
   }
 
-  function renderBooking(b, flashMsg) {
+  function renderAccountHistory(customer, bookings) {
+    const tier = TIER_LABEL[customer.membershipTier] || customer.membershipTier || 'Tiêu chuẩn';
+    const listHtml = bookings && bookings.length
+      ? `<ul class="rows">
+          ${bookings.map(b => {
+            const st = STATUS_META[b.status] || { label: b.status, cls: '' };
+            const roomText = b.roomNumber ? `Phòng ${esc(b.roomNumber)}` : esc(b.roomTypeName);
+            return `
+              <li>
+                <span class="rows__name">
+                  <button type="button" class="sample-btn" data-open-booking="${esc(b.bookingCode)}" style="font-size:15px;">
+                    ${esc(b.bookingCode)} · ${roomText} (${esc(b.roomTypeName)})
+                  </button>
+                  <span class="rows__sub">${esc(b.checkIn)} → ${esc(b.checkOut)} (${esc(b.nights)} đêm) · ${vnd(b.estimatedTotal)}</span>
+                </span>
+                <span class="status-tag ${st.cls}">${esc(st.label)}</span>
+              </li>`;
+          }).join('')}
+        </ul>`
+      : `<p class="result-card__sub">Tài khoản của bạn chưa có đơn đặt phòng nào. <a class="link" href="index.html#booking">Đặt phòng ngay</a></p>`;
+
+    resultEl.innerHTML = `
+      <article class="result-card">
+        <div class="result-card__head">
+          <div>
+            <p class="result-card__code">${esc(customer.fullName)}</p>
+            <p class="result-card__sub">@${esc(customer.username)} · ${esc(customer.phone)}${customer.email ? ` · ${esc(customer.email)}` : ''}</p>
+          </div>
+          <span class="status-tag status-tag--ok">${esc(tier)}</span>
+        </div>
+        <ul class="rows">
+          <li><span class="rows__name">Điểm thành viên tích lũy</span><span class="rows__value">${Number(customer.loyaltyPoints || 0).toLocaleString('vi-VN')} điểm</span></li>
+          <li><span class="rows__name">Số lần lưu trú &amp; tổng chi tiêu</span><span class="rows__value">${Number(customer.totalStays || 0)} lượt · ${vnd(customer.totalSpent || 0)}</span></li>
+        </ul>
+        <div style="margin-top: 4px;">
+          <p class="t-label" style="margin-bottom: 12px; color: var(--ink);">Lịch sử đơn đặt phòng (${bookings ? bookings.length : 0} đơn) — bấm mã đơn để xem chi tiết / hủy</p>
+          ${listHtml}
+        </div>
+      </article>
+    `;
+
+    resultEl.querySelectorAll('[data-open-booking]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const code = btn.dataset.openBooking;
+        const found = (bookings || []).find(item => item.bookingCode === code);
+        if (found) {
+          codeInput.value = found.bookingCode;
+          phoneInput.value = found.phone || customer.phone || '';
+          renderBooking(found, null, () => loadCustomerAccountBookings());
+        }
+      });
+    });
+  }
+
+  async function loadCustomerAccountBookings() {
+    try {
+      const res = await fetch('api/customer/bookings', { headers: { Accept: 'application/json' } });
+      if (!res.ok) return;
+      const json = await res.json();
+      if (json.status === 'success' && json.data && json.data.customer) {
+        if (!phoneInput.value.trim() && json.data.customer.phone) {
+          phoneInput.value = json.data.customer.phone;
+        }
+        renderAccountHistory(json.data.customer, json.data.bookings || []);
+      }
+    } catch { /* ignore */ }
+  }
+
+  function renderBooking(b, flashMsg, onBackToAccount) {
     const st = STATUS_META[b.status] || { label: b.status, cls: '' };
     const tier = TIER_LABEL[b.membershipTier] || b.membershipTier || 'Tiêu chuẩn';
     const roomLabel = b.roomNumber
@@ -165,7 +236,12 @@
          </div>`
       : '';
 
+    const backBtnHtml = (onBackToAccount || (sessionState.loggedIn && sessionState.accountType === 'CUSTOMER'))
+      ? `<p style="margin-bottom: 4px;"><button type="button" class="sample-btn" id="backToHistoryBtn">← Quay lại danh sách đơn của tài khoản</button></p>`
+      : '';
+
     resultEl.innerHTML = `
+      ${backBtnHtml}
       ${flashMsg ? `<div class="lookup-alert" role="status">${esc(flashMsg)}</div>` : ''}
       <article class="result-card">
         <div class="result-card__head">
@@ -208,6 +284,11 @@
         </div>
       </article>
     `;
+
+    const backBtn = document.getElementById('backToHistoryBtn');
+    if (backBtn) {
+      backBtn.addEventListener('click', () => loadCustomerAccountBookings());
+    }
 
     if (b.canCancel) {
       const openBtn = document.getElementById('openCancelBtn');
@@ -297,21 +378,41 @@
     });
   });
 
-  // Tu dong dien tu URL (?code=...&phone=...) hoac don vua dat trong phien
   const params = new URLSearchParams(window.location.search);
   const qCode = params.get('code');
   const qPhone = params.get('phone');
-  if (qCode && qPhone) {
-    codeInput.value = qCode;
-    phoneInput.value = qPhone;
-    runLookup(qCode, qPhone);
-  } else {
-    try {
-      const last = JSON.parse(sessionStorage.getItem('antram_last_booking') || 'null');
-      if (last && last.code && last.phone) {
-        codeInput.value = last.code;
-        phoneInput.value = last.phone;
+
+  async function initPage() {
+    if (!isStaticPreview) {
+      try {
+        const res = await fetch('api/customer/me', { headers: { Accept: 'application/json' } });
+        if (res.ok) {
+          const json = await res.json();
+          if (json && json.status === 'success') {
+            applyNavSession(json.data);
+          }
+        }
+      } catch {
+        applyNavSession(null);
       }
-    } catch { /* ignore */ }
+    }
+
+    if (qCode && qPhone) {
+      codeInput.value = qCode;
+      phoneInput.value = qPhone;
+      runLookup(qCode, qPhone);
+    } else if (sessionState.loggedIn && sessionState.accountType === 'CUSTOMER') {
+      loadCustomerAccountBookings();
+    } else {
+      try {
+        const last = JSON.parse(sessionStorage.getItem('antram_last_booking') || 'null');
+        if (last && last.code && last.phone) {
+          codeInput.value = last.code;
+          phoneInput.value = last.phone;
+        }
+      } catch { /* ignore */ }
+    }
   }
+
+  initPage();
 })();
