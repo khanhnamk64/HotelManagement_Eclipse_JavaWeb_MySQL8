@@ -85,6 +85,9 @@
 /* place detail strip: four 4:5 frames on desktop, 2x2 on tablet and phone */
 .strip-tile { display: block; overflow: hidden; aspect-ratio: 4 / 5; }
 .strip-tile > img { width: 100%; height: 100%; object-fit: cover; }
+@media (min-width: 1024px) and (max-width: 1279px) {
+  #place .strip-tile { aspect-ratio: 2 / 3; }
+}
 @media (min-width: 640px) and (max-width: 1023px) {
   #place .grid > .strip-tile { grid-column: auto / span 6; aspect-ratio: 4 / 3; }
 }
@@ -98,6 +101,13 @@
 
 /* booking panel + room photograph aside */
 .booking-panel { background: var(--surface); padding: var(--s-6); }
+@media (min-width: 640px) {
+  .booking-panel .form { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .booking-panel .form > .field { grid-column: span 3; }
+  .booking-panel .form > .field--room { grid-column: span 4; }
+  .booking-panel .form > .field--guests { grid-column: span 2; }
+  .booking-panel .form > :not(.field) { grid-column: 1 / -1; }
+}
 .booking-aside { display: flex; flex-direction: column; gap: var(--s-5); }
 .booking-photo { margin: 0; overflow: hidden; flex: 1 1 280px; min-height: 280px; }
 .booking-photo > img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -111,13 +121,34 @@
   .booking-photo { aspect-ratio: 5 / 4; }
 }
 
+/* navbar logout button matches nav__link styling; prevent 1024px laptop crowding */
+.nav-logout-btn { background: none; border: 0; cursor: pointer; }
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .nav__bar { gap: var(--s-3); }
+  .nav__logo { font-size: 19px; }
+  .nav__link { font-size: 14px; padding: 0 6px; }
+  .nav__actions { gap: var(--s-2); }
+  .nav__actions .btn { padding-inline: var(--s-4); font-size: 14px; }
+}
+
 /* colour-band close-word contrast, Vietnamese diacritic clearance & white petal mark */
 footer.closing.ground-brand { --accent: var(--p-accent-ink); --muted: color-mix(in oklab, var(--p-accent-ink) 92%, var(--p-accent)); }
 footer.closing.ground-brand .close__word { color: var(--ink); font-size: clamp(56px, 11vw, 156px); line-height: 1.06; overflow: visible; }
 footer.closing.ground-brand .footer__col h3 { color: var(--muted); }
 footer.closing.ground-brand .footer__legal a { color: var(--ink); }
+.footer-rooms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-3); row-gap: var(--s-2); }
+.footer-rooms a { white-space: nowrap; font-size: var(--t-small); }
 .legal-links { display: inline-flex; gap: var(--s-4); }
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .footer-rooms { column-gap: var(--s-2); }
+  .footer-rooms a { font-size: 13px; }
+}
 @media (max-width: 639px) {
+  #contact { --hm: 2; }
+  footer.closing > .wrap { grid-template-rows: auto auto; row-gap: var(--s-6); align-content: start; }
+  footer.closing .close__word { margin-top: var(--s-3); }
+  .closing__links .footer__col--rooms { grid-column: 1 / -1; }
+  .footer-rooms { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--s-3); }
   .footer__legal { gap: var(--s-2) var(--s-5); }
   .footer__legal > span:first-child { flex-basis: 100%; }
 }
@@ -169,7 +200,9 @@ footer.closing.ground-brand .footer__legal a { color: var(--ink); }
       <div class="nav__item"><a class="nav__link" href="lookup.html">Tra cứu đơn</a></div>
     </nav>
     <div class="nav__actions">
-      <a class="nav__link" href="login.html">Quản trị PMS</a>
+      <a class="nav__link" id="navAuthLink" href="login.html">Đăng nhập</a>
+      <a class="nav__link" id="navManageLink" href="pms.html" hidden>Quản lý</a>
+      <button class="nav__link nav-logout-btn" id="navLogoutBtn" type="button" hidden>Đăng xuất</button>
       <a class="btn btn--primary" href="#booking">Đặt phòng<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Mở trình đơn">
@@ -205,7 +238,6 @@ footer.closing.ground-brand .footer__legal a { color: var(--ink); }
         <div class="visit__cols">
           <div class="visit__col stack-4">
             <address class="visit__address">Đường Võ Nguyên Giáp<br>Quận Sơn Trà, Đà Nẵng</address>
-            <p><a class="link" href="https://www.openstreetmap.org/search?query=Vo%20Nguyen%20Giap%20Son%20Tra%20Da%20Nang" target="_blank" rel="noopener">Chỉ đường</a></p>
           </div>
           <div class="visit__col">
             <dl class="hours">
@@ -324,12 +356,9 @@ footer.closing.ground-brand .footer__legal a { color: var(--ink); }
   <!-- SCREEN 5: THE PLACE (dealt strip composition) -->
   <section class="section" id="place" aria-labelledby="place-h">
     <div class="wrap">
-      <div class="section-head section-head--split">
-        <div>
-          <h2 id="place-h">Bốn tầng tại Sơn Trà</h2>
-          <p>Mười hai phòng lưu trú dùng vật liệu gỗ sậm, vải lanh và đá mài, đi bộ vài phút ra bãi biển Mỹ Khê.</p>
-        </div>
-        <a class="link" href="#visit">Xem đường đi và giờ nhận phòng</a>
+      <div class="section-head">
+        <h2 id="place-h">Bốn tầng tại Sơn Trà</h2>
+        <p>Mười hai phòng lưu trú dùng vật liệu gỗ sậm, vải lanh và đá mài, đi bộ vài phút ra bãi biển Mỹ Khê.</p>
       </div>
       <div class="grid">
         <a class="strip-tile m-zoom span-3" href="#rooms">
@@ -361,31 +390,46 @@ footer.closing.ground-brand .footer__legal a { color: var(--ink); }
 
       <div class="grid">
         <div class="booking-panel span-6">
-          <form id="publicBookingForm" class="form" action="mailto:datphong@antramhotel.example" method="post" data-endpoint="/HotelManagementWeb/api/public/book" data-fix="Còn {n} thông tin cần điền đúng." data-sending="Đang lưu đơn đặt phòng..." data-sent="Đơn đặt phòng đã được ghi nhận vào hệ thống lễ tân Khách sạn An Tràm. Nhân viên xác nhận trong ngày." data-failed="Không kết nối được máy chủ đặt phòng. Thông tin bạn đã nhập vẫn giữ nguyên." novalidate>
-            <div class="field">
-              <label for="f-room">Hạng phòng</label>
-              <select id="f-room" name="roomTypeId" required aria-describedby="f-room-err">
-                <option value="1">Standard Phố (850.000 ₫)</option>
-                <option value="2">Superior Ban Công (1.250.000 ₫)</option>
-                <option value="3">Deluxe Hướng Biển (1.850.000 ₫)</option>
-                <option value="4">Suite Gia Đình (3.200.000 ₫)</option>
-                <option value="5">Suite Sân Hiên (4.600.000 ₫)</option>
+          <form id="publicBookingForm" class="form" action="mailto:datphong@antramhotel.example" method="post" data-endpoint="api/public/book" data-fix="Còn {n} thông tin cần điền đúng." data-sending="Đang lưu đơn đặt phòng..." data-sent="Đơn đặt phòng đã được ghi nhận vào hệ thống lễ tân Khách sạn An Tràm. Nhân viên xác nhận trong ngày." data-failed="Không kết nối được máy chủ đặt phòng. Thông tin bạn đã nhập vẫn giữ nguyên." novalidate>
+            <div class="field field--room">
+              <label for="f-room">Chọn phòng (12 phòng)</label>
+              <select id="f-room" name="roomId" required aria-describedby="f-room-err">
+                <optgroup label="Tầng 1">
+                  <option value="1" data-room-type-id="1">Phòng 101 · Standard Phố (850.000 ₫)</option>
+                  <option value="2" data-room-type-id="1">Phòng 102 · Standard Phố (850.000 ₫)</option>
+                  <option value="3" data-room-type-id="2">Phòng 103 · Superior Ban Công (1.250.000 ₫)</option>
+                  <option value="4" data-room-type-id="2">Phòng 104 · Superior Ban Công (1.250.000 ₫)</option>
+                </optgroup>
+                <optgroup label="Tầng 2">
+                  <option value="5" data-room-type-id="2">Phòng 201 · Superior Ban Công (1.250.000 ₫)</option>
+                  <option value="6" data-room-type-id="3">Phòng 202 · Deluxe Hướng Biển (1.850.000 ₫)</option>
+                  <option value="7" data-room-type-id="3">Phòng 203 · Deluxe Hướng Biển (1.850.000 ₫)</option>
+                  <option value="8" data-room-type-id="3">Phòng 204 · Deluxe Hướng Biển (1.850.000 ₫)</option>
+                </optgroup>
+                <optgroup label="Tầng 3">
+                  <option value="9" data-room-type-id="4">Phòng 301 · Suite Gia Đình (3.200.000 ₫)</option>
+                  <option value="10" data-room-type-id="4">Phòng 302 · Suite Gia Đình (3.200.000 ₫)</option>
+                </optgroup>
+                <optgroup label="Tầng 4">
+                  <option value="11" data-room-type-id="5">Phòng 401 · Suite Sân Hiên Tầng 4 (4.600.000 ₫)</option>
+                  <option value="12" data-room-type-id="4">Phòng 402 · Suite Gia Đình (3.200.000 ₫)</option>
+                </optgroup>
               </select>
-              <p class="field__error" id="f-room-err" hidden>Chọn một hạng phòng.</p>
+              <p class="field__error" id="f-room-err" hidden>Chọn một phòng lưu trú.</p>
             </div>
-            <div class="field">
+            <div class="field field--guests">
               <label for="f-adults">Số khách</label>
               <input id="f-adults" name="adults" type="text" inputmode="numeric" value="2" pattern="[1-6]" autocomplete="off" required aria-describedby="f-adults-err">
               <p class="field__error" id="f-adults-err" hidden>Nhập số khách từ 1 đến 6.</p>
             </div>
             <div class="field">
               <label for="f-checkin">Ngày nhận phòng</label>
-              <input id="f-checkin" name="checkIn" type="text" value="2026-12-15" pattern="\d{4}-\d{2}-\d{2}" autocomplete="off" required aria-describedby="f-checkin-err">
-              <p class="field__error" id="f-checkin-err" hidden>Nhập ngày theo dạng YYYY-MM-DD, ví dụ 2026-12-15.</p>
+              <input id="f-checkin" name="checkIn" type="text" value="2026-12-25" pattern="\d{4}-\d{2}-\d{2}" autocomplete="off" required aria-describedby="f-checkin-err">
+              <p class="field__error" id="f-checkin-err" hidden>Nhập ngày theo dạng YYYY-MM-DD, ví dụ 2026-12-25.</p>
             </div>
             <div class="field">
               <label for="f-checkout">Ngày trả phòng</label>
-              <input id="f-checkout" name="checkOut" type="text" value="2026-12-17" pattern="\d{4}-\d{2}-\d{2}" autocomplete="off" required aria-describedby="f-checkout-err">
+              <input id="f-checkout" name="checkOut" type="text" value="2026-12-27" pattern="\d{4}-\d{2}-\d{2}" autocomplete="off" required aria-describedby="f-checkout-err">
               <p class="field__error" id="f-checkout-err" hidden>Nhập ngày trả phòng theo dạng YYYY-MM-DD.</p>
             </div>
             <div class="field">
@@ -436,16 +480,25 @@ footer.closing.ground-brand .footer__legal a { color: var(--ink); }
 
     <div class="closing__links">
       <div class="grid">
-        <div class="span-4 stack-4">
+        <div class="span-3 stack-4">
           <a class="nav__logo" href="#top"><span class="mark" data-mark="petal" aria-hidden="true"></span>Khách sạn An Tràm</a>
           <p class="footer__lede">12 phòng lưu trú trên đường Võ Nguyên Giáp, quận Sơn Trà, Đà Nẵng.</p>
         </div>
-        <div class="span-2 footer__col">
-          <h3>Phòng</h3>
-          <ul>
-            <li><a href="#rooms">Standard Phố</a></li>
-            <li><a href="#rooms">Deluxe Hướng Biển</a></li>
-            <li><a href="#rooms">Suite Gia Đình</a></li>
+        <div class="span-3 footer__col footer__col--rooms">
+          <h3>Phòng (12 phòng)</h3>
+          <ul class="footer-rooms">
+            <li><a href="#booking" data-select-room-id="1">Phòng 101</a></li>
+            <li><a href="#booking" data-select-room-id="2">Phòng 102</a></li>
+            <li><a href="#booking" data-select-room-id="3">Phòng 103</a></li>
+            <li><a href="#booking" data-select-room-id="4">Phòng 104</a></li>
+            <li><a href="#booking" data-select-room-id="5">Phòng 201</a></li>
+            <li><a href="#booking" data-select-room-id="6">Phòng 202</a></li>
+            <li><a href="#booking" data-select-room-id="7">Phòng 203</a></li>
+            <li><a href="#booking" data-select-room-id="8">Phòng 204</a></li>
+            <li><a href="#booking" data-select-room-id="9">Phòng 301</a></li>
+            <li><a href="#booking" data-select-room-id="10">Phòng 302</a></li>
+            <li><a href="#booking" data-select-room-id="11">Phòng 401</a></li>
+            <li><a href="#booking" data-select-room-id="12">Phòng 402</a></li>
           </ul>
         </div>
         <div class="span-2 footer__col">
@@ -468,8 +521,8 @@ footer.closing.ground-brand .footer__legal a { color: var(--ink); }
           <h3>Hệ thống</h3>
           <ul>
             <li><a href="lookup.html">Tra cứu đơn đặt phòng</a></li>
-            <li><a href="login.html">Quản trị PMS</a></li>
-            <li><a href="https://www.openstreetmap.org/search?query=Vo%20Nguyen%20Giap%20Son%20Tra%20Da%20Nang" target="_blank" rel="noopener">Chỉ đường</a></li>
+            <li><a href="login.html">Đăng nhập / Đăng xuất</a></li>
+            <li><a href="pms.html">Quản lý khách sạn</a></li>
           </ul>
         </div>
       </div>

@@ -10,6 +10,43 @@
   const resultEl = document.getElementById('lookupResult');
   const submitBtn = document.getElementById('lookupBtn');
 
+  const navAuthLink = document.getElementById('navAuthLink');
+  const navManageLink = document.getElementById('navManageLink');
+  const navLogoutBtn = document.getElementById('navLogoutBtn');
+
+  const isStaticPreview = window.location.protocol === 'file:'
+    || (window.location.hostname === '127.0.0.1' && window.location.port !== '8080');
+
+  function setNavAuth(user) {
+    if (!navAuthLink || !navManageLink || !navLogoutBtn) return;
+    if (user) {
+      navAuthLink.hidden = true;
+      navManageLink.hidden = false;
+      navLogoutBtn.hidden = false;
+    } else {
+      navAuthLink.hidden = false;
+      navManageLink.hidden = true;
+      navLogoutBtn.hidden = true;
+    }
+  }
+
+  if (!isStaticPreview && navAuthLink && navManageLink && navLogoutBtn) {
+    fetch('api/pms/auth/me', { headers: { Accept: 'application/json' } })
+      .then(r => r.ok ? r.json() : null)
+      .then(json => setNavAuth(json && json.status === 'success' && json.data ? json.data : null))
+      .catch(() => setNavAuth(null));
+
+    navLogoutBtn.addEventListener('click', async () => {
+      navLogoutBtn.disabled = true;
+      try {
+        await fetch('api/pms/auth/logout', { method: 'POST', headers: { Accept: 'application/json' } });
+      } catch { /* ignore */ } finally {
+        navLogoutBtn.disabled = false;
+        setNavAuth(null);
+      }
+    });
+  }
+
   if (!form || !codeInput || !phoneInput || !resultEl) return;
 
   const vnd = n => Math.round(Number(n || 0)).toLocaleString('vi-VN') + ' ₫';

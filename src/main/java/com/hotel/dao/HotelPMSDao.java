@@ -191,6 +191,14 @@ public class HotelPMSDao {
                                                    int roomTypeId, String checkIn, String checkOut,
                                                    int adults, int children, String specialRequests,
                                                    String promoCode, String ipAddress) throws SQLException {
+        return createPublicBooking(fullName, phone, email, idCard, roomTypeId, null, checkIn, checkOut,
+                adults, children, specialRequests, promoCode, ipAddress);
+    }
+
+    public Map<String, Object> createPublicBooking(String fullName, String phone, String email, String idCard,
+                                                   int roomTypeId, Integer requestedRoomId, String checkIn, String checkOut,
+                                                   int adults, int children, String specialRequests,
+                                                   String promoCode, String ipAddress) throws SQLException {
         LocalDate inDate = LocalDate.parse(checkIn);
         LocalDate outDate = LocalDate.parse(checkOut);
         if (!outDate.isAfter(inDate)) {
@@ -201,32 +209,70 @@ public class HotelPMSDao {
         try (Connection conn = DBConnection.getConnection()) {
             conn.setAutoCommit(false);
             try {
-                // 1. Tim phong trong phu hop thuoc hang phong da chon (chong trung lich bang FOR UPDATE)
-                String findRoomSql = "SELECT r.room_id, r.room_number, rt.base_price, rt.type_name "
-                        + "FROM rooms r JOIN room_types rt ON r.room_type_id = rt.room_type_id "
-                        + "WHERE r.room_type_id = ? AND r.room_status <> 'MAINTENANCE' "
-                        + "AND r.room_id NOT IN ("
-                        + "  SELECT room_id FROM reservations "
-                        + "  WHERE room_id IS NOT NULL "
-                        + "  AND booking_status IN ('CONFIRMED', 'CHECKED_IN') "
-                        + "  AND check_in_date < ? AND check_out_date > ?"
-                        + ") ORDER BY r.floor_number ASC, r.room_number ASC LIMIT 1 FOR UPDATE";
+                // 1. Tim dung phong khach chon (neu truyen roomId) hoac phong trong phu hop thuoc hang phong (FOR UPDATE)
                 int roomId;
+                int effectiveRoomTypeId = roomTypeId;
                 String roomNumber;
                 BigDecimal basePrice;
                 String typeName;
-                try (PreparedStatement ps = conn.prepareStatement(findRoomSql)) {
-                    ps.setInt(1, roomTypeId);
-                    ps.setDate(2, java.sql.Date.valueOf(outDate));
-                    ps.setDate(3, java.sql.Date.valueOf(inDate));
-                    try (ResultSet rs = ps.executeQuery()) {
-                        if (!rs.next()) {
-                            throw new IllegalStateException("Hạng phòng này đã kín trong khoảng ngày bạn chọn. Vui lòng chọn ngày hoặc hạng phòng khác.");
+
+                if (requestedRoomId != null && requestedRoomId > 0) {
+                    String exactRoomSql = "SELECT r.room_id, r.room_number, r.room_type_id, r.room_status, rt.base_price, rt.type_name "
+                            + "FROM rooms r JOIN room_types rt ON r.room_type_id = rt.room_type_id "
+                            + "WHERE r.room_id = ? FOR UPDATE";
+                    try (PreparedStatement ps = conn.prepareStatement(exactRoomSql)) {
+                        ps.setInt(1, requestedRoomId);
+                        try (ResultSet rs = ps.executeQuery()) {
+                            if (!rs.next()) {
+                                throw new IllegalArgumentException("Không tìm thấy phòng đã chọn trong hệ thống.");
+                            }
+                            roomId = rs.getInt("room_id");
+                            roomNumber = rs.getString("room_number");
+                            effectiveRoomTypeId = rs.getInt("room_type_id");
+                            basePrice = rs.getBigDecimal("base_price");
+                            typeName = rs.getString("type_name");
+                            if ("MAINTENANCE".equals(rs.getString("room_status"))) {
+                                throw new IllegalStateException("Phòng " + roomNumber + " hiện đang bảo trì. Vui lòng chọn phòng khác.");
+                            }
                         }
-                        roomId = rs.getInt("room_id");
-                        roomNumber = rs.getString("room_number");
-                        basePrice = rs.getBigDecimal("base_price");
-                        typeName = rs.getString("type_name");
+                    }
+                    String overlapSql = "SELECT COUNT(*) FROM reservations "
+                            + "WHERE room_id = ? AND booking_status IN ('CONFIRMED', 'CHECKED_IN') "
+                            + "AND check_in_date < ? AND check_out_date > ?";
+                    try (PreparedStatement ps = conn.prepareStatement(overlapSql)) {
+                        ps.setInt(1, roomId);
+                        ps.setDate(2, java.sql.Date.valueOf(outDate));
+                        ps.setDate(3, java.sql.Date.valueOf(inDate));
+                        try (ResultSet rs = ps.executeQuery()) {
+                            if (rs.next() && rs.getInt(1) > 0) {
+                                throw new IllegalStateException("Phòng " + roomNumber + " đã có khách đặt trong khoảng ngày bạn chọn. Vui lòng chọn phòng hoặc ngày khác.");
+                            }
+                        }
+                    }
+                } else {
+                    String findRoomSql = "SELECT r.room_id, r.room_number, r.room_type_id, rt.base_price, rt.type_name "
+                            + "FROM rooms r JOIN room_types rt ON r.room_type_id = rt.room_type_id "
+                            + "WHERE r.room_type_id = ? AND r.room_status <> 'MAINTENANCE' "
+                            + "AND r.room_id NOT IN ("
+                            + "  SELECT room_id FROM reservations "
+                            + "  WHERE room_id IS NOT NULL "
+                            + "  AND booking_status IN ('CONFIRMED', 'CHECKED_IN') "
+                            + "  AND check_in_date < ? AND check_out_date > ?"
+                            + ") ORDER BY r.floor_number ASC, r.room_number ASC LIMIT 1 FOR UPDATE";
+                    try (PreparedStatement ps = conn.prepareStatement(findRoomSql)) {
+                        ps.setInt(1, roomTypeId);
+                        ps.setDate(2, java.sql.Date.valueOf(outDate));
+                        ps.setDate(3, java.sql.Date.valueOf(inDate));
+                        try (ResultSet rs = ps.executeQuery()) {
+                            if (!rs.next()) {
+                                throw new IllegalStateException("Hạng phòng này đã kín trong khoảng ngày bạn chọn. Vui lòng chọn ngày hoặc hạng phòng khác.");
+                            }
+                            roomId = rs.getInt("room_id");
+                            roomNumber = rs.getString("room_number");
+                            effectiveRoomTypeId = rs.getInt("room_type_id");
+                            basePrice = rs.getBigDecimal("base_price");
+                            typeName = rs.getString("type_name");
+                        }
                     }
                 }
 
@@ -275,7 +321,7 @@ public class HotelPMSDao {
                 try (PreparedStatement ps = conn.prepareStatement(insertSql)) {
                     ps.setString(1, bookingCode);
                     ps.setInt(2, customerId);
-                    ps.setInt(3, roomTypeId);
+                    ps.setInt(3, effectiveRoomTypeId);
                     ps.setInt(4, roomId);
                     ps.setDate(5, java.sql.Date.valueOf(inDate));
                     ps.setDate(6, java.sql.Date.valueOf(outDate));
@@ -627,6 +673,8 @@ public class HotelPMSDao {
                 m.put("typeName", rs.getString("type_name"));
                 m.put("basePrice", rs.getBigDecimal("base_price"));
                 m.put("areaM2", rs.getInt("area_m2"));
+                m.put("maxAdults", rs.getInt("max_adults"));
+                m.put("maxChildren", rs.getInt("max_children"));
                 m.put("roomStatus", rs.getString("room_status"));
                 m.put("cleanStatus", rs.getString("clean_status"));
                 m.put("notes", rs.getString("notes"));

@@ -3,14 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Đăng nhập hệ thống quản lý — Khách sạn An Tràm</title>
-<meta name="description" content="Cổng đăng nhập nội bộ cho lễ tân, buồng phòng, kế toán và quản trị Khách sạn An Tràm.">
+<title>Đăng nhập &amp; Đăng xuất — Khách sạn An Tràm</title>
+<meta name="description" content="Cổng đăng nhập và đăng xuất nội bộ cho lễ tân, buồng phòng, kế toán và quản lý Khách sạn An Tràm.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#eeecea">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..600&family=Hanken+Grotesk:wght@400..600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/pms.css">
+<style>
+.session-box {
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+.session-box[hidden] { display: none; }
+.session-box__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.session-box__title { font-weight: 600; font-size: 15px; color: var(--ink); }
+.session-box__meta { font-size: 13px; color: var(--muted); }
+.session-box__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.session-notice {
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--ink);
+}
+.session-notice[hidden] { display: none; }
+@media (max-width: 520px) {
+  .session-box__actions { grid-template-columns: 1fr; }
+}
+</style>
 </head>
 <body>
 <div class="login-shell">
@@ -32,9 +57,23 @@
   <main class="login-main">
     <div class="login-card">
       <div>
-        <h2>Đăng nhập nội bộ</h2>
-        <p class="muted" style="margin-top:6px;">Sử dụng tài khoản nhân viên được cấp quyền trong hệ thống.</p>
+        <h2>Đăng nhập và Đăng xuất</h2>
+        <p class="muted" style="margin-top:6px;">Đăng nhập tài khoản nhân viên hoặc đăng xuất phiên đang hoạt động trên trình duyệt này.</p>
       </div>
+
+      <p class="session-notice" id="sessionNotice" role="status" hidden></p>
+
+      <section class="session-box" id="activeSessionBox" aria-live="polite" hidden>
+        <div class="session-box__head">
+          <span class="session-box__title" id="sessionUserTitle">Đang đăng nhập</span>
+          <span class="session-box__meta" id="sessionUserRole"></span>
+        </div>
+        <p class="session-box__meta">Bạn đang có phiên làm việc mở. Bấm vào trang quản lý để tiếp tục hoặc đăng xuất để đổi tài khoản.</p>
+        <div class="session-box__actions">
+          <a class="p-btn p-btn--primary" href="pms.html" style="height:42px;">Vào trang Quản lý</a>
+          <button type="button" class="p-btn p-btn--danger" id="sessionLogoutBtn" style="height:42px;">Đăng xuất</button>
+        </div>
+      </section>
 
       <form id="loginForm" class="p-form p-form--1" novalidate>
         <div class="p-field">
@@ -51,7 +90,7 @@
 
         <p class="p-field__err" id="formErr" role="alert" hidden></p>
 
-        <button class="p-btn p-btn--primary p-btn--full" type="submit" id="loginBtn" style="height:44px;">Đăng nhập vào PMS</button>
+        <button class="p-btn p-btn--primary p-btn--full" type="submit" id="loginBtn" style="height:44px;">Đăng nhập</button>
       </form>
 
       <details class="accounts-box">
@@ -91,6 +130,27 @@ const uErr = document.getElementById('usernameErr');
 const pErr = document.getElementById('passwordErr');
 const formErr = document.getElementById('formErr');
 const btn = document.getElementById('loginBtn');
+const sessionBox = document.getElementById('activeSessionBox');
+const sessionUserTitle = document.getElementById('sessionUserTitle');
+const sessionUserRole = document.getElementById('sessionUserRole');
+const sessionLogoutBtn = document.getElementById('sessionLogoutBtn');
+const sessionNotice = document.getElementById('sessionNotice');
+
+function showNotice(msg) {
+  if (!msg) { sessionNotice.hidden = true; sessionNotice.textContent = ''; return; }
+  sessionNotice.textContent = msg;
+  sessionNotice.hidden = false;
+}
+
+function renderSession(user) {
+  if (!user) {
+    sessionBox.hidden = true;
+    return;
+  }
+  sessionUserTitle.textContent = `${user.fullName || user.username} (${user.username})`;
+  sessionUserRole.textContent = user.roleName || user.roleCode || '';
+  sessionBox.hidden = false;
+}
 
 document.querySelectorAll('[data-fill]').forEach(b => {
   b.addEventListener('click', () => {
@@ -104,12 +164,37 @@ document.querySelectorAll('[data-fill]').forEach(b => {
   });
 });
 
-// Kiem tra neu da dang nhap san
-fetch('api/pms/auth/me').then(r => { if (r.ok) location.href = 'pms.html'; }).catch(() => {});
+// Kiem tra phien hien tai: neu da dang nhap thi hien khung Quan ly & Dang xuat (khong tu chuyen huong)
+fetch('api/pms/auth/me', { headers: { Accept: 'application/json' } })
+  .then(r => r.ok ? r.json() : null)
+  .then(json => {
+    if (json && json.status === 'success' && json.data) {
+      renderSession(json.data);
+    }
+  })
+  .catch(() => {});
+
+sessionLogoutBtn.addEventListener('click', async () => {
+  sessionLogoutBtn.disabled = true;
+  sessionLogoutBtn.textContent = 'Đang đăng xuất...';
+  try {
+    await fetch('api/pms/auth/logout', { method: 'POST', headers: { Accept: 'application/json' } });
+    renderSession(null);
+    showNotice('Đã đăng xuất khỏi phiên hiện tại. Bạn có thể đăng nhập bằng tài khoản khác bên dưới.');
+    uInput.focus();
+  } catch {
+    formErr.textContent = 'Không kết nối được máy chủ Tomcat để đăng xuất.';
+    formErr.hidden = false;
+  } finally {
+    sessionLogoutBtn.disabled = false;
+    sessionLogoutBtn.textContent = 'Đăng xuất';
+  }
+});
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   uErr.hidden = pErr.hidden = formErr.hidden = true;
+  showNotice('');
   uInput.removeAttribute('aria-invalid');
   pInput.removeAttribute('aria-invalid');
 
@@ -131,7 +216,7 @@ form.addEventListener('submit', async (e) => {
   try {
     const res = await fetch('api/pms/auth/login', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ username: uInput.value.trim(), password: pInput.value })
     });
     const data = await res.json();
@@ -147,7 +232,7 @@ form.addEventListener('submit', async (e) => {
     formErr.hidden = false;
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Đăng nhập vào PMS';
+    btn.textContent = 'Đăng nhập';
   }
 });
 </script>

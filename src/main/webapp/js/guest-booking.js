@@ -10,40 +10,127 @@
   const availNote = document.getElementById('liveAvailNote');
   const statusEl = form ? form.querySelector('[data-form-status]') : null;
 
+  const navAuthLink = document.getElementById('navAuthLink');
+  const navManageLink = document.getElementById('navManageLink');
+  const navLogoutBtn = document.getElementById('navLogoutBtn');
+
   const isStaticPreview = window.location.protocol === 'file:'
     || (window.location.hostname === '127.0.0.1' && (window.location.pathname === '/' || window.location.pathname === '/index.html') && window.location.port !== '8080');
   const isTomcatApp = !isStaticPreview;
   const vnd = n => Math.round(Number(n || 0)).toLocaleString('vi-VN') + ' ₫';
+  const esc = s => String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-  // Chon nhanh hang phong tu cac the phong / menu
-  document.querySelectorAll('[data-select-room]').forEach(el => {
-    el.addEventListener('click', () => {
-      if (roomSelect) {
-        roomSelect.value = el.dataset.selectRoom;
-        if (isTomcatApp) checkLiveAvailability();
+  let roomsCache = [];
+
+  function setNavAuth(user) {
+    if (!navAuthLink || !navManageLink || !navLogoutBtn) return;
+    if (user) {
+      navAuthLink.hidden = true;
+      navManageLink.hidden = false;
+      navLogoutBtn.hidden = false;
+    } else {
+      navAuthLink.hidden = false;
+      navManageLink.hidden = true;
+      navLogoutBtn.hidden = true;
+    }
+  }
+
+  async function syncNavSession() {
+    if (!navAuthLink || !navManageLink || !navLogoutBtn) return;
+    try {
+      const res = await fetch('api/pms/auth/me', { headers: { Accept: 'application/json' } });
+      if (!res.ok) {
+        setNavAuth(null);
+        return;
       }
+      const json = await res.json();
+      setNavAuth(json && json.status === 'success' && json.data ? json.data : null);
+    } catch {
+      setNavAuth(null);
+    }
+  }
+
+  if (navLogoutBtn) {
+    navLogoutBtn.addEventListener('click', async () => {
+      navLogoutBtn.disabled = true;
+      try {
+        await fetch('api/pms/auth/logout', { method: 'POST', headers: { Accept: 'application/json' } });
+      } catch { /* ignore */ } finally {
+        navLogoutBtn.disabled = false;
+        setNavAuth(null);
+      }
+    });
+  }
+
+  function selectRoomById(roomId) {
+    if (!roomSelect || !roomId) return;
+    roomSelect.value = String(roomId);
+    if (isTomcatApp) checkLiveAvailability();
+  }
+
+  function selectFirstRoomOfType(roomTypeId) {
+    if (!roomSelect || !roomTypeId) return;
+    const opts = [...roomSelect.querySelectorAll('option')];
+    const target = opts.find(o => o.dataset.roomTypeId === String(roomTypeId) && o.dataset.roomStatus !== 'MAINTENANCE')
+      || opts.find(o => o.dataset.roomTypeId === String(roomTypeId));
+    if (target) {
+      roomSelect.value = target.value;
+      if (isTomcatApp) checkLiveAvailability();
+    }
+  }
+
+  // Chon nhanh tung phong cu the (tu 12 phong o chan trang)
+  document.querySelectorAll('[data-select-room-id]').forEach(el => {
+    el.addEventListener('click', () => {
+      selectRoomById(el.dataset.selectRoomId);
     });
   });
 
-  // Dong bo danh sach hang phong & gia thuc tu MySQL 8.0 khi chay tren Tomcat
+  // Chon nhanh theo hang phong (tu the phong va menu)
+  document.querySelectorAll('[data-select-room]').forEach(el => {
+    el.addEventListener('click', () => {
+      selectFirstRoomOfType(el.dataset.selectRoom);
+    });
+  });
+
+  function renderRoomOptions(rooms) {
+    if (!roomSelect || !rooms || !rooms.length) return;
+    const prev = roomSelect.value;
+    const byFloor = new Map();
+    rooms.forEach(r => {
+      const f = Number(r.floorNumber || 1);
+      if (!byFloor.has(f)) byFloor.set(f, []);
+      byFloor.get(f).push(r);
+    });
+    const floors = [...byFloor.keys()].sort((a, b) => a - b);
+    roomSelect.innerHTML = floors.map(floor => {
+      const opts = byFloor.get(floor).map(r => {
+        const maintTag = r.roomStatus === 'MAINTENANCE' ? ' · Bảo trì' : '';
+        return `<option value="${esc(r.roomId)}" data-room-type-id="${esc(r.roomTypeId)}" data-room-number="${esc(r.roomNumber)}" data-room-status="${esc(r.roomStatus)}">Phòng ${esc(r.roomNumber)} · ${esc(r.typeName)} (${vnd(r.basePrice)}${maintTag})</option>`;
+      }).join('');
+      return `<optgroup label="Tầng ${floor}">${opts}</optgroup>`;
+    }).join('');
+    if (prev && roomSelect.querySelector(`option[value="${CSS.escape(prev)}"]`)) {
+      roomSelect.value = prev;
+    }
+  }
+
+  // Dong bo danh sach du 12 phong & gia thuc tu MySQL 8.0 khi chay tren Tomcat
   async function syncOverview() {
     try {
       const res = await fetch('api/public/overview', { headers: { Accept: 'application/json' } });
       if (!res.ok) return;
       const json = await res.json();
-      if (json.status !== 'success' || !json.data || !json.data.roomTypes) return;
+      if (json.status !== 'success' || !json.data) return;
 
-      const types = json.data.roomTypes;
-      if (roomSelect && types.length) {
-        const prev = roomSelect.value;
-        roomSelect.innerHTML = types.map(rt =>
-          `<option value="${rt.roomTypeId}">${rt.typeName} (${vnd(rt.basePrice)})</option>`
-        ).join('');
-        if (prev) roomSelect.value = prev;
+      if (Array.isArray(json.data.rooms) && json.data.rooms.length) {
+        roomsCache = json.data.rooms;
+        renderRoomOptions(roomsCache);
       }
       checkLiveAvailability();
     } catch {
-      // Xem tinh khong co Tomcat: giu nguyen noi dung mac dinh trong HTML
+      // Xem tinh khong co Tomcat: giu nguyen danh sach 12 phong mac dinh trong HTML
     }
   }
 
@@ -52,12 +139,17 @@
     const inVal = checkInEl.value.trim();
     const outVal = checkOutEl.value.trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(inVal) || !/^\d{4}-\d{2}-\d{2}$/.test(outVal)) return;
+    const guests = Math.max(1, parseInt(adultsEl ? adultsEl.value : '2', 10) || 2);
+    const chosenId = Number(roomSelect.value || 0);
+    const chosenOpt = roomSelect.selectedOptions && roomSelect.selectedOptions[0];
+    const cachedRoom = roomsCache.find(r => Number(r.roomId) === chosenId) || null;
+    const chosenNum = cachedRoom ? cachedRoom.roomNumber : (chosenOpt && chosenOpt.dataset.roomNumber ? chosenOpt.dataset.roomNumber : '');
+
     try {
       const qs = new URLSearchParams({
         checkIn: inVal,
         checkOut: outVal,
-        roomTypeId: roomSelect.value,
-        guests: adultsEl ? adultsEl.value : '2'
+        guests: String(guests)
       });
       const res = await fetch('api/public/search-rooms?' + qs.toString(), { headers: { Accept: 'application/json' } });
       if (!res.ok) return;
@@ -66,12 +158,28 @@
         availNote.textContent = json.message || 'Kiểm tra lại ngày nhận và ngày trả phòng.';
         return;
       }
-      const rooms = json.data || [];
-      if (rooms.length === 0) {
-        availNote.textContent = 'Hạng phòng này đã hết phòng trống trong khoảng ngày đã chọn.';
+      const availableRooms = json.data || [];
+      if (cachedRoom && cachedRoom.roomStatus === 'MAINTENANCE') {
+        availNote.textContent = `Phòng ${cachedRoom.roomNumber} hiện đang bảo trì. Hiện còn ${availableRooms.length} phòng khác trống trong khoảng ngày này.`;
+        return;
+      }
+      const match = availableRooms.find(r => Number(r.roomId) === chosenId);
+      if (match) {
+        availNote.textContent = `Phòng ${match.roomNumber} còn trống (${match.nights} đêm · tạm tính ${vnd(match.estimatedTotal)} chưa gồm VAT).`;
+        return;
+      }
+      if (cachedRoom) {
+        const cap = Number(cachedRoom.maxAdults || 0) + Number(cachedRoom.maxChildren || 0);
+        if (cap > 0 && guests > cap) {
+          availNote.textContent = `Phòng ${cachedRoom.roomNumber} sức chứa tối đa ${cap} khách. Hiện còn ${availableRooms.length} phòng khác phù hợp.`;
+          return;
+        }
+      }
+      if (availableRooms.length === 0) {
+        availNote.textContent = 'Không còn phòng trống phù hợp trong khoảng ngày đã chọn.';
       } else {
-        const first = rooms[0];
-        availNote.textContent = `Còn ${rooms.length} phòng trống (${first.nights} đêm · tạm tính ${vnd(first.estimatedTotal)} chưa gồm VAT).`;
+        const label = chosenNum ? `Phòng ${chosenNum}` : 'Phòng đang chọn';
+        availNote.textContent = `${label} đã có khách đặt trong khoảng ngày này. Hiện còn ${availableRooms.length} phòng khác còn trống.`;
       }
     } catch {
       // Static preview fallback
@@ -111,7 +219,7 @@
         form.reset();
         const qs = new URLSearchParams({ code: d.bookingCode, phone: enteredPhone }).toString();
         if (statusEl) {
-          statusEl.innerHTML = `Đặt phòng thành công. Mã đơn <strong>${d.bookingCode}</strong> · Phòng ${d.roomNumber} · Tạm tính ${vnd(d.estimatedTotal)}. <a class="link" href="lookup.html?${qs}">Tra cứu hoặc hủy đơn</a>`;
+          statusEl.innerHTML = `Đặt phòng thành công. Mã đơn <strong>${esc(d.bookingCode)}</strong> · Phòng ${esc(d.roomNumber)} · Tạm tính ${vnd(d.estimatedTotal)}. <a class="link" href="lookup.html?${qs}">Tra cứu hoặc hủy đơn</a>`;
         }
         checkLiveAvailability();
       } catch {
@@ -129,6 +237,7 @@
   });
 
   if (isTomcatApp) {
+    syncNavSession();
     syncOverview();
   }
 })();

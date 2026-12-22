@@ -27,6 +27,7 @@ public class PublicHotelServlet extends HttpServlet {
                 Map<String, Object> data = new LinkedHashMap<>();
                 data.put("configs", dao.getSystemConfigs());
                 data.put("roomTypes", dao.listRoomTypes());
+                data.put("rooms", dao.listRooms());
                 data.put("services", dao.listServiceCatalog());
                 JsonUtil.sendOk(resp, data);
                 return;
@@ -96,7 +97,9 @@ public class PublicHotelServlet extends HttpServlet {
                 String phone = param(req, body, "phone", "");
                 String email = param(req, body, "email", "");
                 String idCard = param(req, body, "idCard", "");
-                int roomTypeId = paramInt(req, body, "roomTypeId", 1);
+                int roomTypeId = paramInt(req, body, "roomTypeId", 0);
+                int roomIdRaw = paramInt(req, body, "roomId", 0);
+                Integer requestedRoomId = roomIdRaw > 0 ? roomIdRaw : null;
                 String checkIn = param(req, body, "checkIn", "");
                 String checkOut = param(req, body, "checkOut", "");
                 int adults = paramInt(req, body, "adults", 2);
@@ -112,13 +115,13 @@ public class PublicHotelServlet extends HttpServlet {
                     JsonUtil.sendError(resp, HttpServletResponse.SC_BAD_REQUEST, "Vui lòng nhập số điện thoại liên hệ.");
                     return;
                 }
-                if (roomTypeId <= 0 || checkIn.isEmpty() || checkOut.isEmpty()) {
-                    JsonUtil.sendError(resp, HttpServletResponse.SC_BAD_REQUEST, "Vui lòng chọn hạng phòng và ngày lưu trú hợp lệ.");
+                if ((requestedRoomId == null && roomTypeId <= 0) || checkIn.isEmpty() || checkOut.isEmpty()) {
+                    JsonUtil.sendError(resp, HttpServletResponse.SC_BAD_REQUEST, "Vui lòng chọn phòng và ngày lưu trú hợp lệ.");
                     return;
                 }
 
                 Map<String, Object> result = dao.createPublicBooking(
-                        fullName, phone, email, idCard, roomTypeId, checkIn, checkOut,
+                        fullName, phone, email, idCard, roomTypeId, requestedRoomId, checkIn, checkOut,
                         adults, children, notes, promoCode, req.getRemoteAddr());
                 JsonUtil.sendMessage(resp, "Yêu cầu đặt phòng đã được ghi nhận vào hệ thống.", result);
             } catch (IllegalArgumentException | IllegalStateException e) {

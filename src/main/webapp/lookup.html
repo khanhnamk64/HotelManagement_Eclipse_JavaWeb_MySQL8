@@ -186,6 +186,14 @@ main.lookup-page {
   gap: var(--s-4);
 }
 .lookup-footer a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.nav-logout-btn { background: none; border: 0; cursor: pointer; }
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .nav__bar { gap: var(--s-3); }
+  .nav__logo { font-size: 19px; }
+  .nav__link { font-size: 14px; padding: 0 6px; }
+  .nav__actions { gap: var(--s-2); }
+  .nav__actions .btn { padding-inline: var(--s-4); font-size: 14px; }
+}
 @media (max-width: 639px) {
   .lookup-panel, .result-card { padding: var(--s-5); }
 }
@@ -203,7 +211,9 @@ main.lookup-page {
       <div class="nav__item"><a class="nav__link" href="lookup.html" aria-current="page">Tra cứu đơn</a></div>
     </nav>
     <div class="nav__actions">
-      <a class="nav__link" href="login.html">Quản trị PMS</a>
+      <a class="nav__link" id="navAuthLink" href="login.html">Đăng nhập</a>
+      <a class="nav__link" id="navManageLink" href="pms.html" hidden>Quản lý</a>
+      <button class="nav__link nav-logout-btn" id="navLogoutBtn" type="button" hidden>Đăng xuất</button>
       <a class="btn btn--primary" href="index.html#booking">Đặt phòng<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Mở trình đơn">
