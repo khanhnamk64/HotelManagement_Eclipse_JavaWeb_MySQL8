@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Khách sạn An Tràm — Nghỉ dưỡng bên biển Sơn Trà, Đà Nẵng</title>
-  <meta name="description" content="Khách sạn An Tràm 4 tầng, 12 phòng trên đường Võ Nguyên Giáp, quận Sơn Trà, Đà Nẵng. Nhận phòng từ 14:00, bữa sáng tầng 1, đặt phòng trực tuyến kết nối hệ thống lễ tân." />
+  <meta name="description" content="Khách sạn An Tràm trên đường Võ Nguyên Giáp, quận Sơn Trà, Đà Nẵng. Nhận phòng từ 14:00, bữa sáng tầng 1, đặt phòng trực tuyến kết nối hệ thống lễ tân." />
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -16,24 +16,21 @@
     .hero-overlay {
       background: linear-gradient(180deg, rgba(15, 23, 42, 0.56) 0%, rgba(15, 23, 42, 0.36) 52%, rgba(15, 23, 42, 0.78) 100%);
     }
-    .room-card img, .gallery-card img { transition: transform 0.5s ease; }
-    .room-card:hover img, .gallery-card:hover img { transform: scale(1.05); }
-    .filter-btn.active { background-color: #0f172a; color: #ffffff; border-color: #0f172a; }
+    .room-card img { transition: transform 0.5s ease; }
+    .room-card:hover img { transform: scale(1.05); }
     .modal-backdrop { background: rgba(15, 23, 42, 0.62); backdrop-filter: blur(4px); }
     .toast-enter { animation: slideUp 0.25s ease-out; }
     @keyframes slideUp {
       from { transform: translateY(16px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
     }
-    .star-btn { transition: transform 0.15s ease; }
-    .star-btn:hover { transform: scale(1.15); }
   </style>
 </head>
 <body class="antialiased overflow-x-hidden">
   <!-- Navbar -->
-  <header id="navbar" class="fixed top-0 inset-x-0 z-40 transition-all duration-300 bg-slate-900/50 backdrop-blur-md border-b border-white/10">
+  <header id="navbar" data-transparent="true" class="fixed top-0 inset-x-0 z-40 transition-all duration-300 bg-slate-900/50 backdrop-blur-md border-b border-white/10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-      <a href="#top" class="flex items-center gap-2.5 text-white shrink-0">
+      <a href="index.html" class="flex items-center gap-2.5 text-white shrink-0">
         <div class="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center shadow-lg">
           <i data-lucide="sun" class="w-5 h-5 text-slate-950"></i>
         </div>
@@ -44,10 +41,10 @@
       </a>
 
       <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-white/90" aria-label="Điều hướng chính">
-        <a href="#rooms" class="hover:text-amber-300 transition">Hạng phòng</a>
-        <a href="#amenities" class="hover:text-amber-300 transition">Không gian &amp; Tiện ích</a>
-        <a href="#policies" class="hover:text-amber-300 transition">Chính sách</a>
-        <a href="#reviews" class="hover:text-amber-300 transition">Đánh giá</a>
+        <a href="index.html" aria-current="page" class="text-amber-300 font-semibold">Trang chủ</a>
+        <a href="rooms.html" class="hover:text-amber-300 transition">Hạng phòng</a>
+        <a href="services.html" class="hover:text-amber-300 transition">Dịch vụ &amp; Chính sách</a>
+        <a href="reviews.html" class="hover:text-amber-300 transition">Đánh giá</a>
         <a href="lookup.html" class="hover:text-amber-300 transition">Tra cứu đơn</a>
       </nav>
 
@@ -68,10 +65,10 @@
 
     <!-- Mobile Nav -->
     <div id="mobileMenu" class="hidden lg:hidden bg-slate-900/95 border-t border-white/10 px-4 py-4 space-y-2">
-      <a href="#rooms" class="mobile-link block py-2 text-sm font-medium text-white/90 hover:text-amber-300">Hạng phòng</a>
-      <a href="#amenities" class="mobile-link block py-2 text-sm font-medium text-white/90 hover:text-amber-300">Không gian &amp; Tiện ích</a>
-      <a href="#policies" class="mobile-link block py-2 text-sm font-medium text-white/90 hover:text-amber-300">Chính sách</a>
-      <a href="#reviews" class="mobile-link block py-2 text-sm font-medium text-white/90 hover:text-amber-300">Đánh giá &amp; Phản hồi</a>
+      <a href="index.html" class="mobile-link block py-2 text-sm font-semibold text-amber-300">Trang chủ</a>
+      <a href="rooms.html" class="mobile-link block py-2 text-sm font-medium text-white/90 hover:text-amber-300">Hạng phòng</a>
+      <a href="services.html" class="mobile-link block py-2 text-sm font-medium text-white/90 hover:text-amber-300">Dịch vụ &amp; Chính sách</a>
+      <a href="reviews.html" class="mobile-link block py-2 text-sm font-medium text-white/90 hover:text-amber-300">Đánh giá &amp; Phản hồi</a>
       <a href="lookup.html" class="mobile-link block py-2 text-sm font-medium text-white/90 hover:text-amber-300">Tra cứu đơn đặt phòng</a>
       <div class="pt-2 border-t border-white/10 flex flex-wrap gap-2">
         <a id="mobileLoginBtn" href="login.html" class="flex-1 text-center py-2 rounded-xl border border-white/20 text-white text-sm font-medium">Đăng nhập</a>
@@ -83,12 +80,12 @@
     </div>
   </header>
 
-  <!-- Hero Section -->
-  <section id="top" class="relative min-h-[92vh] flex flex-col justify-end pt-24 pb-10 sm:pb-16">
+  <!-- Hero Section + Quick Availability Search -->
+  <section id="top" class="relative min-h-[86vh] flex flex-col justify-end pt-24 pb-10 sm:pb-14">
     <img src="assets/img/photo-f184662445-1280.jpg" alt="Toàn cảnh ban công và bờ biển nắng sáng tại Khách sạn An Tràm, Sơn Trà, Đà Nẵng" class="absolute inset-0 w-full h-full object-cover" fetchpriority="high" />
     <div class="absolute inset-0 hero-overlay"></div>
 
-    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full space-y-8">
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full space-y-7">
       <div class="max-w-2xl space-y-4">
         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur border border-white/20 text-amber-200 text-xs font-semibold">
           <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-300 text-amber-300"></i>
@@ -98,7 +95,7 @@
           Khách sạn An Tràm bên biển Sơn Trà
         </h1>
         <p class="text-sm sm:text-lg text-slate-200 leading-relaxed max-w-xl">
-          4 tầng với 12 phòng lưu trú trên đường Võ Nguyên Giáp, Đà Nẵng. Không gian gỗ ấm áp, bữa sáng tầng 1 và lễ tân phục vụ 24/7 cho kỳ nghỉ trọn vẹn.
+          Không gian lưu trú ấm cúng trên đường Võ Nguyên Giáp, Đà Nẵng. Chọn ngày bên dưới để tìm phòng trống trực tiếp từ hệ thống lễ tân.
         </p>
       </div>
 
@@ -137,12 +134,12 @@
     </div>
   </section>
 
-  <!-- Live Search Results Panel (revealed after clicking "Tìm phòng trống") -->
+  <!-- Live Search Results Panel -->
   <section id="searchResultSection" class="hidden bg-amber-50/70 border-b border-amber-200 py-10">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span class="text-xs font-bold uppercase tracking-[0.16em] text-amber-700">Kết quả tìm phòng thực tế từ hệ thống</span>
+          <span class="text-xs font-bold uppercase tracking-[0.16em] text-amber-700">Kết quả tìm phòng thực tế từ MySQL</span>
           <h2 id="searchResultTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">Phòng còn trống</h2>
         </div>
         <button id="clearSearchBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-stone-100 transition">
@@ -154,9 +151,9 @@
     </div>
   </section>
 
-  <!-- Highlights Stats (populated live from MySQL) -->
+  <!-- Highlights Stats (Live MySQL) -->
   <section class="bg-white border-b border-stone-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">
       <div>
         <div id="statTotalRooms" class="text-2xl sm:text-3xl font-extrabold text-slate-900">—</div>
         <div id="statRoomTypesSub" class="text-xs sm:text-sm text-stone-500 mt-1">Đang tải dữ liệu phòng</div>
@@ -176,224 +173,75 @@
     </div>
   </section>
 
-  <!-- Rooms Showcase -->
-  <section id="rooms" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-8">
-    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+  <!-- Featured Rooms Preview (3 representative types + CTA to rooms.html) -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-7">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
       <div>
-        <span class="text-xs font-bold uppercase tracking-[0.18em] text-amber-600">Không gian lưu trú tại An Tràm</span>
-        <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1.5">Hạng phòng nổi bật</h2>
-        <p class="text-sm text-stone-500 mt-1.5">Chọn trực tiếp từng phòng cụ thể theo tầng hoặc bấm đặt phòng để xem ảnh phòng thực tế.</p>
+        <span class="text-xs font-bold uppercase tracking-[0.18em] text-amber-600">Không gian lưu trú</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Hạng phòng tiêu biểu</h2>
       </div>
-      <div class="flex flex-wrap gap-2">
-        <button type="button" data-filter="all" class="filter-btn active px-4 py-2 rounded-full border border-stone-300 text-xs sm:text-sm font-semibold text-stone-700 transition">Tất cả</button>
-        <button type="button" data-filter="couple" class="filter-btn px-4 py-2 rounded-full border border-stone-300 text-xs sm:text-sm font-semibold text-stone-700 transition">Cặp đôi</button>
-        <button type="button" data-filter="sea" class="filter-btn px-4 py-2 rounded-full border border-stone-300 text-xs sm:text-sm font-semibold text-stone-700 transition">Hướng biển</button>
-        <button type="button" data-filter="family" class="filter-btn px-4 py-2 rounded-full border border-stone-300 text-xs sm:text-sm font-semibold text-stone-700 transition">Gia đình &amp; Suite</button>
-      </div>
+      <a href="rooms.html" class="inline-flex items-center gap-1.5 text-sm font-bold text-slate-900 hover:text-amber-600 transition">
+        Xem tất cả hạng phòng &amp; chọn phòng theo tầng
+        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </a>
     </div>
 
-    <div id="roomList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+    <div id="featuredRoomList" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
   </section>
 
-  <!-- Hotel Space Gallery & Amenities / Services -->
-  <section id="amenities" class="bg-slate-900 text-white py-16 sm:py-20">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div class="max-w-xl">
-          <span class="text-xs font-bold uppercase tracking-[0.18em] text-amber-400">Không gian &amp; Trải nghiệm trọn vẹn</span>
-          <h2 class="text-2xl sm:text-4xl font-extrabold mt-1.5">Hình ảnh &amp; Tiện ích Khách sạn An Tràm</h2>
-          <p class="text-sm text-slate-300 mt-2">Đường Võ Nguyên Giáp, quận Sơn Trà, Đà Nẵng — cách sân bay Đà Nẵng 15 phút di chuyển.</p>
-        </div>
-        <button type="button" data-open-booking class="self-start md:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-semibold transition">
-          <i data-lucide="calendar-check" class="w-4 h-4"></i>
-          Đặt phòng &amp; dịch vụ
-        </button>
+  <!-- Quick Portal Cards linking to dedicated pages -->
+  <section class="bg-stone-100 border-t border-stone-200 py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-[0.18em] text-amber-600">Khám phá nhanh từng mục</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Tiện ích, Đánh giá &amp; Tra cứu đơn</h2>
       </div>
 
-      <!-- 4 Hotel Space Photographs -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <figure class="gallery-card rounded-2xl overflow-hidden bg-slate-800 border border-white/10">
-          <div class="aspect-[4/3] overflow-hidden">
-            <img src="assets/img/photo-f198790824-960.jpg" alt="Khu sân hiên nghỉ dưỡng ven biển dưới bóng cây xanh tại Khách sạn An Tràm" class="w-full h-full object-cover" loading="lazy" />
-          </div>
-          <figcaption class="p-4">
-            <div class="font-semibold text-sm text-white">Sân hiên hướng biển</div>
-            <div class="text-xs text-slate-400 mt-0.5">Thư giãn đón gió biển Mỹ Khê – Sơn Trà</div>
-          </figcaption>
-        </figure>
-        <figure class="gallery-card rounded-2xl overflow-hidden bg-slate-800 border border-white/10">
-          <div class="aspect-[4/3] overflow-hidden">
-            <img src="assets/img/photo-f146824879-960.jpg" alt="Nội thất phòng ngủ gỗ sồi ấm áp tràn ngập ánh sáng tại Khách sạn An Tràm" class="w-full h-full object-cover" loading="lazy" />
-          </div>
-          <figcaption class="p-4">
-            <div class="font-semibold text-sm text-white">Nội thất gỗ tự nhiên</div>
-            <div class="text-xs text-slate-400 mt-0.5">Thiết kế ấm cúng, ngập tràn ánh sáng tự nhiên</div>
-          </figcaption>
-        </figure>
-        <figure class="gallery-card rounded-2xl overflow-hidden bg-slate-800 border border-white/10">
-          <div class="aspect-[4/3] overflow-hidden">
-            <img src="assets/img/photo-m61665613-960.jpg" alt="Bữa sáng tự chọn phục vụ từ 06:30 đến 09:30 tại nhà hàng tầng 1" class="w-full h-full object-cover" loading="lazy" />
-          </div>
-          <figcaption class="p-4">
-            <div class="font-semibold text-sm text-white">Nhà hàng tầng 1</div>
-            <div class="text-xs text-slate-400 mt-0.5">Bữa sáng 06:30 – 09:30 &amp; hải sản Đà Nẵng</div>
-          </figcaption>
-        </figure>
-        <figure class="gallery-card rounded-2xl overflow-hidden bg-slate-800 border border-white/10">
-          <div class="aspect-[4/3] overflow-hidden">
-            <img src="assets/img/photo-m61777177-960.jpg" alt="Không gian chăm sóc lưu trú, khăn lanh và dịch vụ spa thư giãn" class="w-full h-full object-cover" loading="lazy" />
-          </div>
-          <figcaption class="p-4">
-            <div class="font-semibold text-sm text-white">Tiện nghi &amp; Spa tầng 2</div>
-            <div class="text-xs text-slate-400 mt-0.5">Vải lanh cao cấp, massage thảo dược &amp; giặt ủi</div>
-          </figcaption>
-        </figure>
-      </div>
-
-      <!-- Real Service Catalog from MySQL -->
-      <div class="space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="text-lg sm:text-xl font-bold text-white">Bảng dịch vụ tại khách sạn</h3>
-          <span class="text-xs text-amber-300 font-medium">Gọi trực tiếp qua quầy lễ tân hoặc ghi chú khi đặt phòng</span>
-        </div>
-        <div id="serviceList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Direct Booking Policies & Highlights -->
-  <section id="policies" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 space-y-8">
-    <div>
-      <span class="text-xs font-bold uppercase tracking-[0.18em] text-amber-600">Đặt phòng trực tiếp</span>
-      <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1.5">Quyền lợi &amp; Chính sách lưu trú</h2>
-    </div>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <div class="rounded-3xl bg-gradient-to-br from-amber-50 to-orange-100/80 border border-amber-200 p-7 flex flex-col justify-between gap-5">
-        <div class="space-y-2.5">
-          <span class="inline-block px-3 py-1 rounded-full bg-amber-500 text-slate-950 text-xs font-bold">MIỄN PHÍ HỦY 48H</span>
-          <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">Xác nhận ngay, tra cứu &amp; hủy linh hoạt</h3>
-          <p id="policyCancelText" class="text-sm text-stone-700 leading-relaxed">
-            Đơn đặt phòng được lưu thẳng vào hệ thống lễ tân Khách sạn An Tràm. Miễn phí hủy phòng trước 48 giờ nhận phòng ngay trên cổng tra cứu trực tuyến.
-          </p>
-          <div class="flex flex-wrap gap-4 pt-1 text-xs font-semibold text-stone-700">
-            <span class="inline-flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5 text-amber-700"></i>Nhận phòng: 14:00</span>
-            <span class="inline-flex items-center gap-1.5"><i data-lucide="log-out" class="w-3.5 h-3.5 text-amber-700"></i>Trả phòng: 12:00</span>
-            <span class="inline-flex items-center gap-1.5"><i data-lucide="receipt" class="w-3.5 h-3.5 text-amber-700"></i>Hóa đơn VAT 8%</span>
-          </div>
-        </div>
-        <div class="flex flex-wrap items-center gap-3">
-          <a href="lookup.html" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition">
-            <i data-lucide="search" class="w-4 h-4"></i>
-            Tra cứu hoặc hủy đơn
-          </a>
-          <button type="button" data-open-booking class="px-4 py-2.5 rounded-xl bg-white border border-amber-300 hover:bg-amber-100 text-slate-900 text-sm font-semibold transition">
-            Đặt phòng ngay
-          </button>
-        </div>
-      </div>
-
-      <div class="rounded-3xl bg-gradient-to-br from-slate-900 to-slate-800 text-white p-7 flex flex-col justify-between gap-5">
-        <div class="space-y-2.5">
-          <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-amber-300 text-xs font-bold">SUITE GIA ĐÌNH &amp; TẦNG 4</span>
-          <h3 class="text-xl sm:text-2xl font-extrabold">Không gian rộng rãi cho gia đình &amp; nhóm bạn</h3>
-          <p class="text-sm text-slate-300 leading-relaxed">
-            Hạng Suite Gia Đình (64 m², 2 phòng ngủ tách biệt) và Suite Sân Hiên Tầng 4 (78 m², sân hiên riêng hướng biển Sơn Trà) hỗ trợ tới 6 khách kèm dịch vụ đưa đón sân bay tận nơi.
-          </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-3">
-          <button id="suiteBookBtn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-semibold transition">
-            Xem &amp; Đặt phòng Suite
-          </button>
-          <a href="#reviews" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition">
-            Xem cảm nhận khách hàng
-          </a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Reviews & Feedback Section (Real MySQL customer_feedbacks) -->
-  <section id="reviews" class="bg-stone-100 py-16 sm:py-20 border-t border-stone-200">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
-        <div>
-          <span class="text-xs font-bold uppercase tracking-[0.18em] text-amber-600">Đánh giá &amp; Phản hồi thực tế</span>
-          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 mt-1.5">Khách hàng nói về An Tràm</h2>
-          <p class="text-sm text-stone-600 mt-1.5">Chia sẻ trải nghiệm lưu trú hoặc góp ý trực tiếp cho đội ngũ lễ tân Khách sạn An Tràm.</p>
-        </div>
-        <div class="inline-flex items-center gap-4 bg-white rounded-2xl border border-stone-200 px-5 py-3.5 shadow-sm self-start">
-          <div>
-            <div id="reviewAvgBig" class="text-3xl font-extrabold text-slate-900 leading-none">—</div>
-            <div id="reviewCountText" class="text-xs text-stone-500 mt-1">Đang tải đánh giá...</div>
-          </div>
-          <div id="reviewAvgStars" class="flex text-amber-400 gap-0.5"></div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-        <!-- Customer Reviews Grid -->
-        <div class="lg:col-span-7 space-y-4">
-          <div id="reviewList" class="grid grid-cols-1 sm:grid-cols-2 gap-5"></div>
-        </div>
-
-        <!-- Interactive Submit Review & Feedback Form -->
-        <div class="lg:col-span-5 bg-white rounded-3xl border border-stone-200 p-6 sm:p-7 shadow-sm space-y-5">
-          <div>
-            <h3 class="text-lg font-extrabold text-slate-900">Gửi đánh giá &amp; phản hồi</h3>
-            <p class="text-xs text-stone-500 mt-1">Ý kiến của bạn được lưu trực tiếp vào hệ thống chăm sóc khách hàng của khách sạn.</p>
-          </div>
-
-          <form id="feedbackForm" class="space-y-4">
-            <div>
-              <label class="block text-xs font-semibold text-stone-600 mb-2">Mức độ hài lòng của bạn *</label>
-              <div class="flex items-center gap-3">
-                <div id="fbStarPicker" class="flex items-center gap-1" role="radiogroup" aria-label="Chọn số sao đánh giá">
-                  <button type="button" data-star="1" class="star-btn p-1 text-amber-400" aria-label="1 sao"><i data-lucide="star" class="w-6 h-6 fill-amber-400"></i></button>
-                  <button type="button" data-star="2" class="star-btn p-1 text-amber-400" aria-label="2 sao"><i data-lucide="star" class="w-6 h-6 fill-amber-400"></i></button>
-                  <button type="button" data-star="3" class="star-btn p-1 text-amber-400" aria-label="3 sao"><i data-lucide="star" class="w-6 h-6 fill-amber-400"></i></button>
-                  <button type="button" data-star="4" class="star-btn p-1 text-amber-400" aria-label="4 sao"><i data-lucide="star" class="w-6 h-6 fill-amber-400"></i></button>
-                  <button type="button" data-star="5" class="star-btn p-1 text-amber-400" aria-label="5 sao"><i data-lucide="star" class="w-6 h-6 fill-amber-400"></i></button>
-                </div>
-                <span id="fbRatingLabel" class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">5/5 — Rất hài lòng</span>
-              </div>
-              <input id="fbRating" name="rating" type="hidden" value="5" />
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <a href="services.html" class="group bg-white rounded-3xl border border-stone-200 p-6 shadow-sm hover:border-amber-300 hover:shadow-md transition flex flex-col justify-between gap-5">
+          <div class="space-y-3">
+            <div class="w-11 h-11 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center group-hover:bg-amber-500 group-hover:text-slate-950 transition">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
             </div>
+            <h3 class="text-lg font-extrabold text-slate-900">Không gian, Dịch vụ &amp; Chính sách</h3>
+            <p id="homeServicesCardSub" class="text-sm text-stone-600 leading-relaxed">Xem hình ảnh thực tế khách sạn, bảng giá bữa sáng, spa, đưa đón sân bay và chính sách hủy miễn phí 48h.</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 group-hover:translate-x-1 transition">
+            Xem dịch vụ &amp; chính sách <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </span>
+        </a>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label for="fbName" class="block text-xs font-semibold text-stone-600 mb-1">Họ và tên *</label>
-                <input id="fbName" name="fullName" type="text" required minlength="2" placeholder="Nguyễn Văn A" class="w-full text-sm rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-amber-500" />
-              </div>
-              <div>
-                <label for="fbPhone" class="block text-xs font-semibold text-stone-600 mb-1">Số điện thoại *</label>
-                <input id="fbPhone" name="phone" type="tel" required minlength="8" placeholder="0912 345 678" class="w-full text-sm rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-amber-500" />
-              </div>
+        <a href="reviews.html" class="group bg-white rounded-3xl border border-stone-200 p-6 shadow-sm hover:border-amber-300 hover:shadow-md transition flex flex-col justify-between gap-5">
+          <div class="space-y-3">
+            <div class="w-11 h-11 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center group-hover:bg-amber-500 group-hover:text-slate-950 transition">
+              <i data-lucide="message-square-heart" class="w-5 h-5"></i>
             </div>
+            <h3 class="text-lg font-extrabold text-slate-900">Đánh giá &amp; Phản hồi khách hàng</h3>
+            <p id="homeReviewCardSub" class="text-sm text-stone-600 leading-relaxed">Xem cảm nhận thực tế từ khách lưu trú và gửi đánh giá sao kèm góp ý trực tiếp cho đội ngũ lễ tân.</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 group-hover:translate-x-1 transition">
+            Xem &amp; gửi đánh giá <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </span>
+        </a>
 
-            <div>
-              <label for="fbComment" class="block text-xs font-semibold text-stone-600 mb-1">Nội dung đánh giá *</label>
-              <textarea id="fbComment" name="comment" rows="3" required minlength="5" maxlength="1000" placeholder="Chia sẻ cảm nhận về phòng ở, bữa sáng, vị trí hoặc thái độ phục vụ của lễ tân..." class="w-full text-sm rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-amber-500"></textarea>
+        <a href="lookup.html" class="group bg-white rounded-3xl border border-stone-200 p-6 shadow-sm hover:border-amber-300 hover:shadow-md transition flex flex-col justify-between gap-5">
+          <div class="space-y-3">
+            <div class="w-11 h-11 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center group-hover:bg-amber-500 group-hover:text-slate-950 transition">
+              <i data-lucide="search-check" class="w-5 h-5"></i>
             </div>
-
-            <div>
-              <label for="fbRequest" class="block text-xs font-semibold text-stone-600 mb-1">Góp ý / Yêu cầu thêm cho khách sạn (không bắt buộc)</label>
-              <input id="fbRequest" name="specialRequest" type="text" maxlength="255" placeholder="VD: Bổ sung thêm gối mềm, nhận phòng sớm cho lần sau..." class="w-full text-sm rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-amber-500" />
-            </div>
-
-            <div id="fbFormStatus" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-medium"></div>
-
-            <button id="fbSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-amber-500 hover:text-slate-950 text-white text-sm font-bold transition flex items-center justify-center gap-2">
-              <i data-lucide="send" class="w-4 h-4"></i>
-              Gửi đánh giá &amp; phản hồi
-            </button>
-          </form>
-        </div>
+            <h3 class="text-lg font-extrabold text-slate-900">Tra cứu &amp; Hủy đơn đặt phòng</h3>
+            <p class="text-sm text-stone-600 leading-relaxed">Kiểm tra tình trạng phòng, dịch vụ phát sinh, điểm thành viên hoặc hủy đơn trực tuyến miễn phí trước 48 giờ.</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 group-hover:translate-x-1 transition">
+            Mở trang tra cứu đơn <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </span>
+        </a>
       </div>
     </div>
   </section>
 
   <!-- Footer -->
-  <footer class="bg-slate-950 text-slate-400 py-14">
+  <footer class="bg-slate-950 text-slate-400 py-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
       <div class="space-y-3">
         <div class="flex items-center gap-2.5 text-white">
@@ -402,16 +250,16 @@
         </div>
         <p class="text-sm leading-relaxed">
           Đường Võ Nguyên Giáp, quận Sơn Trà, Đà Nẵng.<br />
-          Lễ tân trực 24/24 • Nhận phòng 14:00 • Trả phòng 12:00 • Bữa sáng 06:30 – 09:30.
+          Lễ tân 24/24 • Nhận phòng 14:00 • Trả phòng 12:00.
         </p>
       </div>
 
       <div class="space-y-2 text-sm">
-        <div class="font-semibold text-white mb-2">Danh mục nhanh</div>
-        <div><a href="#rooms" class="hover:text-amber-300 transition">Hạng phòng &amp; Bảng giá</a></div>
-        <div><a href="#amenities" class="hover:text-amber-300 transition">Hình ảnh &amp; Dịch vụ</a></div>
-        <div><a href="#policies" class="hover:text-amber-300 transition">Chính sách hủy phòng 48h</a></div>
-        <div><a href="#reviews" class="hover:text-amber-300 transition">Đánh giá &amp; Phản hồi</a></div>
+        <div class="font-semibold text-white mb-2">Các mục chính</div>
+        <div><a href="rooms.html" class="hover:text-amber-300 transition">Hạng phòng &amp; Bảng giá</a></div>
+        <div><a href="services.html" class="hover:text-amber-300 transition">Không gian, Dịch vụ &amp; Chính sách</a></div>
+        <div><a href="reviews.html" class="hover:text-amber-300 transition">Đánh giá &amp; Phản hồi</a></div>
+        <div><a href="lookup.html" class="hover:text-amber-300 transition">Tra cứu &amp; Hủy đơn</a></div>
       </div>
 
       <div class="space-y-2 text-sm">
@@ -423,8 +271,7 @@
 
       <div class="space-y-2 text-sm">
         <div class="font-semibold text-white mb-2">Hệ thống khách sạn</div>
-        <div><a href="lookup.html" class="hover:text-amber-300 transition">Tra cứu &amp; Hủy đơn đặt phòng</a></div>
-        <div><a href="login.html" class="hover:text-amber-300 transition">Đăng nhập / Đăng ký tài khoản</a></div>
+        <div><a href="login.html" class="hover:text-amber-300 transition">Đăng nhập / Đăng ký</a></div>
         <div><a href="reception.html" class="hover:text-amber-300 transition">Cổng Lễ tân (Front Desk)</a></div>
         <div><a href="admin.html" class="hover:text-amber-300 transition">Cổng Quản trị hệ thống (Admin)</a></div>
         <div class="pt-2 flex gap-4 text-xs text-slate-500">
@@ -439,109 +286,6 @@
       © 2026 Khách sạn An Tràm — Đường Võ Nguyên Giáp, Sơn Trà, Đà Nẵng.
     </div>
   </footer>
-
-  <!-- Booking Modal WITH Live Selected Room Photograph Preview -->
-  <div id="bookingModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto">
-      <div class="sticky top-0 z-10 bg-white/95 backdrop-blur px-6 py-4 border-b border-stone-200 flex items-center justify-between">
-        <div>
-          <h3 id="bookingModalTitle" class="text-lg font-extrabold text-slate-900">Đặt phòng tại Khách sạn An Tràm</h3>
-          <p class="text-xs text-stone-500">Kiểm tra lịch trống trực tiếp &amp; lưu ngay vào hệ thống lễ tân MySQL</p>
-        </div>
-        <button id="closeBookingModal" type="button" class="p-1.5 rounded-lg hover:bg-stone-100 text-stone-500" aria-label="Đóng cửa sổ đặt phòng">
-          <i data-lucide="x" class="w-5 h-5"></i>
-        </button>
-      </div>
-
-      <form id="bookingForm" class="p-6 space-y-5">
-        <!-- Live Room Photo Preview Card -->
-        <div class="rounded-2xl border border-stone-200 bg-stone-50 overflow-hidden grid grid-cols-1 sm:grid-cols-12">
-          <div class="sm:col-span-5 relative aspect-[4/3] sm:aspect-auto sm:min-h-[168px] bg-stone-200 overflow-hidden">
-            <img id="bmRoomImg" src="assets/img/photo-m61856012-960.jpg" alt="Hình ảnh phòng bạn muốn đặt" class="w-full h-full object-cover" />
-            <span id="bmRoomFloorBadge" class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-slate-900/85 text-white text-[11px] font-bold">Phòng 101 • Tầng 1</span>
-          </div>
-          <div class="sm:col-span-7 p-4 flex flex-col justify-between gap-2.5">
-            <div>
-              <div class="flex items-start justify-between gap-2">
-                <h4 id="bmRoomTitle" class="font-extrabold text-base text-slate-900 leading-snug">Standard Phố</h4>
-                <span id="bmRoomPriceBadge" class="shrink-0 text-xs font-extrabold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full">850.000 ₫/đêm</span>
-              </div>
-              <p id="bmRoomSpecs" class="text-xs text-stone-500 mt-1">26 m² · Tối đa 3 khách · 1 giường đôi hoặc 2 giường đơn</p>
-              <p id="bmRoomAmenities" class="text-xs text-stone-600 mt-1.5 line-clamp-2">Wi-Fi tốc độ cao, Điều hòa 2 chiều, Bàn làm việc, TV 43 inch</p>
-            </div>
-            <div id="bmAvailBadge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-200/70 text-slate-700">
-              Đang kiểm tra lịch phòng trống...
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="sm:col-span-2">
-            <label for="bmRoom" class="block text-xs font-semibold text-stone-600 mb-1">Chọn phòng muốn đặt *</label>
-            <select id="bmRoom" name="roomId" required class="w-full text-sm font-medium rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-amber-500"></select>
-          </div>
-          <div>
-            <label for="bmAdults" class="block text-xs font-semibold text-stone-600 mb-1">Số khách *</label>
-            <select id="bmAdults" name="adults" class="w-full text-sm font-medium rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-amber-500">
-              <option value="1">1 khách</option>
-              <option value="2" selected>2 khách</option>
-              <option value="3">3 khách</option>
-              <option value="4">4 khách</option>
-              <option value="5">5 khách</option>
-              <option value="6">6 khách</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="bmCheckIn" class="block text-xs font-semibold text-stone-600 mb-1">Ngày nhận phòng *</label>
-            <input id="bmCheckIn" name="checkIn" type="date" required class="w-full text-sm rounded-xl border border-stone-200 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500" />
-          </div>
-          <div>
-            <label for="bmCheckOut" class="block text-xs font-semibold text-stone-600 mb-1">Ngày trả phòng *</label>
-            <input id="bmCheckOut" name="checkOut" type="date" required class="w-full text-sm rounded-xl border border-stone-200 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500" />
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label for="bmName" class="block text-xs font-semibold text-stone-600 mb-1">Họ và tên người đặt *</label>
-            <input id="bmName" name="fullName" type="text" required placeholder="Nguyễn Văn A" autocomplete="name" class="w-full text-sm rounded-xl border border-stone-200 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500" />
-          </div>
-          <div>
-            <label for="bmPhone" class="block text-xs font-semibold text-stone-600 mb-1">Số điện thoại liên hệ *</label>
-            <input id="bmPhone" name="phone" type="tel" required placeholder="0912 345 678" autocomplete="tel" class="w-full text-sm rounded-xl border border-stone-200 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500" />
-          </div>
-        </div>
-
-        <div>
-          <label for="bmNotes" class="block text-xs font-semibold text-stone-600 mb-1">Ghi chú / Yêu cầu đặc biệt (không bắt buộc)</label>
-          <input id="bmNotes" name="specialRequests" type="text" maxlength="255" placeholder="VD: Nhận phòng muộn sau 18h, yêu cầu thêm gối mềm, đưa đón sân bay..." class="w-full text-sm rounded-xl border border-stone-200 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500" />
-        </div>
-
-        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="text-xs text-amber-900 font-semibold">
-              Tổng tạm tính (<span id="bmNights">2</span> đêm • <span id="bmDateSummary">—</span>)
-            </div>
-            <div id="bmRateBreakdown" class="text-[11px] text-amber-800/80 mt-0.5">Chưa gồm VAT 8% · Miễn phí hủy trước 48 giờ</div>
-          </div>
-          <div id="bmTotal" class="text-xl font-extrabold text-slate-900">0 ₫</div>
-        </div>
-
-        <div id="bmStatusBox" class="hidden rounded-2xl px-4 py-3 text-sm leading-relaxed"></div>
-
-        <button id="bmSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-amber-500 hover:text-slate-950 text-white text-sm font-bold transition flex items-center justify-center gap-2">
-          <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-          Xác nhận đặt phòng
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Toast Container -->
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none max-w-sm"></div>
 
   <script src="js/guest-booking.js" defer></script>
 </body>

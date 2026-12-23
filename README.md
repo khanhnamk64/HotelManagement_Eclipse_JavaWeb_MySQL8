@@ -51,7 +51,10 @@
    - Chuột phải project → **Run As → Run on Server** → chọn **Tomcat v10.1** → **Finish**.
 
 ## Đường dẫn sau khi chạy
-- **Trang khách hàng:** `http://localhost:8080/HotelManagementWeb/`
+- **Trang chủ khách hàng:** `http://localhost:8080/HotelManagementWeb/`
+- **Hạng phòng & Bảng giá:** `http://localhost:8080/HotelManagementWeb/rooms.html`
+- **Không gian, Dịch vụ & Chính sách:** `http://localhost:8080/HotelManagementWeb/services.html`
+- **Đánh giá & Phản hồi:** `http://localhost:8080/HotelManagementWeb/reviews.html`
 - **Tra cứu & Hủy đặt phòng:** `http://localhost:8080/HotelManagementWeb/lookup.html`
 - **Đăng nhập / Đăng ký:** `http://localhost:8080/HotelManagementWeb/login.html`
 - **Cổng Lễ tân (Front Desk):** `http://localhost:8080/HotelManagementWeb/reception.html`

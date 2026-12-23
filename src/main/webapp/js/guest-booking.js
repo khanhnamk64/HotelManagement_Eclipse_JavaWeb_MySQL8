@@ -1,6 +1,6 @@
-/* Cong khach hang Khach san An Tram — Ket noi Java Servlet API & MySQL 8.0
-   Chuc nang: Tim phong trong, loc hang phong, modal dat phong co hinh anh phong thuc te,
-   dich vu khach san, gui & hien thi danh gia phan hoi, dong bo dang nhap/dang xuat. */
+/* Cong khach hang Khach san An Tram — Dung chung cho index.html, rooms.html, services.html, reviews.html
+   Ket noi truc tiep Java Servlet API & MySQL 8.0 (khong dung so lieu ao).
+   Tu dong nhung Modal dat phong co anh phong + Toast va dong bo trang thai dang nhap tren moi trang. */
 (() => {
   const RATING_TEXT = {
     1: '1/5 — Chưa hài lòng',
@@ -50,10 +50,116 @@
   let servicesCache = [];
   let feedbacksCache = [];
   let feedbackSummary = { avgRating: 0, totalReviews: 0 };
-  let overviewLoaded = false;
   let activeFilter = 'all';
   let sessionState = { loggedIn: false, accountType: null, user: null };
   let availReqToken = 0;
+
+  // =========================================================================
+  // 0. TU DONG NHUNG MODAL DAT PHONG CO ANH PHONG & TOAST (TRÁNH LẶP HTML)
+  // =========================================================================
+  function ensureSharedShell() {
+    if (!$('bookingModal')) {
+      const wrap = document.createElement('div');
+      wrap.innerHTML = `
+        <div id="bookingModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle">
+          <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto">
+            <div class="sticky top-0 z-10 bg-white/95 backdrop-blur px-6 py-4 border-b border-stone-200 flex items-center justify-between">
+              <div>
+                <h3 id="bookingModalTitle" class="text-lg font-extrabold text-slate-900">Đặt phòng tại Khách sạn An Tràm</h3>
+                <p class="text-xs text-stone-500">Kiểm tra lịch trống trực tiếp &amp; lưu ngay vào hệ thống lễ tân MySQL</p>
+              </div>
+              <button id="closeBookingModal" type="button" class="p-1.5 rounded-lg hover:bg-stone-100 text-stone-500" aria-label="Đóng cửa sổ đặt phòng">
+                <i data-lucide="x" class="w-5 h-5"></i>
+              </button>
+            </div>
+            <form id="bookingForm" class="p-6 space-y-5">
+              <div class="rounded-2xl border border-stone-200 bg-stone-50 overflow-hidden grid grid-cols-1 sm:grid-cols-12">
+                <div class="sm:col-span-5 relative aspect-[4/3] sm:aspect-auto sm:min-h-[168px] bg-stone-200 overflow-hidden">
+                  <img id="bmRoomImg" src="assets/img/photo-m61856012-960.jpg" alt="Hình ảnh phòng bạn muốn đặt" class="w-full h-full object-cover" />
+                  <span id="bmRoomFloorBadge" class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-slate-900/85 text-white text-[11px] font-bold">Đang tải...</span>
+                </div>
+                <div class="sm:col-span-7 p-4 flex flex-col justify-between gap-2.5">
+                  <div>
+                    <div class="flex items-start justify-between gap-2">
+                      <h4 id="bmRoomTitle" class="font-extrabold text-base text-slate-900 leading-snug">—</h4>
+                      <span id="bmRoomPriceBadge" class="shrink-0 text-xs font-extrabold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full">—</span>
+                    </div>
+                    <p id="bmRoomSpecs" class="text-xs text-stone-500 mt-1">—</p>
+                    <p id="bmRoomAmenities" class="text-xs text-stone-600 mt-1.5 line-clamp-2">—</p>
+                  </div>
+                  <div id="bmAvailBadge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-200/70 text-slate-700">
+                    Đang kiểm tra lịch phòng trống...
+                  </div>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="sm:col-span-2">
+                  <label for="bmRoom" class="block text-xs font-semibold text-stone-600 mb-1">Chọn phòng muốn đặt *</label>
+                  <select id="bmRoom" name="roomId" required class="w-full text-sm font-medium rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-amber-500"></select>
+                </div>
+                <div>
+                  <label for="bmAdults" class="block text-xs font-semibold text-stone-600 mb-1">Số khách *</label>
+                  <select id="bmAdults" name="adults" class="w-full text-sm font-medium rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5 focus:outline-none focus:bg-white focus:ring-2 focus:ring-amber-500">
+                    <option value="1">1 khách</option>
+                    <option value="2" selected>2 khách</option>
+                    <option value="3">3 khách</option>
+                    <option value="4">4 khách</option>
+                    <option value="5">5 khách</option>
+                    <option value="6">6 khách</option>
+                  </select>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="bmCheckIn" class="block text-xs font-semibold text-stone-600 mb-1">Ngày nhận phòng *</label>
+                  <input id="bmCheckIn" name="checkIn" type="date" required class="w-full text-sm rounded-xl border border-stone-200 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                </div>
+                <div>
+                  <label for="bmCheckOut" class="block text-xs font-semibold text-stone-600 mb-1">Ngày trả phòng *</label>
+                  <input id="bmCheckOut" name="checkOut" type="date" required class="w-full text-sm rounded-xl border border-stone-200 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="bmName" class="block text-xs font-semibold text-stone-600 mb-1">Họ và tên người đặt *</label>
+                  <input id="bmName" name="fullName" type="text" required placeholder="Nguyễn Văn A" autocomplete="name" class="w-full text-sm rounded-xl border border-stone-200 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                </div>
+                <div>
+                  <label for="bmPhone" class="block text-xs font-semibold text-stone-600 mb-1">Số điện thoại liên hệ *</label>
+                  <input id="bmPhone" name="phone" type="tel" required placeholder="0912 345 678" autocomplete="tel" class="w-full text-sm rounded-xl border border-stone-200 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+                </div>
+              </div>
+              <div>
+                <label for="bmNotes" class="block text-xs font-semibold text-stone-600 mb-1">Ghi chú / Yêu cầu đặc biệt (không bắt buộc)</label>
+                <input id="bmNotes" name="specialRequests" type="text" maxlength="255" placeholder="VD: Nhận phòng muộn sau 18h, yêu cầu thêm gối mềm, đưa đón sân bay..." class="w-full text-sm rounded-xl border border-stone-200 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              </div>
+              <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs text-amber-900 font-semibold">
+                    Tổng tạm tính (<span id="bmNights">2</span> đêm • <span id="bmDateSummary">—</span>)
+                  </div>
+                  <div id="bmRateBreakdown" class="text-[11px] text-amber-800/80 mt-0.5">Chưa gồm VAT 8% · Miễn phí hủy trước 48 giờ</div>
+                </div>
+                <div id="bmTotal" class="text-xl font-extrabold text-slate-900">0 ₫</div>
+              </div>
+              <div id="bmStatusBox" class="hidden rounded-2xl px-4 py-3 text-sm leading-relaxed"></div>
+              <button id="bmSubmitBtn" type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-amber-500 hover:text-slate-950 text-white text-sm font-bold transition flex items-center justify-center gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                Xác nhận đặt phòng
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(wrap.firstElementChild);
+    }
+    if (!$('toastContainer')) {
+      const t = document.createElement('div');
+      t.id = 'toastContainer';
+      t.className = 'fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none max-w-sm';
+      document.body.appendChild(t);
+    }
+  }
 
   function showToast(msg, type = 'success') {
     const wrap = $('toastContainer');
@@ -146,11 +252,11 @@
     if (navLogin) navLogin.classList.toggle('hidden', true);
     if (navReg) navReg.classList.toggle('xl:inline-flex', !loggedIn);
     if (navReg) navReg.classList.toggle('hidden', true);
-
     if (navAcc) navAcc.classList.toggle('sm:inline-flex', loggedIn);
     if (navAcc) navAcc.classList.toggle('hidden', true);
     if (navOut) navOut.classList.toggle('sm:inline-flex', loggedIn);
     if (navOut) navOut.classList.toggle('hidden', true);
+
     toggleHidden(mLogin, loggedIn, 'block');
     toggleHidden(mReg, loggedIn, 'block');
     toggleHidden(mAcc, !loggedIn, 'block');
@@ -195,7 +301,7 @@
   async function handleLogout() {
     const prevName = sessionState.user ? (sessionState.user.fullName || sessionState.user.username) : '';
     try {
-      await fetch('api/customer/logout', { method: 'POST', headers: { Accept: 'application/json' } });
+      await fetchJson('api/customer/logout', { method: 'POST' });
       applyNavSession(null);
       ['bmName', 'bmPhone', 'fbName', 'fbPhone'].forEach(id => {
         const el = $(id);
@@ -208,7 +314,7 @@
   }
 
   // =========================================================================
-  // 2. HIEN THI HANG PHONG, DICH VU VA DANH GIA
+  // 2. HIEN THI HANG PHONG, DICH VU VA DANH GIA THEO TUNG TRANG
   // =========================================================================
   function renderHeroRoomTypeSelect() {
     const sel = $('hsRoomType');
@@ -222,57 +328,72 @@
     }
   }
 
+  function buildRoomTypeCardHtml(rt, showRoomPills = true) {
+    const typeRooms = roomsCache.filter(r => Number(r.roomTypeId) === Number(rt.roomTypeId));
+    const maxCap = Number(rt.maxAdults || 2) + Number(rt.maxChildren || 0);
+    const pills = showRoomPills ? typeRooms.map(r => {
+      const isMaint = r.roomStatus === 'MAINTENANCE';
+      const pillCls = isMaint
+        ? 'bg-stone-100 text-stone-400 border-stone-200 cursor-not-allowed line-through'
+        : 'bg-stone-100 hover:bg-amber-100 hover:border-amber-300 text-slate-800 border-stone-200';
+      return `<button type="button" data-book-room-id="${esc(r.roomId)}" ${isMaint ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition ${pillCls}" title="Đặt phòng ${esc(r.roomNumber)} (Tầng ${esc(r.floorNumber)})">P.${esc(r.roomNumber)}</button>`;
+    }).join('') : '';
+
+    return `
+      <article class="room-card bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-sm flex flex-col">
+        <div class="relative aspect-[4/3] overflow-hidden bg-stone-200">
+          <img src="${esc(rt.imageUrl || 'assets/img/photo-m61856012-960.jpg')}" alt="${esc(rt.typeName)}" class="w-full h-full object-cover" loading="lazy" />
+          <div class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-slate-900/80 backdrop-blur text-amber-200 text-[11px] font-semibold">
+            ${esc(rt.typeCode)} • ${typeRooms.length || rt.totalRooms || 0} phòng
+          </div>
+          <div class="absolute top-3 right-3 px-3 py-1 rounded-full bg-white/95 backdrop-blur text-slate-900 text-xs font-bold shadow">
+            ${vnd(rt.basePrice)}/đêm
+          </div>
+        </div>
+        <div class="p-6 flex-1 flex flex-col justify-between gap-4">
+          <div class="space-y-2.5">
+            <h3 class="text-xl font-extrabold text-slate-900">${esc(rt.typeName)}</h3>
+            <div class="flex flex-wrap items-center gap-3 text-xs text-stone-500 font-medium">
+              <span class="inline-flex items-center gap-1"><i data-lucide="maximize-2" class="w-3.5 h-3.5 text-amber-600"></i>${esc(rt.areaM2)} m²</span>
+              <span class="inline-flex items-center gap-1"><i data-lucide="users" class="w-3.5 h-3.5 text-amber-600"></i>Tối đa ${maxCap} khách</span>
+              <span class="inline-flex items-center gap-1"><i data-lucide="bed-double" class="w-3.5 h-3.5 text-amber-600"></i>${esc(rt.bedConfig)}</span>
+            </div>
+            <p class="text-sm text-stone-600 leading-relaxed">${esc(rt.description || rt.amenities || '')}</p>
+            ${showRoomPills && rt.weekendPrice ? `<div class="text-xs text-stone-400">Giá cuối tuần (T6–T7): <strong class="text-stone-600">${vnd(rt.weekendPrice)}/đêm</strong></div>` : ''}
+            ${pills ? `<div class="pt-1 flex flex-wrap items-center gap-1.5"><span class="text-[11px] font-semibold text-stone-400 mr-1">Chọn phòng:</span>${pills}</div>` : ''}
+          </div>
+          <button type="button" data-book-room-type="${esc(rt.roomTypeId)}" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-amber-500 hover:text-slate-950 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
+            <i data-lucide="image" class="w-4 h-4"></i>
+            Đặt phòng này
+          </button>
+        </div>
+      </article>
+    `;
+  }
+
   function renderRoomCards(filter = activeFilter) {
     activeFilter = filter;
     const grid = $('roomList');
-    if (!grid) return;
-    const list = filter === 'all'
-      ? roomTypesCache
-      : roomTypesCache.filter(rt => roomTypeCategories(rt).includes(filter));
+    if (grid) {
+      const list = filter === 'all'
+        ? roomTypesCache
+        : roomTypesCache.filter(rt => roomTypeCategories(rt).includes(filter));
+      grid.innerHTML = list.length
+        ? list.map(rt => buildRoomTypeCardHtml(rt, true)).join('')
+        : '<div class="col-span-full bg-white rounded-2xl border border-stone-200 p-6 text-sm text-stone-500">Không có hạng phòng phù hợp bộ lọc này.</div>';
+    }
 
-    grid.innerHTML = list.map(rt => {
-      const typeRooms = roomsCache.filter(r => Number(r.roomTypeId) === Number(rt.roomTypeId));
-      const maxCap = Number(rt.maxAdults || 2) + Number(rt.maxChildren || 0);
-      const pills = typeRooms.map(r => {
-        const isMaint = r.roomStatus === 'MAINTENANCE';
-        const pillCls = isMaint
-          ? 'bg-stone-100 text-stone-400 border-stone-200 cursor-not-allowed line-through'
-          : 'bg-stone-100 hover:bg-amber-100 hover:border-amber-300 text-slate-800 border-stone-200';
-        return `<button type="button" data-book-room-id="${esc(r.roomId)}" ${isMaint ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition ${pillCls}" title="Đặt phòng ${esc(r.roomNumber)} (Tầng ${esc(r.floorNumber)})">P.${esc(r.roomNumber)}</button>`;
-      }).join('');
-
-      return `
-        <article class="room-card bg-white rounded-3xl border border-stone-200 overflow-hidden shadow-sm flex flex-col">
-          <div class="relative aspect-[4/3] overflow-hidden bg-stone-200">
-            <img src="${esc(rt.imageUrl || 'assets/img/photo-m61856012-960.jpg')}" alt="${esc(rt.typeName)}" class="w-full h-full object-cover" loading="lazy" />
-            <div class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-slate-900/80 backdrop-blur text-amber-200 text-[11px] font-semibold">
-              ${esc(rt.typeCode)} • ${typeRooms.length || rt.totalRooms || 0} phòng
-            </div>
-            <div class="absolute top-3 right-3 px-3 py-1 rounded-full bg-white/95 backdrop-blur text-slate-900 text-xs font-bold shadow">
-              ${vnd(rt.basePrice)}/đêm
-            </div>
-          </div>
-          <div class="p-6 flex-1 flex flex-col justify-between gap-4">
-            <div class="space-y-2.5">
-              <div class="flex items-start justify-between gap-2">
-                <h3 class="text-xl font-extrabold text-slate-900">${esc(rt.typeName)}</h3>
-              </div>
-              <div class="flex flex-wrap items-center gap-3 text-xs text-stone-500 font-medium">
-                <span class="inline-flex items-center gap-1"><i data-lucide="maximize-2" class="w-3.5 h-3.5 text-amber-600"></i>${esc(rt.areaM2)} m²</span>
-                <span class="inline-flex items-center gap-1"><i data-lucide="users" class="w-3.5 h-3.5 text-amber-600"></i>Tối đa ${maxCap} khách</span>
-                <span class="inline-flex items-center gap-1"><i data-lucide="bed-double" class="w-3.5 h-3.5 text-amber-600"></i>${esc(rt.bedConfig)}</span>
-              </div>
-              <p class="text-sm text-stone-600 leading-relaxed">${esc(rt.description || rt.amenities || '')}</p>
-              ${pills ? `<div class="pt-1 flex flex-wrap items-center gap-1.5"><span class="text-[11px] font-semibold text-stone-400 mr-1">Chọn phòng:</span>${pills}</div>` : ''}
-            </div>
-            <button type="button" data-book-room-type="${esc(rt.roomTypeId)}" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-amber-500 hover:text-slate-950 text-white text-sm font-semibold transition flex items-center justify-center gap-2">
-              <i data-lucide="image" class="w-4 h-4"></i>
-              Đặt phòng này
-            </button>
-          </div>
-        </article>
-      `;
-    }).join('');
+    // Trang chu rut gon: chi hien 3 hang phong tieu bieu (STD, DLX, TER/SUT)
+    const featured = $('featuredRoomList');
+    if (featured && roomTypesCache.length) {
+      const picked = [
+        roomTypesCache.find(r => r.typeCode === 'STD'),
+        roomTypesCache.find(r => r.typeCode === 'DLX'),
+        roomTypesCache.find(r => r.typeCode === 'TER') || roomTypesCache.find(r => r.typeCode === 'SUT')
+      ].filter(Boolean);
+      const list = picked.length >= 3 ? picked : roomTypesCache.slice(0, 3);
+      featured.innerHTML = list.map(rt => buildRoomTypeCardHtml(rt, false)).join('');
+    }
     refreshIcons();
   }
 
@@ -281,6 +402,8 @@
       RESTAURANT: 'utensils',
       SPA: 'flower-2',
       TRANSPORT: 'car',
+      AIRPORT_TRANSFER: 'car',
+      TOUR: 'compass',
       LAUNDRY: 'shirt',
       MINIBAR: 'coffee',
       OTHER: 'sparkles'
@@ -293,7 +416,9 @@
       RESTAURANT: 'Nhà hàng tầng 1',
       SPA: 'Spa & Thư giãn',
       TRANSPORT: 'Di chuyển & Đưa đón',
-      LAUNDRY: 'Giặt ủi',
+      AIRPORT_TRANSFER: 'Đưa đón sân bay',
+      TOUR: 'Tham quan Sơn Trà',
+      LAUNDRY: 'Giặt ủi nhanh',
       MINIBAR: 'Đồ uống & Minibar',
       OTHER: 'Tiện ích khác'
     };
@@ -303,20 +428,22 @@
   function renderServices() {
     const wrap = $('serviceList');
     if (!wrap) return;
-    wrap.innerHTML = servicesCache.map(s => `
-      <div class="p-5 rounded-2xl bg-white/5 border border-white/10 space-y-2.5 hover:bg-white/10 transition flex flex-col justify-between">
-        <div class="flex items-center justify-between gap-2">
-          <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0">
-            <i data-lucide="${serviceIcon(s.category)}" class="w-5 h-5"></i>
+    wrap.innerHTML = servicesCache.length
+      ? servicesCache.map(s => `
+          <div class="p-5 rounded-2xl bg-white/5 border border-white/10 space-y-2.5 hover:bg-white/10 transition flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2">
+              <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0">
+                <i data-lucide="${serviceIcon(s.category)}" class="w-5 h-5"></i>
+              </div>
+              <span class="text-[11px] font-semibold text-amber-200 bg-amber-400/10 border border-amber-400/20 px-2.5 py-1 rounded-full">${vnd(s.unitPrice)}/${esc(s.unitName || 'lượt')}</span>
+            </div>
+            <div>
+              <h4 class="font-bold text-sm text-white">${esc(s.serviceName)}</h4>
+              <p class="text-xs text-slate-400 mt-0.5">${esc(serviceCategoryLabel(s.category))}</p>
+            </div>
           </div>
-          <span class="text-[11px] font-semibold text-amber-200 bg-amber-400/10 border border-amber-400/20 px-2.5 py-1 rounded-full">${vnd(s.unitPrice)}/${esc(s.unitName || 'lượt')}</span>
-        </div>
-        <div>
-          <h4 class="font-bold text-sm text-white">${esc(s.serviceName)}</h4>
-          <p class="text-xs text-slate-400 mt-0.5">${esc(serviceCategoryLabel(s.category))}</p>
-        </div>
-      </div>
-    `).join('');
+        `).join('')
+      : '<div class="col-span-full text-sm text-slate-400">Chưa có dịch vụ nào được kích hoạt.</div>';
     refreshIcons();
   }
 
@@ -345,7 +472,13 @@
     const statAvg = $('statAvgRating');
     if (statAvg) statAvg.textContent = hasReviews ? `${avg}/5` : 'Chưa có';
     const statSub = $('statReviewSub');
-    if (statSub) statSub.textContent = hasReviews ? `${total} đánh giá từ khách lưu trú` : '0 đánh giá từ khách lưu trú';
+    if (statSub) statSub.textContent = `${total} đánh giá từ khách lưu trú`;
+    const homeReviewSub = $('homeReviewCardSub');
+    if (homeReviewSub) {
+      homeReviewSub.textContent = hasReviews
+        ? `Điểm trung bình ${avg}/5 từ ${total} lượt đánh giá thật. Xem toàn bộ nhận xét hoặc gửi phản hồi mới.`
+        : 'Chưa có đánh giá nào. Hãy là người đầu tiên chia sẻ trải nghiệm tại Khách sạn An Tràm.';
+    }
     const avgBig = $('reviewAvgBig');
     if (avgBig) {
       avgBig.innerHTML = hasReviews
@@ -365,7 +498,7 @@
       return;
     }
 
-    listEl.innerHTML = feedbacksCache.slice(0, 8).map(fb => {
+    listEl.innerHTML = feedbacksCache.map(fb => {
       const dateStr = fb.createdAt ? String(fb.createdAt).slice(0, 10) : '';
       const statusBadge = fb.status === 'RESOLVED'
         ? '<span class="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">Đã ghi nhận</span>'
@@ -391,7 +524,7 @@
   }
 
   // =========================================================================
-  // 3. TIM PHONG TRONG THUC TE TU HERO SEARCH BAR
+  // 3. TIM PHONG TRONG THUC TE TU THANH TIM KIEM
   // =========================================================================
   async function handleHeroSearch(e) {
     e.preventDefault();
@@ -416,8 +549,7 @@
     const btn = $('hsSubmitBtn');
 
     if (!isTomcatApp) {
-      const targetRoom = rtVal === 'all' ? roomsCache[0] : findFirstRoomForType(rtVal);
-      openBookingModal(targetRoom ? targetRoom.roomId : 1, ci, co, guests);
+      showToast('Hãy mở hệ thống trên Apache Tomcat để kiểm tra phòng trống thật từ MySQL.', 'error');
       return;
     }
 
@@ -513,25 +645,18 @@
     if (!room) return null;
 
     const imgEl = $('bmRoomImg');
-    const floorEl = $('bmRoomFloorBadge');
-    const titleEl = $('bmRoomTitle');
-    const priceEl = $('bmRoomPriceBadge');
-    const specsEl = $('bmRoomSpecs');
-    const amenEl = $('bmRoomAmenities');
-
-    const imgUrl = getRoomImage(room);
     if (imgEl) {
-      imgEl.src = imgUrl;
+      imgEl.src = getRoomImage(room);
       imgEl.alt = `Hình ảnh Phòng ${room.roomNumber} - ${room.typeName}`;
     }
-    if (floorEl) floorEl.textContent = `Phòng ${room.roomNumber} • Tầng ${room.floorNumber}`;
-    if (titleEl) titleEl.textContent = room.typeName;
-    if (priceEl) priceEl.textContent = `${vnd(room.basePrice)}/đêm`;
-    if (specsEl) {
+    if ($('bmRoomFloorBadge')) $('bmRoomFloorBadge').textContent = `Phòng ${room.roomNumber} • Tầng ${room.floorNumber}`;
+    if ($('bmRoomTitle')) $('bmRoomTitle').textContent = room.typeName;
+    if ($('bmRoomPriceBadge')) $('bmRoomPriceBadge').textContent = `${vnd(room.basePrice)}/đêm`;
+    if ($('bmRoomSpecs')) {
       const maxCap = Number(room.maxAdults || 2) + Number(room.maxChildren || 0);
-      specsEl.textContent = `${room.areaM2 || 0} m² · Tối đa ${maxCap} khách · ${room.bedConfig || ''}`;
+      $('bmRoomSpecs').textContent = `${room.areaM2 || 0} m² · Tối đa ${maxCap} khách · ${room.bedConfig || ''}`;
     }
-    if (amenEl) amenEl.textContent = room.amenities || room.description || '';
+    if ($('bmRoomAmenities')) $('bmRoomAmenities').textContent = room.amenities || room.description || '';
     return room;
   }
 
@@ -586,7 +711,7 @@
       return;
     }
     if (!isTomcatApp) {
-      setAvailBadge('ok', `Phòng ${room.roomNumber} sẵn sàng (chế độ xem trước).`);
+      setAvailBadge('warn', 'Mở trang trên Apache Tomcat để kiểm tra lịch phòng thật.');
       return;
     }
 
@@ -644,8 +769,10 @@
 
     const ciEl = $('bmCheckIn');
     const coEl = $('bmCheckOut');
-    ciEl.value = checkIn || $('hsCheckIn').value || todayIso();
-    coEl.value = checkOut || $('hsCheckOut').value || addDaysIso(ciEl.value, 2);
+    const hsIn = $('hsCheckIn');
+    const hsOut = $('hsCheckOut');
+    ciEl.value = checkIn || (hsIn && hsIn.value) || todayIso();
+    coEl.value = checkOut || (hsOut && hsOut.value) || addDaysIso(ciEl.value, 2);
     syncDatePair(ciEl, coEl, 2);
 
     if (guests && $('bmAdults').querySelector(`option[value="${CSS.escape(String(guests))}"]`)) {
@@ -669,6 +796,7 @@
 
   function closeBookingModal() {
     const modal = $('bookingModal');
+    if (!modal) return;
     modal.classList.add('hidden');
     modal.classList.remove('flex');
     document.body.style.overflow = '';
@@ -739,11 +867,13 @@
   }
 
   // =========================================================================
-  // 5. DANH GIA & PHAN HOI KHACH HANG (POST /api/public/feedback)
+  // 5. DANH GIA & PHAN HOI KHACH HANG (reviews.html)
   // =========================================================================
   function setFeedbackRating(val) {
+    const ratingInput = $('fbRating');
+    if (!ratingInput) return;
     const score = Math.max(1, Math.min(5, Number(val || 5)));
-    $('fbRating').value = String(score);
+    ratingInput.value = String(score);
     const label = $('fbRatingLabel');
     if (label) label.textContent = RATING_TEXT[score] || `${score}/5`;
 
@@ -764,7 +894,6 @@
 
   async function handleFeedbackSubmit(e) {
     e.preventDefault();
-    const form = e.target;
     const statusEl = $('fbFormStatus');
     const btn = $('fbSubmitBtn');
 
@@ -831,17 +960,30 @@
     ).join('');
   }
 
-  function renderLiveHotelStats() {
+  function renderLiveHotelStats(configs) {
     const floors = new Set(roomsCache.map(r => r.floorNumber)).size;
     const availNow = roomsCache.filter(r => r.roomStatus === 'AVAILABLE').length;
     if ($('statTotalRooms')) $('statTotalRooms').textContent = `${roomsCache.length} phòng`;
     if ($('statRoomTypesSub')) $('statRoomTypesSub').textContent = `${roomTypesCache.length} hạng phòng trên ${floors} tầng`;
     if ($('statAvailableNow')) $('statAvailableNow').textContent = `${availNow} / ${roomsCache.length}`;
+    if ($('homeServicesCardSub')) {
+      $('homeServicesCardSub').textContent = `${servicesCache.length} dịch vụ đang phục vụ tại khách sạn cùng chính sách miễn phí hủy trước 48 giờ.`;
+    }
+    if (configs) {
+      if (configs.cancellation_policy && $('policyCancelText')) {
+        $('policyCancelText').textContent = `Đơn đặt phòng được lưu thẳng vào hệ thống lễ tân Khách sạn An Tràm. Chính sách hiện hành: ${configs.cancellation_policy}.`;
+      }
+      if (configs.checkin_time && $('cfgCheckIn')) $('cfgCheckIn').textContent = configs.checkin_time;
+      if (configs.checkout_time && $('cfgCheckOut')) $('cfgCheckOut').textContent = configs.checkout_time;
+      if (configs.breakfast_hours && $('cfgBreakfast')) $('cfgBreakfast').textContent = configs.breakfast_hours;
+      if (configs.default_vat_percent && $('cfgVat')) $('cfgVat').textContent = `VAT ${configs.default_vat_percent}%`;
+    }
   }
 
   function renderLoadError(msg) {
     const errHtml = `<div class="col-span-full bg-rose-50 border border-rose-200 rounded-2xl p-6 text-sm text-rose-700 font-medium">${esc(msg)}</div>`;
     if ($('roomList')) $('roomList').innerHTML = errHtml;
+    if ($('featuredRoomList')) $('featuredRoomList').innerHTML = errHtml;
     if ($('serviceList')) $('serviceList').innerHTML = `<div class="col-span-full text-sm text-rose-300">${esc(msg)}</div>`;
     if ($('reviewList')) $('reviewList').innerHTML = `<div class="sm:col-span-2 bg-rose-50 border border-rose-200 rounded-2xl p-5 text-sm text-rose-700">${esc(msg)}</div>`;
   }
@@ -858,18 +1000,13 @@
       }
 
       const d = json.data;
-      overviewLoaded = true;
       roomTypesCache = Array.isArray(d.roomTypes) ? d.roomTypes : [];
       roomsCache = Array.isArray(d.rooms) ? d.rooms : [];
       servicesCache = Array.isArray(d.services) ? d.services : [];
       feedbacksCache = Array.isArray(d.feedbacks) ? d.feedbacks : [];
       feedbackSummary = d.feedbackSummary || { avgRating: 0, totalReviews: feedbacksCache.length };
 
-      if (d.configs && d.configs.cancellation_policy && $('policyCancelText')) {
-        $('policyCancelText').textContent = `Đơn đặt phòng được lưu thẳng vào hệ thống lễ tân Khách sạn An Tràm. Chính sách hiện hành: ${d.configs.cancellation_policy}.`;
-      }
-
-      renderLiveHotelStats();
+      renderLiveHotelStats(d.configs || {});
       renderHeroRoomTypeSelect();
       renderRoomCards(activeFilter);
       renderServices();
@@ -882,43 +1019,56 @@
   }
 
   // =========================================================================
-  // 7. KHOI TAO SU KIEN DOM
+  // 7. KHOI TAO SU KIEN DOM (TU DONG THICH UNG MOI TRANG CONG KHAI)
   // =========================================================================
   document.addEventListener('DOMContentLoaded', () => {
+    ensureSharedShell();
     syncDatePair($('hsCheckIn'), $('hsCheckOut'), 2);
     syncDatePair($('bmCheckIn'), $('bmCheckOut'), 2);
 
     refreshIcons();
     setFeedbackRating(5);
 
-    $('hsCheckIn').addEventListener('change', () => syncDatePair($('hsCheckIn'), $('hsCheckOut'), 1));
-    $('heroSearchForm').addEventListener('submit', handleHeroSearch);
-    $('clearSearchBtn').addEventListener('click', () => $('searchResultSection').classList.add('hidden'));
+    if ($('hsCheckIn')) {
+      $('hsCheckIn').addEventListener('change', () => syncDatePair($('hsCheckIn'), $('hsCheckOut'), 1));
+    }
+    if ($('heroSearchForm')) $('heroSearchForm').addEventListener('submit', handleHeroSearch);
+    if ($('clearSearchBtn')) {
+      $('clearSearchBtn').addEventListener('click', () => $('searchResultSection').classList.add('hidden'));
+    }
 
-    $('mobileMenuBtn').addEventListener('click', () => $('mobileMenu').classList.toggle('hidden'));
-    document.querySelectorAll('.mobile-link').forEach(a => {
-      a.addEventListener('click', () => $('mobileMenu').classList.add('hidden'));
-    });
+    if ($('mobileMenuBtn') && $('mobileMenu')) {
+      $('mobileMenuBtn').addEventListener('click', () => $('mobileMenu').classList.toggle('hidden'));
+      document.querySelectorAll('.mobile-link').forEach(a => {
+        a.addEventListener('click', () => $('mobileMenu').classList.add('hidden'));
+      });
+    }
 
-    $('navBookBtn').addEventListener('click', () => openBookingModal());
-    $('mobileBookBtn').addEventListener('click', () => {
-      $('mobileMenu').classList.add('hidden');
-      openBookingModal();
-    });
-    $('suiteBookBtn').addEventListener('click', () => {
-      const suiteRoom = findFirstRoomForType(4) || findFirstRoomForType(5);
-      openBookingModal(suiteRoom ? suiteRoom.roomId : 9);
-    });
+    if ($('navBookBtn')) $('navBookBtn').addEventListener('click', () => openBookingModal());
+    if ($('mobileBookBtn')) {
+      $('mobileBookBtn').addEventListener('click', () => {
+        if ($('mobileMenu')) $('mobileMenu').classList.add('hidden');
+        openBookingModal();
+      });
+    }
+    if ($('suiteBookBtn')) {
+      $('suiteBookBtn').addEventListener('click', () => {
+        const suiteRoom = findFirstRoomForType(4) || findFirstRoomForType(5);
+        openBookingModal(suiteRoom ? suiteRoom.roomId : null);
+      });
+    }
 
-    $('navLogoutBtn').addEventListener('click', handleLogout);
-    $('mobileLogoutBtn').addEventListener('click', handleLogout);
+    if ($('navLogoutBtn')) $('navLogoutBtn').addEventListener('click', handleLogout);
+    if ($('mobileLogoutBtn')) $('mobileLogoutBtn').addEventListener('click', handleLogout);
 
-    $('closeBookingModal').addEventListener('click', closeBookingModal);
-    $('bookingModal').addEventListener('click', e => {
-      if (e.target === $('bookingModal')) closeBookingModal();
-    });
+    if ($('closeBookingModal')) $('closeBookingModal').addEventListener('click', closeBookingModal);
+    if ($('bookingModal')) {
+      $('bookingModal').addEventListener('click', e => {
+        if (e.target === $('bookingModal')) closeBookingModal();
+      });
+    }
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && !$('bookingModal').classList.contains('hidden')) {
+      if (e.key === 'Escape' && $('bookingModal') && !$('bookingModal').classList.contains('hidden')) {
         closeBookingModal();
       }
     });
@@ -941,7 +1091,7 @@
       const typeBtn = e.target.closest('[data-book-room-type]');
       if (typeBtn) {
         const firstRoom = findFirstRoomForType(typeBtn.dataset.bookRoomType);
-        openBookingModal(firstRoom ? firstRoom.roomId : 1);
+        openBookingModal(firstRoom ? firstRoom.roomId : null);
         return;
       }
       const searchBookBtn = e.target.closest('[data-search-book-room]');
@@ -959,30 +1109,34 @@
       }
     });
 
-    $('bmCheckIn').addEventListener('change', () => {
-      syncDatePair($('bmCheckIn'), $('bmCheckOut'), 1);
-      checkModalRoomAvailability();
-    });
+    if ($('bmCheckIn')) {
+      $('bmCheckIn').addEventListener('change', () => {
+        syncDatePair($('bmCheckIn'), $('bmCheckOut'), 1);
+        checkModalRoomAvailability();
+      });
+    }
     ['bmRoom', 'bmCheckOut', 'bmAdults'].forEach(id => {
-      $(id).addEventListener('change', checkModalRoomAvailability);
+      if ($(id)) $(id).addEventListener('change', checkModalRoomAvailability);
     });
-    $('bookingForm').addEventListener('submit', handleBookingSubmit);
+    if ($('bookingForm')) $('bookingForm').addEventListener('submit', handleBookingSubmit);
 
     document.querySelectorAll('#fbStarPicker [data-star]').forEach(btn => {
       btn.addEventListener('click', () => setFeedbackRating(btn.dataset.star));
     });
-    $('feedbackForm').addEventListener('submit', handleFeedbackSubmit);
+    if ($('feedbackForm')) $('feedbackForm').addEventListener('submit', handleFeedbackSubmit);
 
-    window.addEventListener('scroll', () => {
-      const nav = $('navbar');
-      if (window.scrollY > 40) {
-        nav.classList.add('bg-slate-900/95', 'shadow-lg');
-        nav.classList.remove('bg-slate-900/50');
-      } else {
-        nav.classList.remove('bg-slate-900/95', 'shadow-lg');
-        nav.classList.add('bg-slate-900/50');
-      }
-    });
+    const nav = $('navbar');
+    if (nav && nav.dataset.transparent === 'true') {
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 40) {
+          nav.classList.add('bg-slate-900/95', 'shadow-lg');
+          nav.classList.remove('bg-slate-900/50');
+        } else {
+          nav.classList.remove('bg-slate-900/95', 'shadow-lg');
+          nav.classList.add('bg-slate-900/50');
+        }
+      });
+    }
 
     if (isTomcatApp) {
       syncNavSession();
