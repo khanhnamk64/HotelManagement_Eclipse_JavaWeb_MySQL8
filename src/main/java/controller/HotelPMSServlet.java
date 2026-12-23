@@ -1,10 +1,10 @@
-package com.hotel.controller;
+package controller;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.hotel.config.DBConnection;
-import com.hotel.dao.HotelPMSDao;
-import com.hotel.util.JsonUtil;
+import dal.DBConnection;
+import dal.HotelPMSDao;
+import model.JsonUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -402,7 +402,7 @@ public class HotelPMSServlet extends HttpServlet {
             proc = pb.start();
         } catch (IOException e) {
             JsonUtil.sendError(resp, HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
-                    "Không tìm thấy mysqldump. Hãy cập nhật db.mysqldump trong src/main/resources/db.properties.");
+                    "Không tìm thấy mysqldump. Hãy cập nhật db.mysqldump trong src/main/java/dal/db.properties.");
             return;
         }
         resp.setContentType("application/sql;charset=UTF-8");

@@ -1,7 +1,4 @@
-package com.hotel.dao;
-
-import com.hotel.config.DBConnection;
-import com.hotel.util.PasswordUtil;
+package dal;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -451,6 +448,10 @@ public class HotelPMSDao {
     public List<Map<String, Object>> searchAvailableRooms(String checkIn, String checkOut, Integer roomTypeId, int guests) throws SQLException {
         LocalDate inDate = LocalDate.parse(checkIn);
         LocalDate outDate = LocalDate.parse(checkOut);
+        LocalDate today = LocalDate.now();
+        if (inDate.isBefore(today)) {
+            throw new IllegalArgumentException("Ngày nhận phòng không được nhỏ hơn ngày hôm nay (" + today + ").");
+        }
         if (!outDate.isAfter(inDate)) {
             throw new IllegalArgumentException("Ngày trả phòng phải sau ngày nhận phòng ít nhất 1 đêm.");
         }
@@ -524,6 +525,10 @@ public class HotelPMSDao {
                                                    String promoCode, String ipAddress) throws SQLException {
         LocalDate inDate = LocalDate.parse(checkIn);
         LocalDate outDate = LocalDate.parse(checkOut);
+        LocalDate today = LocalDate.now();
+        if (inDate.isBefore(today)) {
+            throw new IllegalArgumentException("Ngày nhận phòng không được nhỏ hơn ngày hôm nay (" + today + ").");
+        }
         if (!outDate.isAfter(inDate)) {
             throw new IllegalArgumentException("Ngày trả phòng phải sau ngày nhận phòng ít nhất 1 đêm.");
         }

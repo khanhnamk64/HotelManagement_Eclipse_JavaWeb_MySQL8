@@ -1,8 +1,10 @@
-package com.hotel.controller;
+package controller;
 
 import com.google.gson.JsonObject;
-import com.hotel.dao.HotelPMSDao;
-import com.hotel.util.JsonUtil;
+import dal.HotelPMSDao;
+import model.CustomerBookingsView;
+import model.JsonUtil;
+import model.SessionView;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -11,7 +13,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import java.io.IOException;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -35,33 +36,23 @@ public class CustomerAuthServlet extends HttpServlet {
         try {
             if ("/me".equals(path) || path.isEmpty() || "/".equals(path)) {
                 HttpSession session = req.getSession(false);
-                Map<String, Object> data = new LinkedHashMap<>();
                 if (session != null) {
                     Map<String, Object> cust = (Map<String, Object>) session.getAttribute("customerUser");
                     if (cust != null && cust.get("customerId") != null) {
                         Map<String, Object> fresh = dao.getCustomerAccountProfile((Integer) cust.get("customerId"));
                         if (fresh != null) {
                             session.setAttribute("customerUser", fresh);
-                            data.put("loggedIn", true);
-                            data.put("accountType", "CUSTOMER");
-                            data.put("user", fresh);
-                            JsonUtil.sendOk(resp, data);
+                            JsonUtil.sendOk(resp, SessionView.status(true, "CUSTOMER", fresh).toMap());
                             return;
                         }
                     }
                     Map<String, Object> staff = (Map<String, Object>) session.getAttribute("pmsUser");
                     if (staff != null) {
-                        data.put("loggedIn", true);
-                        data.put("accountType", "STAFF");
-                        data.put("user", staff);
-                        JsonUtil.sendOk(resp, data);
+                        JsonUtil.sendOk(resp, SessionView.status(true, "STAFF", staff).toMap());
                         return;
                     }
                 }
-                data.put("loggedIn", false);
-                data.put("accountType", null);
-                data.put("user", null);
-                JsonUtil.sendOk(resp, data);
+                JsonUtil.sendOk(resp, SessionView.status(false, null, null).toMap());
                 return;
             }
 
@@ -78,10 +69,7 @@ public class CustomerAuthServlet extends HttpServlet {
                     session.setAttribute("customerUser", fresh);
                 }
                 List<Map<String, Object>> bookings = dao.listCustomerBookings(custId);
-                Map<String, Object> data = new LinkedHashMap<>();
-                data.put("customer", fresh != null ? fresh : cust);
-                data.put("bookings", bookings);
-                JsonUtil.sendOk(resp, data);
+                JsonUtil.sendOk(resp, new CustomerBookingsView(fresh != null ? fresh : cust, bookings));
                 return;
             }
 
@@ -117,11 +105,8 @@ public class CustomerAuthServlet extends HttpServlet {
                 session.removeAttribute("pmsUser");
                 session.setAttribute("customerUser", customer);
 
-                Map<String, Object> payload = new LinkedHashMap<>();
-                payload.put("accountType", "CUSTOMER");
-                payload.put("redirect", "index.html");
-                payload.put("user", customer);
-                JsonUtil.sendMessage(resp, "Đăng ký tài khoản khách hàng thành công.", payload);
+                JsonUtil.sendMessage(resp, "Đăng ký tài khoản khách hàng thành công.",
+                        SessionView.authRedirect("CUSTOMER", "index.html", customer).toMap());
             } catch (IllegalArgumentException | IllegalStateException e) {
                 JsonUtil.sendError(resp, HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
             } catch (Exception e) {
@@ -153,11 +138,8 @@ public class CustomerAuthServlet extends HttpServlet {
                             staff.get("username") + " (" + staff.get("fullName") + ")",
                             "Đăng nhập", "LOGIN", "Đăng nhập hệ thống quản lý khách sạn thành công", req.getRemoteAddr());
 
-                    Map<String, Object> payload = new LinkedHashMap<>();
-                    payload.put("accountType", "STAFF");
-                    payload.put("redirect", "pms.html");
-                    payload.put("user", staff);
-                    JsonUtil.sendMessage(resp, "Đăng nhập tài khoản nhân viên thành công.", payload);
+                    JsonUtil.sendMessage(resp, "Đăng nhập tài khoản nhân viên thành công.",
+                            SessionView.authRedirect("STAFF", "pms.html", staff).toMap());
                     return;
                 }
 
@@ -171,11 +153,8 @@ public class CustomerAuthServlet extends HttpServlet {
                             "Khách hàng " + customer.get("username") + " (" + customer.get("fullName") + ")",
                             "Tài khoản khách hàng", "CUSTOMER_LOGIN", "Khách hàng đăng nhập cổng đặt phòng", req.getRemoteAddr());
 
-                    Map<String, Object> payload = new LinkedHashMap<>();
-                    payload.put("accountType", "CUSTOMER");
-                    payload.put("redirect", "index.html");
-                    payload.put("user", customer);
-                    JsonUtil.sendMessage(resp, "Đăng nhập tài khoản khách hàng thành công.", payload);
+                    JsonUtil.sendMessage(resp, "Đăng nhập tài khoản khách hàng thành công.",
+                            SessionView.authRedirect("CUSTOMER", "index.html", customer).toMap());
                     return;
                 }
 

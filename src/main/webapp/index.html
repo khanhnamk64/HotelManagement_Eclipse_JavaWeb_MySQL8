@@ -441,13 +441,13 @@ footer.closing.ground-brand .footer__legal a { color: var(--ink); }
             </div>
             <div class="field">
               <label for="f-checkin">Ngày nhận phòng</label>
-              <input id="f-checkin" name="checkIn" type="text" value="2026-12-25" pattern="\d{4}-\d{2}-\d{2}" autocomplete="off" required aria-describedby="f-checkin-err">
-              <p class="field__error" id="f-checkin-err" hidden>Nhập ngày theo dạng YYYY-MM-DD, ví dụ 2026-12-25.</p>
+              <input id="f-checkin" name="checkIn" type="date" value="2026-12-25" autocomplete="off" required aria-describedby="f-checkin-err">
+              <p class="field__error" id="f-checkin-err" hidden>Chọn ngày nhận phòng từ hôm nay trở đi.</p>
             </div>
             <div class="field">
               <label for="f-checkout">Ngày trả phòng</label>
-              <input id="f-checkout" name="checkOut" type="text" value="2026-12-27" pattern="\d{4}-\d{2}-\d{2}" autocomplete="off" required aria-describedby="f-checkout-err">
-              <p class="field__error" id="f-checkout-err" hidden>Nhập ngày trả phòng theo dạng YYYY-MM-DD.</p>
+              <input id="f-checkout" name="checkOut" type="date" value="2026-12-27" autocomplete="off" required aria-describedby="f-checkout-err">
+              <p class="field__error" id="f-checkout-err" hidden>Chọn ngày trả phòng sau ngày nhận phòng ít nhất 1 đêm.</p>
             </div>
             <div class="field">
               <label for="f-name">Họ và tên</label>

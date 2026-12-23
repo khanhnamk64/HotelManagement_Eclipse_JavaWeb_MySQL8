@@ -1,8 +1,9 @@
-package com.hotel.controller;
+package controller;
 
 import com.google.gson.JsonObject;
-import com.hotel.dao.HotelPMSDao;
-import com.hotel.util.JsonUtil;
+import dal.HotelPMSDao;
+import model.HotelOverview;
+import model.JsonUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
@@ -11,7 +12,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
-import java.util.LinkedHashMap;
+import java.time.LocalDate;
 import java.util.Map;
 
 @WebServlet(urlPatterns = {"/api/public/*"})
@@ -24,12 +25,12 @@ public class PublicHotelServlet extends HttpServlet {
         String path = req.getPathInfo() == null ? "" : req.getPathInfo();
         try {
             if ("/overview".equals(path) || path.isEmpty() || "/".equals(path)) {
-                Map<String, Object> data = new LinkedHashMap<>();
-                data.put("configs", dao.getSystemConfigs());
-                data.put("roomTypes", dao.listRoomTypes());
-                data.put("rooms", dao.listRooms());
-                data.put("services", dao.listServiceCatalog());
-                JsonUtil.sendOk(resp, data);
+                HotelOverview overview = new HotelOverview(
+                        dao.getSystemConfigs(),
+                        dao.listRoomTypes(),
+                        dao.listRooms(),
+                        dao.listServiceCatalog());
+                JsonUtil.sendOk(resp, overview);
                 return;
             }
             if ("/search-rooms".equals(path)) {
@@ -39,6 +40,11 @@ public class PublicHotelServlet extends HttpServlet {
                 String g = req.getParameter("guests");
                 if (checkIn == null || checkOut == null || checkIn.isBlank() || checkOut.isBlank()) {
                     JsonUtil.sendError(resp, HttpServletResponse.SC_BAD_REQUEST, "Vui lòng chọn ngày nhận phòng và ngày trả phòng.");
+                    return;
+                }
+                LocalDate today = LocalDate.now();
+                if (LocalDate.parse(checkIn).isBefore(today)) {
+                    JsonUtil.sendError(resp, HttpServletResponse.SC_BAD_REQUEST, "Ngày nhận phòng không được nhỏ hơn ngày hôm nay (" + today + ").");
                     return;
                 }
                 Integer roomTypeId = (rt != null && !rt.isBlank()) ? Integer.valueOf(rt) : null;

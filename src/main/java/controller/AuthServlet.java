@@ -1,8 +1,8 @@
-package com.hotel.controller;
+package controller;
 
 import com.google.gson.JsonObject;
-import com.hotel.dao.HotelPMSDao;
-import com.hotel.util.JsonUtil;
+import dal.HotelPMSDao;
+import model.JsonUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;

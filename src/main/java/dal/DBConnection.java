@@ -1,4 +1,4 @@
-package com.hotel.config;
+package dal;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -10,7 +10,7 @@ import java.sql.SQLException;
 import java.util.Properties;
 
 /**
- * Quan ly ket noi MySQL 8.0 CE (doc cau hinh tu src/main/resources/db.properties).
+ * Quan ly ket noi MySQL 8.0 CE (doc cau hinh tu src/main/java/dal/db.properties).
  */
 public class DBConnection {
     private static final String DEFAULT_URL = "jdbc:mysql://localhost:3306/hotel_pms_db"
@@ -24,7 +24,7 @@ public class DBConnection {
     private static final Properties PROPS = new Properties();
 
     static {
-        try (InputStream is = DBConnection.class.getClassLoader().getResourceAsStream("db.properties")) {
+        try (InputStream is = openConfigStream()) {
             if (is != null) {
                 PROPS.load(new InputStreamReader(is, StandardCharsets.UTF_8));
             }
@@ -36,6 +36,11 @@ public class DBConnection {
         } catch (ClassNotFoundException e) {
             throw new RuntimeException("Khong tim thay MySQL 8.0 JDBC Driver (mysql-connector-j-8.0.33.jar)!", e);
         }
+    }
+
+    private static InputStream openConfigStream() {
+        InputStream is = DBConnection.class.getResourceAsStream("db.properties");
+        return is != null ? is : DBConnection.class.getClassLoader().getResourceAsStream("db.properties");
     }
 
     public static String getJdbcUrl() {

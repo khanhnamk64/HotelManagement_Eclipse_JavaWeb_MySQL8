@@ -1,4 +1,4 @@
-package com.hotel.util;
+package dal;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;

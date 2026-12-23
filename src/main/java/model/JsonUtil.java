@@ -1,4 +1,4 @@
-package com.hotel.util;
+package model;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -9,8 +9,6 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.BufferedReader;
 import java.io.IOException;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 public final class JsonUtil {
     private static final Gson GSON = new GsonBuilder().serializeNulls().create();
@@ -84,32 +82,20 @@ public final class JsonUtil {
     }
 
     public static void sendOk(HttpServletResponse resp, Object data) throws IOException {
-        resp.setStatus(HttpServletResponse.SC_OK);
-        resp.setContentType("application/json;charset=UTF-8");
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("status", "success");
-        body.put("data", data);
-        resp.getWriter().write(GSON.toJson(body));
+        writeResponse(resp, HttpServletResponse.SC_OK, ApiResponse.ok(data));
     }
 
     public static void sendMessage(HttpServletResponse resp, String message, Object data) throws IOException {
-        resp.setStatus(HttpServletResponse.SC_OK);
-        resp.setContentType("application/json;charset=UTF-8");
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("status", "success");
-        body.put("message", message);
-        if (data != null) {
-            body.put("data", data);
-        }
-        resp.getWriter().write(GSON.toJson(body));
+        writeResponse(resp, HttpServletResponse.SC_OK, ApiResponse.message(message, data));
     }
 
     public static void sendError(HttpServletResponse resp, int status, String message) throws IOException {
+        writeResponse(resp, status, ApiResponse.error(message));
+    }
+
+    private static void writeResponse(HttpServletResponse resp, int status, ApiResponse payload) throws IOException {
         resp.setStatus(status);
         resp.setContentType("application/json;charset=UTF-8");
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("status", "error");
-        body.put("message", message);
-        resp.getWriter().write(GSON.toJson(body));
+        resp.getWriter().write(GSON.toJson(payload.toMap()));
     }
 }

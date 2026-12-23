@@ -1,4 +1,4 @@
-package com.hotel.filter;
+package controller;
 
 import jakarta.servlet.*;
 import jakarta.servlet.annotation.WebFilter;

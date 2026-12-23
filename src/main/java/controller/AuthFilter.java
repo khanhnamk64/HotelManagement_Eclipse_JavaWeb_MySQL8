@@ -1,6 +1,6 @@
-package com.hotel.filter;
+package controller;
 
-import com.hotel.util.JsonUtil;
+import model.JsonUtil;
 import jakarta.servlet.*;
 import jakarta.servlet.annotation.WebFilter;
 import jakarta.servlet.http.HttpServletRequest;

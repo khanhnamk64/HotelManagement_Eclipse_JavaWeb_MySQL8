@@ -22,6 +22,32 @@
   const vnd = n => Math.round(Number(n || 0)).toLocaleString('vi-VN') + ' ₫';
   const esc = s => String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const formatIso = d => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
+  const todayIso = () => formatIso(new Date());
+  const addDaysIso = (iso, days) => {
+    const [y, m, d] = iso.split('-').map(Number);
+    const dt = new Date(y, m - 1, d + days);
+    return formatIso(dt);
+  };
+
+  function syncDateBounds(defaultNights) {
+    if (!checkInEl || !checkOutEl) return;
+    const today = todayIso();
+    checkInEl.min = today;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(checkInEl.value) || checkInEl.value < today) {
+      checkInEl.value = today;
+    }
+    const minOut = addDaysIso(checkInEl.value, 1);
+    checkOutEl.min = minOut;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(checkOutEl.value) || checkOutEl.value <= checkInEl.value) {
+      checkOutEl.value = addDaysIso(checkInEl.value, defaultNights || 1);
+    }
+  }
 
   let roomsCache = [];
   let sessionState = { loggedIn: false, accountType: null, user: null };
@@ -183,6 +209,15 @@
     const inVal = checkInEl.value.trim();
     const outVal = checkOutEl.value.trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(inVal) || !/^\d{4}-\d{2}-\d{2}$/.test(outVal)) return;
+    const today = todayIso();
+    if (inVal < today) {
+      availNote.textContent = `Ngày nhận phòng không được nhỏ hơn ngày hôm nay (${today}).`;
+      return;
+    }
+    if (outVal <= inVal) {
+      availNote.textContent = 'Ngày trả phòng phải sau ngày nhận phòng ít nhất 1 đêm.';
+      return;
+    }
     const guests = Math.max(1, parseInt(adultsEl ? adultsEl.value : '2', 10) || 2);
     const chosenId = Number(roomSelect.value || 0);
     const chosenOpt = roomSelect.selectedOptions && roomSelect.selectedOptions[0];
@@ -196,7 +231,13 @@
         guests: String(guests)
       });
       const res = await fetch('api/public/search-rooms?' + qs.toString(), { headers: { Accept: 'application/json' } });
-      if (!res.ok) return;
+      if (!res.ok) {
+        try {
+          const errJson = await res.json();
+          if (errJson && errJson.message) availNote.textContent = errJson.message;
+        } catch { /* ignore */ }
+        return;
+      }
       const json = await res.json();
       if (json.status !== 'success') {
         availNote.textContent = json.message || 'Kiểm tra lại ngày nhận và ngày trả phòng.';
@@ -209,7 +250,7 @@
       }
       const match = availableRooms.find(r => Number(r.roomId) === chosenId);
       if (match) {
-        availNote.textContent = `Phòng ${match.roomNumber} còn trống (${match.nights} đêm · tạm tính ${vnd(match.estimatedTotal)} chưa gồm VAT).`;
+        availNote.textContent = `Phòng ${match.roomNumber} còn trống (${match.nights} đêm · ${inVal} → ${outVal} · ${vnd(match.basePrice)}/đêm · tạm tính ${vnd(match.estimatedTotal)} chưa gồm VAT).`;
         return;
       }
       if (cachedRoom) {
@@ -260,14 +301,15 @@
           sessionStorage.setItem('antram_last_booking', JSON.stringify({ code: d.bookingCode, phone: enteredPhone }));
         } catch { /* ignore */ }
         form.reset();
+        syncDateBounds(2);
         if (sessionState.loggedIn && sessionState.accountType === 'CUSTOMER') {
           prefillCustomerInfo(sessionState.user);
         }
         const qs = new URLSearchParams({ code: d.bookingCode, phone: enteredPhone }).toString();
         if (statusEl) {
-          statusEl.innerHTML = `Đặt phòng thành công. Mã đơn <strong>${esc(d.bookingCode)}</strong> · Phòng ${esc(d.roomNumber)} · Tạm tính ${vnd(d.estimatedTotal)}. <a class="link" href="lookup.html?${qs}">Tra cứu hoặc hủy đơn</a>`;
+          statusEl.innerHTML = `Đặt phòng thành công. Mã đơn <strong>${esc(d.bookingCode)}</strong> · Phòng ${esc(d.roomNumber)} (${esc(d.checkIn)} → ${esc(d.checkOut)} · ${esc(d.nights)} đêm × ${vnd(d.ratePerNight)}) · Tạm tính <strong>${vnd(d.estimatedTotal)}</strong>. <a class="link" href="lookup.html?${qs}">Tra cứu hoặc hủy đơn</a>`;
         }
-        checkLiveAvailability();
+        if (availNote) availNote.textContent = '';
       } catch {
         if (statusEl) statusEl.textContent = form.dataset.failed || 'Không kết nối được máy chủ đặt phòng.';
       } finally {
@@ -276,11 +318,19 @@
     }, true);
   }
 
-  [roomSelect, checkInEl, checkOutEl, adultsEl].forEach(el => {
+  if (checkInEl) {
+    checkInEl.addEventListener('change', () => {
+      syncDateBounds(1);
+      if (isTomcatApp) checkLiveAvailability();
+    });
+  }
+  [roomSelect, checkOutEl, adultsEl].forEach(el => {
     if (el) el.addEventListener('change', () => {
       if (isTomcatApp) checkLiveAvailability();
     });
   });
+
+  syncDateBounds(2);
 
   if (isTomcatApp) {
     syncNavSession();

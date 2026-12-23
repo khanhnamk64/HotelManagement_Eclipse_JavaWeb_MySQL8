@@ -1,4 +1,4 @@
-# Copy file nay thanh src/main/resources/db.properties va dien mat khau MySQL 8.0 cua ban
+# Copy file nay thanh src/main/java/dal/db.properties va dien mat khau MySQL 8.0 cua ban
 db.url=jdbc:mysql://localhost:3306/hotel_pms_db?useSSL=false&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Ho_Chi_Minh
 db.user=root
 db.password=123456
