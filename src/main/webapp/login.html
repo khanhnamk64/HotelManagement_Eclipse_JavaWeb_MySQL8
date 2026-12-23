@@ -1,210 +1,297 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Đăng nhập &amp; Đăng ký — Khách sạn An Tràm</title>
-<meta name="description" content="Đăng nhập hoặc đăng ký tài khoản khách hàng Khách sạn An Tràm để đặt phòng nhanh, tích điểm thành viên và theo dõi lịch sử lưu trú; hỗ trợ đăng nhập nội bộ cho nhân viên.">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#eeecea">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..600&family=Hanken+Grotesk:wght@400..600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/pms.css">
-<style>
-.login-card { max-width: 460px; }
-.auth-tabs {
-  display: grid; grid-template-columns: 1fr 1fr;
-  border: 1px solid var(--line-strong); background: var(--surface); padding: 3px; gap: 3px;
-}
-.auth-tab {
-  height: 40px; border: 0; background: transparent; color: var(--muted);
-  font: 500 14px/1 var(--font-text); cursor: pointer; border-radius: var(--r-sm);
-  transition: background-color 140ms ease, color 140ms ease;
-}
-.auth-tab:hover { color: var(--ink); }
-.auth-tab.is-active { background: var(--accent); color: var(--accent-ink); }
-.auth-panel[hidden] { display: none; }
-.session-box {
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
-  padding: 16px;
-  display: grid;
-  gap: 12px;
-}
-.session-box[hidden] { display: none; }
-.session-box__head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-.session-box__title { font-weight: 600; font-size: 15px; color: var(--ink); }
-.session-box__meta { font-size: 13px; color: var(--muted); }
-.session-box__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.session-notice {
-  border-left: 3px solid var(--accent);
-  background: var(--surface);
-  padding: 10px 12px;
-  font-size: 13px;
-  color: var(--ink);
-}
-.session-notice[hidden] { display: none; }
-.accounts-group-title {
-  font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 6px;
-}
-.accounts-group-title:first-child { margin-top: 0; }
-.p-form--reg { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.p-form--reg .p-field--full { grid-column: 1 / -1; }
-@media (max-width: 560px) {
-  .session-box__actions, .p-form--reg { grid-template-columns: 1fr; }
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng nhập &amp; Đăng ký — Khách sạn An Tràm</title>
+  <meta name="description" content="Đăng nhập hoặc đăng ký tài khoản khách hàng Khách sạn An Tràm để đặt phòng nhanh, tích điểm thành viên và theo dõi lịch sử lưu trú; hỗ trợ đăng nhập nội bộ cho Lễ tân và Quản trị hệ thống." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; color: #1c1917; background-color: #fafaf9; }
+    .aside-overlay {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.72) 0%, rgba(15, 23, 42, 0.58) 50%, rgba(15, 23, 42, 0.88) 100%);
+    }
+    .auth-tab.is-active { background-color: #0f172a; color: #ffffff; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12); }
+    .auth-panel[hidden], .session-box[hidden], .session-notice[hidden], .field-err[hidden] { display: none; }
+    input[aria-invalid="true"] { border-color: #e11d48 !important; background-color: #fff1f2 !important; }
+  </style>
 </head>
-<body>
-<div class="login-shell">
-  <aside class="login-aside">
-    <a class="login-aside__brand" href="index.html">
-      <span class="brand-mark" aria-hidden="true"></span>
-      <span>Khách sạn An Tràm</span>
-    </a>
-    <div class="login-aside__body">
-      <h1>Tài khoản thành viên &amp; Cổng quản lý</h1>
-      <p>Khách hàng đăng ký tài khoản để tự động điền thông tin đặt phòng, tích lũy điểm thưởng và quản lý toàn bộ lịch sử đơn đặt phòng. Nhân viên sử dụng cùng ô đăng nhập để vào hệ thống quản lý 12 phân hệ.</p>
-    </div>
-    <div class="login-aside__meta">
-      <span>Đường Võ Nguyên Giáp, quận Sơn Trà, Đà Nẵng</span>
-      <a href="index.html" style="text-decoration:underline;text-underline-offset:4px;">Về trang chủ</a>
-    </div>
-  </aside>
+<body class="antialiased min-h-screen">
+  <div class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
+    <!-- Left Brand & Hotel Image Panel -->
+    <aside class="relative hidden lg:flex lg:col-span-5 flex-col justify-between p-10 text-white bg-slate-900 overflow-hidden">
+      <img src="assets/img/photo-f184662445-1280.jpg" alt="Không gian hướng biển tại Khách sạn An Tràm, Sơn Trà, Đà Nẵng" class="absolute inset-0 w-full h-full object-cover" />
+      <div class="absolute inset-0 aside-overlay"></div>
 
-  <main class="login-main">
-    <div class="login-card">
-      <div>
-        <h2 id="authHeading">Đăng nhập và Đăng ký</h2>
-        <p class="muted" id="authSub" style="margin-top:6px;">Đăng nhập tài khoản khách hàng hoặc nhân viên, hoặc tạo tài khoản thành viên mới.</p>
+      <div class="relative z-10 flex items-center justify-between gap-4">
+        <a href="index.html" class="flex items-center gap-2.5 text-white">
+          <div class="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center shadow-lg">
+            <i data-lucide="sun" class="w-5 h-5 text-slate-950"></i>
+          </div>
+          <div>
+            <div class="font-bold tracking-wide text-base leading-none">AN TRÀM</div>
+            <div class="text-[10px] tracking-[0.18em] text-amber-200 uppercase mt-0.5">Hotel &amp; Resort</div>
+          </div>
+        </a>
+        <a href="index.html" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur border border-white/20 text-xs font-semibold text-white transition">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          Về trang chủ
+        </a>
       </div>
 
-      <p class="session-notice" id="sessionNotice" role="status" hidden></p>
+      <div class="relative z-10 space-y-6 my-auto py-10">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur border border-white/20 text-amber-200 text-xs font-semibold">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-amber-300"></i>
+          Khách hàng • Lễ tân • Quản trị hệ thống
+        </span>
+        <h1 class="text-3xl xl:text-4xl font-extrabold tracking-tight leading-tight">
+          Tài khoản thành viên &amp; Cổng quản lý An Tràm
+        </h1>
+        <p class="text-sm text-slate-200 leading-relaxed max-w-md">
+          Khách hàng đăng ký tài khoản để tự động điền thông tin khi đặt phòng, tích lũy điểm thưởng và quản lý lịch sử đơn đặt phòng. Lễ tân và Quản trị hệ thống đăng nhập tại đây để vào trang PMS.
+        </p>
 
-      <section class="session-box" id="activeSessionBox" aria-live="polite" hidden>
-        <div class="session-box__head">
-          <span class="session-box__title" id="sessionUserTitle">Đang đăng nhập</span>
-          <span class="session-box__meta" id="sessionUserRole"></span>
+        <div class="space-y-3 pt-2">
+          <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-white/10 backdrop-blur border border-white/15">
+            <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0">
+              <i data-lucide="calendar-check" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-white">Đặt phòng nhanh &amp; Xem trước ảnh phòng</div>
+              <div class="text-xs text-slate-300 mt-0.5">Tự động điền họ tên, số điện thoại và theo dõi đơn đặt phòng.</div>
+            </div>
+          </div>
+          <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-white/10 backdrop-blur border border-white/15">
+            <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0">
+              <i data-lucide="award" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-white">Tích điểm thành viên &amp; Miễn phí hủy 48h</div>
+              <div class="text-xs text-slate-300 mt-0.5">Quản lý hạng thành viên Standard, Silver, Gold, VIP Diamond.</div>
+            </div>
+          </div>
         </div>
-        <p class="session-box__meta" id="sessionUserHint">Bạn đang có phiên làm việc mở trên trình duyệt này.</p>
-        <div class="session-box__actions">
-          <a class="p-btn p-btn--primary" id="sessionPrimaryLink" href="index.html" style="height:42px;">Tiếp tục</a>
-          <button type="button" class="p-btn p-btn--danger" id="sessionLogoutBtn" style="height:42px;">Đăng xuất</button>
+      </div>
+
+      <div class="relative z-10 pt-5 border-t border-white/15 flex items-center justify-between gap-4 text-xs text-slate-300">
+        <span>Đường Võ Nguyên Giáp, quận Sơn Trà, Đà Nẵng</span>
+        <a href="lookup.html" class="text-amber-300 hover:text-amber-200 font-semibold transition">Tra cứu đơn →</a>
+      </div>
+    </aside>
+
+    <!-- Right Auth Card Panel -->
+    <main class="lg:col-span-7 flex flex-col justify-between min-h-screen bg-[#fafaf9]">
+      <!-- Mobile Header -->
+      <header class="lg:hidden bg-slate-900 text-white px-4 py-3.5 flex items-center justify-between gap-3">
+        <a href="index.html" class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-amber-500 flex items-center justify-center">
+            <i data-lucide="sun" class="w-4 h-4 text-slate-950"></i>
+          </div>
+          <div>
+            <div class="font-bold tracking-wide text-sm leading-none">AN TRÀM</div>
+            <div class="text-[9px] tracking-[0.16em] text-amber-200 uppercase mt-0.5">Hotel &amp; Resort</div>
+          </div>
+        </a>
+        <a href="index.html" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/10 text-xs font-semibold text-white">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          Trang chủ
+        </a>
+      </header>
+
+      <div class="flex-1 flex items-center justify-center p-5 sm:p-10">
+        <div class="w-full max-w-lg bg-white rounded-3xl border border-stone-200 shadow-xl p-6 sm:p-8 space-y-6">
+          <div class="space-y-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-600">Khách sạn An Tràm</span>
+            <h2 id="authHeading" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Đăng nhập &amp; Đăng ký</h2>
+            <p id="authSub" class="text-sm text-stone-500">Đăng nhập tài khoản khách hàng, lễ tân/quản trị hoặc tạo tài khoản thành viên mới.</p>
+          </div>
+
+          <!-- Session Notice -->
+          <div id="sessionNotice" role="status" hidden class="session-notice rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs font-semibold text-emerald-800"></div>
+
+          <!-- Active Session Box -->
+          <section id="activeSessionBox" aria-live="polite" hidden class="session-box rounded-2xl bg-amber-50/80 border border-amber-200 p-4 space-y-3">
+            <div class="flex items-start justify-between gap-2 flex-wrap">
+              <div>
+                <div id="sessionUserTitle" class="text-sm font-extrabold text-slate-900">Đang đăng nhập</div>
+                <div id="sessionUserRole" class="text-xs font-semibold text-amber-800 mt-0.5"></div>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">Phiên đang mở</span>
+            </div>
+            <p id="sessionUserHint" class="text-xs text-stone-600 leading-relaxed">Bạn đang có phiên làm việc mở trên trình duyệt này.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <a id="sessionPrimaryLink" href="index.html" class="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-amber-500 hover:text-slate-950 text-white text-xs font-bold transition">Tiếp tục</a>
+              <button id="sessionLogoutBtn" type="button" class="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-white border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-bold transition">Đăng xuất</button>
+            </div>
+          </section>
+
+          <!-- Pill Tab Switcher -->
+          <div class="grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-stone-100 border border-stone-200" role="tablist" aria-label="Chế độ tài khoản">
+            <button type="button" id="tabLogin" role="tab" aria-selected="true" aria-controls="panelLogin" class="auth-tab is-active py-2.5 rounded-xl text-sm font-semibold text-stone-600 hover:text-slate-900 transition">
+              Đăng nhập
+            </button>
+            <button type="button" id="tabRegister" role="tab" aria-selected="false" aria-controls="panelRegister" class="auth-tab py-2.5 rounded-xl text-sm font-semibold text-stone-600 hover:text-slate-900 transition">
+              Đăng ký
+            </button>
+          </div>
+
+          <!-- TAB 1: DANG NHAP -->
+          <div id="panelLogin" class="auth-panel space-y-5" role="tabpanel" aria-labelledby="tabLogin">
+            <form id="loginForm" class="space-y-4" novalidate>
+              <div>
+                <label for="username" class="block text-xs font-semibold text-stone-600 mb-1.5">Tên đăng nhập hoặc Số điện thoại *</label>
+                <input id="username" name="username" type="text" placeholder="Ví dụ: khach01, 0909123456 hoặc admin" autocomplete="username" required aria-describedby="usernameErr" class="w-full text-sm rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-slate-900 placeholder-stone-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-amber-500 transition" />
+                <p id="usernameErr" hidden class="field-err text-xs font-medium text-rose-600 mt-1">Nhập tên đăng nhập, số điện thoại hoặc email.</p>
+              </div>
+
+              <div>
+                <label for="password" class="block text-xs font-semibold text-stone-600 mb-1.5">Mật khẩu *</label>
+                <div class="relative">
+                  <input id="password" name="password" type="password" placeholder="Nhập mật khẩu tài khoản" autocomplete="current-password" required aria-describedby="passwordErr" class="w-full text-sm rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 pr-11 text-slate-900 placeholder-stone-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-amber-500 transition" />
+                  <button type="button" data-toggle-pw="password" class="absolute inset-y-0 right-0 px-3 text-stone-400 hover:text-slate-700" aria-label="Hiện hoặc ẩn mật khẩu">
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <p id="passwordErr" hidden class="field-err text-xs font-medium text-rose-600 mt-1">Nhập mật khẩu tài khoản.</p>
+              </div>
+
+              <div id="loginFormErr" role="alert" hidden class="field-err rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-semibold text-rose-700"></div>
+
+              <button id="loginBtn" type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-amber-500 hover:text-slate-950 text-white text-sm font-bold transition shadow-sm flex items-center justify-center gap-2">
+                <i data-lucide="log-in" class="w-4 h-4"></i>
+                Đăng nhập
+              </button>
+            </form>
+
+            <!-- Demo / Test Accounts Accordion -->
+            <details open class="rounded-2xl border border-stone-200 bg-stone-50/80 overflow-hidden group">
+              <summary class="cursor-pointer list-none px-4 py-3 flex items-center justify-between text-xs font-bold text-slate-800 hover:bg-stone-100/80 transition">
+                <span class="inline-flex items-center gap-2">
+                  <i data-lucide="key-round" class="w-4 h-4 text-amber-600"></i>
+                  Tài khoản mẫu đồng bộ (6 tài khoản • 3 nhóm vai trò)
+                </span>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-stone-400 transition group-open:rotate-180"></i>
+              </summary>
+              <div class="px-4 pb-4 pt-2 border-t border-stone-200 space-y-3 text-xs">
+                <div class="space-y-1.5">
+                  <div class="font-bold text-amber-700 uppercase tracking-wider text-[10px]">1. Khách hàng (Mật khẩu: 123456)</div>
+                  <div class="flex items-center justify-between gap-2 bg-white rounded-xl border border-stone-200 px-3 py-2">
+                    <span class="text-stone-700"><strong class="text-slate-900">khach01</strong> / 123456 — Phạm Nhật Minh (SĐT: 0909123456)</span>
+                    <button type="button" data-fill="khach01:123456" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-amber-500 hover:text-slate-950 text-white font-semibold transition shrink-0">Điền</button>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 bg-white rounded-xl border border-stone-200 px-3 py-2">
+                    <span class="text-stone-700"><strong class="text-slate-900">khach02</strong> / 123456 — Lê Hoàng Lan Anh (SĐT: 0918234567)</span>
+                    <button type="button" data-fill="khach02:123456" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-amber-500 hover:text-slate-950 text-white font-semibold transition shrink-0">Điền</button>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 bg-white rounded-xl border border-stone-200 px-3 py-2">
+                    <span class="text-stone-700"><strong class="text-slate-900">khach03</strong> / 123456 — Trần Đức Thắng (SĐT: 0935118822)</span>
+                    <button type="button" data-fill="khach03:123456" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-amber-500 hover:text-slate-950 text-white font-semibold transition shrink-0">Điền</button>
+                  </div>
+                </div>
+                <div class="space-y-1.5">
+                  <div class="font-bold text-amber-700 uppercase tracking-wider text-[10px]">2. Lễ tân — Front Desk (Mật khẩu: letan123)</div>
+                  <div class="flex items-center justify-between gap-2 bg-white rounded-xl border border-stone-200 px-3 py-2">
+                    <span class="text-stone-700"><strong class="text-slate-900">letan01</strong> / letan123 — Trần Thị Mai Hương (Trưởng ca · Ca Sáng)</span>
+                    <button type="button" data-fill="letan01:letan123" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-amber-500 hover:text-slate-950 text-white font-semibold transition shrink-0">Điền</button>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 bg-white rounded-xl border border-stone-200 px-3 py-2">
+                    <span class="text-stone-700"><strong class="text-slate-900">letan02</strong> / letan123 — Lê Quốc Bảo (Lễ tân · Ca Chiều)</span>
+                    <button type="button" data-fill="letan02:letan123" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-amber-500 hover:text-slate-950 text-white font-semibold transition shrink-0">Điền</button>
+                  </div>
+                </div>
+                <div class="space-y-1.5">
+                  <div class="font-bold text-amber-700 uppercase tracking-wider text-[10px]">3. Quản trị hệ thống (Mật khẩu: admin123)</div>
+                  <div class="flex items-center justify-between gap-2 bg-white rounded-xl border border-stone-200 px-3 py-2">
+                    <span class="text-stone-700"><strong class="text-slate-900">admin</strong> / admin123 — Nguyễn Minh Hoàng (Toàn quyền PMS)</span>
+                    <button type="button" data-fill="admin:admin123" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-amber-500 hover:text-slate-950 text-white font-semibold transition shrink-0">Điền</button>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <!-- TAB 2: DANG KY TAI KHOAN KHACH HANG -->
+          <div id="panelRegister" class="auth-panel" role="tabpanel" aria-labelledby="tabRegister" hidden>
+            <form id="registerForm" class="grid grid-cols-1 sm:grid-cols-2 gap-4" novalidate>
+              <div class="sm:col-span-2">
+                <label for="regFullName" class="block text-xs font-semibold text-stone-600 mb-1.5">Họ và tên *</label>
+                <input id="regFullName" name="fullName" type="text" placeholder="Ví dụ: Nguyễn Minh Anh" autocomplete="name" required aria-describedby="regFullNameErr" class="w-full text-sm rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-slate-900 placeholder-stone-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-amber-500 transition" />
+                <p id="regFullNameErr" hidden class="field-err text-xs font-medium text-rose-600 mt-1">Nhập họ và tên đầy đủ (tối thiểu 2 ký tự).</p>
+              </div>
+
+              <div>
+                <label for="regPhone" class="block text-xs font-semibold text-stone-600 mb-1.5">Số điện thoại *</label>
+                <input id="regPhone" name="phone" type="tel" placeholder="Ví dụ: 0912345678" autocomplete="tel" required aria-describedby="regPhoneErr" class="w-full text-sm rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-slate-900 placeholder-stone-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-amber-500 transition" />
+                <p id="regPhoneErr" hidden class="field-err text-xs font-medium text-rose-600 mt-1">Nhập số điện thoại hợp lệ (ít nhất 8 chữ số).</p>
+              </div>
+
+              <div>
+                <label for="regEmail" class="block text-xs font-semibold text-stone-600 mb-1.5">Email (không bắt buộc)</label>
+                <input id="regEmail" name="email" type="email" placeholder="ten@email.com" autocomplete="email" aria-describedby="regEmailErr" class="w-full text-sm rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-slate-900 placeholder-stone-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-amber-500 transition" />
+                <p id="regEmailErr" hidden class="field-err text-xs font-medium text-rose-600 mt-1">Nhập địa chỉ email hợp lệ.</p>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label for="regUsername" class="block text-xs font-semibold text-stone-600 mb-1.5">Tên đăng nhập *</label>
+                <input id="regUsername" name="username" type="text" placeholder="Ví dụ: minhanh2026 (4–40 ký tự)" autocomplete="username" required aria-describedby="regUsernameErr" class="w-full text-sm rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-slate-900 placeholder-stone-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-amber-500 transition" />
+                <p id="regUsernameErr" hidden class="field-err text-xs font-medium text-rose-600 mt-1">Tên đăng nhập dài 4–40 ký tự (chữ cái, số, dấu chấm, gạch ngang/dưới).</p>
+              </div>
+
+              <div>
+                <label for="regPassword" class="block text-xs font-semibold text-stone-600 mb-1.5">Mật khẩu *</label>
+                <div class="relative">
+                  <input id="regPassword" name="password" type="password" placeholder="Tối thiểu 6 ký tự" autocomplete="new-password" required aria-describedby="regPasswordErr" class="w-full text-sm rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 pr-10 text-slate-900 placeholder-stone-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-amber-500 transition" />
+                  <button type="button" data-toggle-pw="regPassword" class="absolute inset-y-0 right-0 px-3 text-stone-400 hover:text-slate-700" aria-label="Hiện hoặc ẩn mật khẩu">
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <p id="regPasswordErr" hidden class="field-err text-xs font-medium text-rose-600 mt-1">Mật khẩu cần ít nhất 6 ký tự.</p>
+              </div>
+
+              <div>
+                <label for="regConfirm" class="block text-xs font-semibold text-stone-600 mb-1.5">Nhập lại mật khẩu *</label>
+                <div class="relative">
+                  <input id="regConfirm" name="confirmPassword" type="password" placeholder="Nhập lại mật khẩu" autocomplete="new-password" required aria-describedby="regConfirmErr" class="w-full text-sm rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 pr-10 text-slate-900 placeholder-stone-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-amber-500 transition" />
+                  <button type="button" data-toggle-pw="regConfirm" class="absolute inset-y-0 right-0 px-3 text-stone-400 hover:text-slate-700" aria-label="Hiện hoặc ẩn mật khẩu">
+                    <i data-lucide="eye" class="w-4 h-4"></i>
+                  </button>
+                </div>
+                <p id="regConfirmErr" hidden class="field-err text-xs font-medium text-rose-600 mt-1">Mật khẩu nhập lại chưa khớp.</p>
+              </div>
+
+              <div id="regFormErr" role="alert" hidden class="field-err sm:col-span-2 rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-semibold text-rose-700"></div>
+
+              <div class="sm:col-span-2 pt-1">
+                <button id="registerBtn" type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-amber-500 hover:text-slate-950 text-white text-sm font-bold transition shadow-sm flex items-center justify-center gap-2">
+                  <i data-lucide="user-plus" class="w-4 h-4"></i>
+                  Đăng ký tài khoản khách hàng
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="pt-4 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2 text-xs text-stone-500">
+            <a href="index.html" class="inline-flex items-center gap-1 font-semibold text-slate-700 hover:text-amber-600 transition">
+              <i data-lucide="home" class="w-3.5 h-3.5"></i>
+              Quay về trang chủ
+            </a>
+            <a href="lookup.html" class="font-semibold text-slate-700 hover:text-amber-600 transition">
+              Tra cứu đơn không cần đăng nhập →
+            </a>
+          </div>
         </div>
-      </section>
-
-      <div class="auth-tabs" role="tablist" aria-label="Chế độ tài khoản">
-        <button type="button" class="auth-tab is-active" id="tabLogin" role="tab" aria-selected="true" aria-controls="panelLogin">Đăng nhập</button>
-        <button type="button" class="auth-tab" id="tabRegister" role="tab" aria-selected="false" aria-controls="panelRegister">Đăng ký</button>
       </div>
 
-      <!-- TAB 1: DANG NHAP -->
-      <div class="auth-panel" id="panelLogin" role="tabpanel" aria-labelledby="tabLogin">
-        <form id="loginForm" class="p-form p-form--1" novalidate>
-          <div class="p-field">
-            <label for="username">Tên đăng nhập hoặc Số điện thoại</label>
-            <input id="username" name="username" type="text" placeholder="Ví dụ: khach01, 0909123456 hoặc admin" autocomplete="username" required aria-describedby="usernameErr">
-            <p class="p-field__err" id="usernameErr" hidden>Nhập tên đăng nhập, số điện thoại hoặc email.</p>
-          </div>
-
-          <div class="p-field">
-            <label for="password">Mật khẩu</label>
-            <input id="password" name="password" type="password" autocomplete="current-password" required aria-describedby="passwordErr">
-            <p class="p-field__err" id="passwordErr" hidden>Nhập mật khẩu tài khoản.</p>
-          </div>
-
-          <p class="p-field__err" id="loginFormErr" role="alert" hidden></p>
-
-          <button class="p-btn p-btn--primary p-btn--full" type="submit" id="loginBtn" style="height:44px;">Đăng nhập</button>
-        </form>
-
-        <details class="accounts-box" style="margin-top:20px;">
-          <summary>Tài khoản mẫu (Khách hàng &amp; Nhân viên kiểm thử)</summary>
-          <div class="accounts-list">
-            <p class="accounts-group-title">Tài khoản Khách hàng mẫu</p>
-            <div class="account-row">
-              <span><strong>khach01</strong> / 123456 — Phạm Nhật Minh (VIP Diamond)</span>
-              <button type="button" data-fill="khach01:123456">Điền</button>
-            </div>
-            <div class="account-row">
-              <span><strong>khach02</strong> / 123456 — Lê Hoàng Lan Anh (Gold)</span>
-              <button type="button" data-fill="khach02:123456">Điền</button>
-            </div>
-            <p class="accounts-group-title">Tài khoản Nhân viên quản lý</p>
-            <div class="account-row">
-              <span><strong>admin</strong> / admin123 — Quản trị viên (12 phân hệ)</span>
-              <button type="button" data-fill="admin:admin123">Điền</button>
-            </div>
-            <div class="account-row">
-              <span><strong>quanly01</strong> / quanly123 — Quản lý khách sạn</span>
-              <button type="button" data-fill="quanly01:quanly123">Điền</button>
-            </div>
-            <div class="account-row">
-              <span><strong>letan01</strong> / letan123 — Lễ tân (Front Desk)</span>
-              <button type="button" data-fill="letan01:letan123">Điền</button>
-            </div>
-            <div class="account-row">
-              <span><strong>buongphong01</strong> / bp123 — Buồng phòng</span>
-              <button type="button" data-fill="buongphong01:bp123">Điền</button>
-            </div>
-            <div class="account-row">
-              <span><strong>ketoan01</strong> / kt123 — Kế toán &amp; Báo cáo</span>
-              <button type="button" data-fill="ketoan01:kt123">Điền</button>
-            </div>
-          </div>
-        </details>
-      </div>
-
-      <!-- TAB 2: DANG KY TAI KHOAN KHACH HANG -->
-      <div class="auth-panel" id="panelRegister" role="tabpanel" aria-labelledby="tabRegister" hidden>
-        <form id="registerForm" class="p-form--reg" novalidate>
-          <div class="p-field p-field--full">
-            <label for="regFullName">Họ và tên</label>
-            <input id="regFullName" name="fullName" type="text" placeholder="Ví dụ: Nguyễn Minh Anh" autocomplete="name" required aria-describedby="regFullNameErr">
-            <p class="p-field__err" id="regFullNameErr" hidden>Nhập họ và tên đầy đủ (tối thiểu 2 ký tự).</p>
-          </div>
-
-          <div class="p-field">
-            <label for="regPhone">Số điện thoại</label>
-            <input id="regPhone" name="phone" type="tel" placeholder="Ví dụ: 0912345678" autocomplete="tel" required aria-describedby="regPhoneErr">
-            <p class="p-field__err" id="regPhoneErr" hidden>Nhập số điện thoại hợp lệ (ít nhất 8 chữ số).</p>
-          </div>
-
-          <div class="p-field">
-            <label for="regEmail">Email (không bắt buộc)</label>
-            <input id="regEmail" name="email" type="email" placeholder="ten@email.com" autocomplete="email" aria-describedby="regEmailErr">
-            <p class="p-field__err" id="regEmailErr" hidden>Nhập địa chỉ email hợp lệ.</p>
-          </div>
-
-          <div class="p-field p-field--full">
-            <label for="regUsername">Tên đăng nhập</label>
-            <input id="regUsername" name="username" type="text" placeholder="Ví dụ: minhanh2026 (4–40 ký tự)" autocomplete="username" required aria-describedby="regUsernameErr">
-            <p class="p-field__err" id="regUsernameErr" hidden>Tên đăng nhập dài 4–40 ký tự (chữ cái, số, dấu chấm, gạch ngang/dưới).</p>
-          </div>
-
-          <div class="p-field">
-            <label for="regPassword">Mật khẩu</label>
-            <input id="regPassword" name="password" type="password" placeholder="Tối thiểu 6 ký tự" autocomplete="new-password" required aria-describedby="regPasswordErr">
-            <p class="p-field__err" id="regPasswordErr" hidden>Mật khẩu cần ít nhất 6 ký tự.</p>
-          </div>
-
-          <div class="p-field">
-            <label for="regConfirm">Nhập lại mật khẩu</label>
-            <input id="regConfirm" name="confirmPassword" type="password" placeholder="Nhập lại mật khẩu" autocomplete="new-password" required aria-describedby="regConfirmErr">
-            <p class="p-field__err" id="regConfirmErr" hidden>Mật khẩu nhập lại chưa khớp.</p>
-          </div>
-
-          <p class="p-field__err p-field--full" id="regFormErr" role="alert" hidden></p>
-
-          <div class="p-field--full">
-            <button class="p-btn p-btn--primary p-btn--full" type="submit" id="registerBtn" style="height:44px;">Đăng ký tài khoản khách hàng</button>
-          </div>
-        </form>
-      </div>
-    </div>
-  </main>
-</div>
+      <footer class="px-6 py-4 text-center text-xs text-stone-400">
+        © 2026 Khách sạn An Tràm — Đường Võ Nguyên Giáp, quận Sơn Trà, Đà Nẵng.
+      </footer>
+    </main>
+  </div>
 
 <script>
 const TIER_LABEL = {
@@ -244,6 +331,27 @@ const regConfirm = document.getElementById('regConfirm');
 const regFormErr = document.getElementById('regFormErr');
 const registerBtn = document.getElementById('registerBtn');
 
+function refreshIcons() {
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+}
+
+async function fetchJson(url, options = {}) {
+  const res = await fetch(url, {
+    ...options,
+    headers: { Accept: 'application/json', ...(options.headers || {}) }
+  });
+  const text = await res.text();
+  let json = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    json = null;
+  }
+  return { res, json };
+}
+
 function showNotice(msg) {
   if (!msg) { sessionNotice.hidden = true; sessionNotice.textContent = ''; return; }
   sessionNotice.textContent = msg;
@@ -269,6 +377,17 @@ if (new URLSearchParams(window.location.search).get('tab') === 'register') {
   setTab('register');
 }
 
+document.querySelectorAll('[data-toggle-pw]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const input = document.getElementById(btn.dataset.togglePw);
+    if (!input) return;
+    const isHidden = input.type === 'password';
+    input.type = isHidden ? 'text' : 'password';
+    btn.innerHTML = `<i data-lucide="${isHidden ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+    refreshIcons();
+  });
+});
+
 function renderSession(payload) {
   if (!payload || !payload.loggedIn || !payload.user) {
     sessionBox.hidden = true;
@@ -277,10 +396,13 @@ function renderSession(payload) {
   const u = payload.user;
   sessionUserTitle.textContent = `${u.fullName || u.username} (${u.username})`;
   if (payload.accountType === 'STAFF') {
+    const isAdmin = String(u.roleCode || '').toUpperCase() === 'ADMIN';
     sessionUserRole.textContent = u.roleName || u.roleCode || 'Nhân viên';
-    sessionUserHint.textContent = 'Phiên nhân viên đang mở. Bấm vào trang quản lý để tiếp tục hoặc đăng xuất.';
-    sessionPrimaryLink.textContent = 'Vào trang Quản lý';
-    sessionPrimaryLink.href = 'pms.html';
+    sessionUserHint.textContent = isAdmin
+      ? 'Phiên Quản trị viên đang mở. Bấm vào Cổng Quản trị hệ thống để tiếp tục hoặc đăng xuất.'
+      : 'Phiên Lễ tân đang mở. Bấm vào Cổng Lễ tân để tiếp tục hoặc đăng xuất.';
+    sessionPrimaryLink.textContent = isAdmin ? 'Vào Cổng Quản trị (Admin)' : 'Vào Cổng Lễ tân';
+    sessionPrimaryLink.href = isAdmin ? 'admin.html' : 'reception.html';
   } else {
     const tier = TIER_LABEL[u.membershipTier] || 'Khách hàng thành viên';
     sessionUserRole.textContent = `${tier} · ${Number(u.loyaltyPoints || 0).toLocaleString('vi-VN')} điểm`;
@@ -305,10 +427,9 @@ document.querySelectorAll('[data-fill]').forEach(b => {
 });
 
 // Kiem tra phien hien tai (Khach hang hoac Nhan vien)
-fetch('api/customer/me', { headers: { Accept: 'application/json' } })
-  .then(r => r.ok ? r.json() : null)
-  .then(json => {
-    if (json && json.status === 'success' && json.data) {
+fetchJson('api/customer/me')
+  .then(({ res, json }) => {
+    if (res.ok && json && json.status === 'success' && json.data) {
       renderSession(json.data);
     }
   })
@@ -318,7 +439,7 @@ sessionLogoutBtn.addEventListener('click', async () => {
   sessionLogoutBtn.disabled = true;
   sessionLogoutBtn.textContent = 'Đang đăng xuất...';
   try {
-    await fetch('api/customer/logout', { method: 'POST', headers: { Accept: 'application/json' } });
+    await fetchJson('api/customer/logout', { method: 'POST' });
     renderSession(null);
     showNotice('Đã đăng xuất khỏi phiên hiện tại.');
   } catch {
@@ -353,26 +474,27 @@ loginForm.addEventListener('submit', async (e) => {
   loginBtn.disabled = true;
   loginBtn.textContent = 'Đang xác thực...';
   try {
-    const res = await fetch('api/customer/login', {
+    const { res, json } = await fetchJson('api/customer/login', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username: uInput.value.trim(), password: pInput.value })
     });
-    const data = await res.json();
-    if (!res.ok || data.status !== 'success') {
-      loginFormErr.textContent = data.message || 'Tên đăng nhập hoặc mật khẩu không đúng.';
+    if (!res.ok || !json || json.status !== 'success') {
+      loginFormErr.textContent = (json && json.message)
+        || (res.status >= 400 ? `Lỗi HTTP ${res.status} từ Tomcat — hãy Restart Tomcat trong Eclipse.` : 'Tên đăng nhập hoặc mật khẩu không đúng.');
       loginFormErr.hidden = false;
       pInput.focus();
       return;
     }
-    const target = (data.data && data.data.redirect) || 'index.html';
+    const target = (json.data && json.data.redirect) || 'index.html';
     location.href = target;
   } catch {
     loginFormErr.textContent = 'Không kết nối được máy chủ Tomcat. Kiểm tra máy chủ đã khởi chạy chưa.';
     loginFormErr.hidden = false;
   } finally {
     loginBtn.disabled = false;
-    loginBtn.textContent = 'Đăng nhập';
+    loginBtn.innerHTML = '<i data-lucide="log-in" class="w-4 h-4"></i> Đăng nhập';
+    refreshIcons();
   }
 });
 
@@ -421,26 +543,29 @@ registerForm.addEventListener('submit', async (e) => {
   registerBtn.disabled = true;
   registerBtn.textContent = 'Đang tạo tài khoản...';
   try {
-    const res = await fetch('api/customer/register', {
+    const { res, json } = await fetchJson('api/customer/register', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ fullName, phone, email, username, password, confirmPassword })
     });
-    const data = await res.json();
-    if (!res.ok || data.status !== 'success') {
-      regFormErr.textContent = data.message || 'Không thể đăng ký tài khoản. Vui lòng kiểm tra lại thông tin.';
+    if (!res.ok || !json || json.status !== 'success') {
+      regFormErr.textContent = (json && json.message)
+        || (res.status >= 400 ? `Lỗi HTTP ${res.status} từ Tomcat — hãy Restart Tomcat trong Eclipse.` : 'Không thể đăng ký tài khoản. Vui lòng kiểm tra lại thông tin.');
       regFormErr.hidden = false;
       return;
     }
-    location.href = (data.data && data.data.redirect) || 'index.html';
+    location.href = (json.data && json.data.redirect) || 'index.html';
   } catch {
     regFormErr.textContent = 'Không kết nối được máy chủ Tomcat. Kiểm tra máy chủ đã khởi chạy chưa.';
     regFormErr.hidden = false;
   } finally {
     registerBtn.disabled = false;
-    registerBtn.textContent = 'Đăng ký tài khoản khách hàng';
+    registerBtn.innerHTML = '<i data-lucide="user-plus" class="w-4 h-4"></i> Đăng ký tài khoản khách hàng';
+    refreshIcons();
   }
 });
+
+refreshIcons();
 </script>
 </body>
 </html>

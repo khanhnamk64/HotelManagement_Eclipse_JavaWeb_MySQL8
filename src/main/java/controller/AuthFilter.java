@@ -10,7 +10,7 @@ import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.util.Map;
 
-@WebFilter(urlPatterns = {"/api/pms/*", "/pms.html"})
+@WebFilter(urlPatterns = {"/api/pms/*", "/pms.html", "/admin.html", "/reception.html"})
 public class AuthFilter implements Filter {
 
     @Override
@@ -39,6 +39,20 @@ public class AuthFilter implements Filter {
             } else {
                 resp.sendRedirect(ctx + "/login.html");
             }
+            return;
+        }
+
+        boolean isAdmin = "ADMIN".equalsIgnoreCase(String.valueOf(user.get("roleCode")));
+        if ("/pms.html".equals(rel)) {
+            resp.sendRedirect(ctx + (isAdmin ? "/admin.html" : "/reception.html"));
+            return;
+        }
+        if ("/admin.html".equals(rel) && !isAdmin) {
+            resp.sendRedirect(ctx + "/reception.html");
+            return;
+        }
+        if ("/reception.html".equals(rel) && isAdmin) {
+            resp.sendRedirect(ctx + "/admin.html");
             return;
         }
 

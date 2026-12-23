@@ -270,7 +270,7 @@ public class HotelPMSDao {
 
     public List<Map<String, Object>> listCustomerBookings(int customerId) throws SQLException {
         String sql = "SELECT r.reservation_id, r.booking_code, r.check_in_date, r.check_out_date, "
-                + "r.num_adults, r.num_children, r.room_rate_per_night, r.deposit_amount, r.promo_code, "
+                + "r.num_adults, r.num_children, r.room_rate_per_night, r.deposit_amount, "
                 + "r.booking_channel, r.booking_status, r.special_requests, "
                 + "c.full_name, c.phone, c.email, c.membership_tier, c.loyalty_points, c.total_stays, "
                 + "rt.type_name, rt.bed_config, rt.area_m2, rm.room_number, rm.floor_number "
@@ -358,7 +358,6 @@ public class HotelPMSDao {
                     m.put("serviceSubtotal", serviceSubtotal);
                     m.put("estimatedTotal", roomSubtotal.add(serviceSubtotal));
                     m.put("deposit", rs.getBigDecimal("deposit_amount"));
-                    m.put("promoCode", rs.getString("promo_code"));
                     m.put("channel", rs.getString("booking_channel"));
                     m.put("status", status);
                     m.put("specialRequests", rs.getString("special_requests"));
@@ -512,17 +511,9 @@ public class HotelPMSDao {
     }
 
     public Map<String, Object> createPublicBooking(String fullName, String phone, String email, String idCard,
-                                                   int roomTypeId, String checkIn, String checkOut,
-                                                   int adults, int children, String specialRequests,
-                                                   String promoCode, String ipAddress) throws SQLException {
-        return createPublicBooking(fullName, phone, email, idCard, roomTypeId, null, checkIn, checkOut,
-                adults, children, specialRequests, promoCode, ipAddress);
-    }
-
-    public Map<String, Object> createPublicBooking(String fullName, String phone, String email, String idCard,
                                                    int roomTypeId, Integer requestedRoomId, String checkIn, String checkOut,
                                                    int adults, int children, String specialRequests,
-                                                   String promoCode, String ipAddress) throws SQLException {
+                                                   String ipAddress) throws SQLException {
         LocalDate inDate = LocalDate.parse(checkIn);
         LocalDate outDate = LocalDate.parse(checkOut);
         LocalDate today = LocalDate.now();
@@ -607,45 +598,13 @@ public class HotelPMSDao {
                 // 2. Tim hoac tao khach hang
                 int customerId = findOrCreateCustomer(conn, fullName, phone, email, idCard);
 
-                // 3. Kiem tra ma khuyen mai (neu co)
+                // 3. Tinh tien phong & tao ma dat phong duy nhat
                 BigDecimal roomTotal = basePrice.multiply(BigDecimal.valueOf(nights));
-                BigDecimal discount = BigDecimal.ZERO;
-                String validPromo = null;
-                if (promoCode != null && !promoCode.isBlank()) {
-                    String promoSql = "SELECT promo_id, promo_code, promo_type, discount_value, min_order_value, usage_limit, used_count "
-                            + "FROM promotions WHERE promo_code = ? AND status = 'ACTIVE' "
-                            + "AND CURDATE() BETWEEN valid_from AND valid_to AND used_count < usage_limit FOR UPDATE";
-                    try (PreparedStatement ps = conn.prepareStatement(promoSql)) {
-                        ps.setString(1, promoCode.toUpperCase(Locale.ROOT));
-                        try (ResultSet rs = ps.executeQuery()) {
-                            if (rs.next()) {
-                                BigDecimal minOrder = rs.getBigDecimal("min_order_value");
-                                if (roomTotal.compareTo(minOrder) >= 0) {
-                                    String pType = rs.getString("promo_type");
-                                    BigDecimal pVal = rs.getBigDecimal("discount_value");
-                                    if ("PERCENT".equals(pType)) {
-                                        discount = roomTotal.multiply(pVal).divide(BigDecimal.valueOf(100), 0, RoundingMode.HALF_UP);
-                                    } else {
-                                        discount = pVal.min(roomTotal);
-                                    }
-                                    validPromo = rs.getString("promo_code");
-                                    try (PreparedStatement up = conn.prepareStatement(
-                                            "UPDATE promotions SET used_count = used_count + 1 WHERE promo_id = ?")) {
-                                        up.setInt(1, rs.getInt("promo_id"));
-                                        up.executeUpdate();
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                // 4. Tao ma dat phong duy nhat
                 String bookingCode = generateBookingCode(conn);
                 String insertSql = "INSERT INTO reservations (booking_code, customer_id, room_type_id, room_id, booking_channel, "
                         + "check_in_date, check_out_date, num_adults, num_children, room_rate_per_night, deposit_amount, "
-                        + "promo_code, booking_status, special_requests) "
-                        + "VALUES (?, ?, ?, ?, 'WEBSITE', ?, ?, ?, ?, ?, 0, ?, 'CONFIRMED', ?)";
+                        + "booking_status, special_requests) "
+                        + "VALUES (?, ?, ?, ?, 'WEBSITE', ?, ?, ?, ?, ?, 0, 'CONFIRMED', ?)";
                 try (PreparedStatement ps = conn.prepareStatement(insertSql)) {
                     ps.setString(1, bookingCode);
                     ps.setInt(2, customerId);
@@ -656,8 +615,7 @@ public class HotelPMSDao {
                     ps.setInt(7, Math.max(1, adults));
                     ps.setInt(8, Math.max(0, children));
                     ps.setBigDecimal(9, basePrice);
-                    ps.setString(10, validPromo);
-                    ps.setString(11, specialRequests);
+                    ps.setString(10, specialRequests);
                     ps.executeUpdate();
                 }
 
@@ -683,9 +641,7 @@ public class HotelPMSDao {
                 out.put("checkOut", checkOut);
                 out.put("nights", nights);
                 out.put("ratePerNight", basePrice);
-                out.put("discount", discount);
-                out.put("estimatedTotal", roomTotal.subtract(discount));
-                out.put("promoApplied", validPromo);
+                out.put("estimatedTotal", roomTotal);
                 return out;
             } catch (Exception ex) {
                 conn.rollback();
@@ -706,7 +662,7 @@ public class HotelPMSDao {
         }
 
         String sql = "SELECT r.reservation_id, r.booking_code, r.check_in_date, r.check_out_date, r.num_adults, r.num_children, "
-                + "r.room_rate_per_night, r.deposit_amount, r.promo_code, r.booking_status, r.booking_channel, r.special_requests, "
+                + "r.room_rate_per_night, r.deposit_amount, r.booking_status, r.booking_channel, r.special_requests, "
                 + "rt.type_name, rt.bed_config, rt.area_m2, rm.room_number, rm.floor_number, "
                 + "c.full_name, c.phone, c.email, c.membership_tier, c.loyalty_points, c.total_stays "
                 + "FROM reservations r "
@@ -797,7 +753,6 @@ public class HotelPMSDao {
                 m.put("serviceSubtotal", serviceSubtotal);
                 m.put("estimatedTotal", roomSubtotal.add(serviceSubtotal));
                 m.put("deposit", rs.getBigDecimal("deposit_amount"));
-                m.put("promoCode", rs.getString("promo_code"));
                 m.put("channel", rs.getString("booking_channel"));
                 m.put("status", status);
                 m.put("specialRequests", rs.getString("special_requests"));
@@ -936,7 +891,7 @@ public class HotelPMSDao {
     }
 
     // =========================================================================
-    // TONG HOP DU LIEU CHO 12 PHAN HE PMS
+    // TONG HOP DU LIEU CHO CAC PHAN HE PMS
     // =========================================================================
     public Map<String, Object> getFullPmsState() throws SQLException {
         Map<String, Object> state = new LinkedHashMap<>();
@@ -946,17 +901,12 @@ public class HotelPMSDao {
         state.put("rooms", listRooms());
         state.put("reservations", listReservations());
         state.put("stayGuests", listStayGuests());
-        state.put("housekeepingTasks", listHousekeepingTasks());
         state.put("customers", listCustomers());
         state.put("feedbacks", listFeedbacks());
         state.put("serviceCatalog", listServiceCatalog());
         state.put("serviceOrders", listReservationServices());
         state.put("invoices", listInvoices());
-        state.put("seasonalPricing", listSeasonalPricing());
-        state.put("promotions", listPromotions());
         state.put("employees", listEmployees());
-        state.put("inventory", listInventory());
-        state.put("reports", getAnalyticsReport());
         state.put("roles", listRoles());
         state.put("auditLogs", listAuditLogs());
         return state;
@@ -987,7 +937,8 @@ public class HotelPMSDao {
 
     public List<Map<String, Object>> listRooms() throws SQLException {
         String sql = "SELECT r.room_id, r.room_number, r.floor_number, r.room_type_id, r.room_status, r.clean_status, r.notes, "
-                + "rt.type_code, rt.type_name, rt.base_price, rt.weekend_price, rt.area_m2, rt.max_adults, rt.max_children "
+                + "rt.type_code, rt.type_name, rt.bed_config, rt.base_price, rt.weekend_price, rt.area_m2, "
+                + "rt.max_adults, rt.max_children, rt.amenities, rt.description, rt.image_url "
                 + "FROM rooms r JOIN room_types rt ON r.room_type_id = rt.room_type_id "
                 + "ORDER BY r.floor_number ASC, r.room_number ASC";
         List<Map<String, Object>> list = new ArrayList<>();
@@ -1002,10 +953,15 @@ public class HotelPMSDao {
                 m.put("roomTypeId", rs.getInt("room_type_id"));
                 m.put("typeCode", rs.getString("type_code"));
                 m.put("typeName", rs.getString("type_name"));
+                m.put("bedConfig", rs.getString("bed_config"));
                 m.put("basePrice", rs.getBigDecimal("base_price"));
+                m.put("weekendPrice", rs.getBigDecimal("weekend_price"));
                 m.put("areaM2", rs.getInt("area_m2"));
                 m.put("maxAdults", rs.getInt("max_adults"));
                 m.put("maxChildren", rs.getInt("max_children"));
+                m.put("amenities", rs.getString("amenities"));
+                m.put("description", rs.getString("description"));
+                m.put("imageUrl", rs.getString("image_url"));
                 m.put("roomStatus", rs.getString("room_status"));
                 m.put("cleanStatus", rs.getString("clean_status"));
                 m.put("notes", rs.getString("notes"));
@@ -1020,7 +976,7 @@ public class HotelPMSDao {
                 + "r.room_type_id, rt.type_code, rt.type_name, r.room_id, rm.room_number, "
                 + "r.booking_channel, r.is_group_booking, r.group_name, r.check_in_date, r.check_out_date, "
                 + "r.actual_check_in, r.actual_check_out, r.num_adults, r.num_children, r.room_rate_per_night, "
-                + "r.deposit_amount, r.cancellation_policy, r.promo_code, r.booking_status, r.special_requests, "
+                + "r.deposit_amount, r.cancellation_policy, r.booking_status, r.special_requests, "
                 + "(SELECT COALESCE(SUM(rs2.total_amount), 0) FROM reservation_services rs2 WHERE rs2.reservation_id = r.reservation_id) AS service_total "
                 + "FROM reservations r "
                 + "JOIN customers c ON r.customer_id = c.customer_id "
@@ -1065,7 +1021,6 @@ public class HotelPMSDao {
                 m.put("serviceTotal", svcTotal);
                 m.put("deposit", rs.getBigDecimal("deposit_amount"));
                 m.put("cancellationPolicy", rs.getString("cancellation_policy"));
-                m.put("promoCode", rs.getString("promo_code"));
                 m.put("status", rs.getString("booking_status"));
                 m.put("specialRequests", rs.getString("special_requests"));
                 list.add(m);
@@ -1077,7 +1032,7 @@ public class HotelPMSDao {
     public Map<String, Object> createPmsReservation(int customerId, int roomTypeId, Integer roomId,
                                                     String channel, boolean isGroup, String groupName,
                                                     String checkIn, String checkOut, int adults, int children,
-                                                    double deposit, String promoCode, String specialRequests,
+                                                    double deposit, String specialRequests,
                                                     Integer actorId, String actorLabel, String ipAddress) throws SQLException {
         LocalDate inDate = LocalDate.parse(checkIn);
         LocalDate outDate = LocalDate.parse(checkOut);
@@ -1118,8 +1073,8 @@ public class HotelPMSDao {
                 String bookingCode = generateBookingCode(conn);
                 String sql = "INSERT INTO reservations (booking_code, customer_id, room_type_id, room_id, booking_channel, "
                         + "is_group_booking, group_name, check_in_date, check_out_date, num_adults, num_children, "
-                        + "room_rate_per_night, deposit_amount, promo_code, booking_status, special_requests, created_by) "
-                        + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'CONFIRMED', ?, ?)";
+                        + "room_rate_per_night, deposit_amount, booking_status, special_requests, created_by) "
+                        + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'CONFIRMED', ?, ?)";
                 int newId;
                 try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
                     ps.setString(1, bookingCode);
@@ -1135,9 +1090,8 @@ public class HotelPMSDao {
                     ps.setInt(11, Math.max(0, children));
                     ps.setBigDecimal(12, rate);
                     ps.setBigDecimal(13, BigDecimal.valueOf(Math.max(0, deposit)));
-                    ps.setString(14, promoCode != null && !promoCode.isBlank() ? promoCode.toUpperCase(Locale.ROOT) : null);
-                    ps.setString(15, specialRequests);
-                    if (actorId != null) ps.setInt(16, actorId); else ps.setNull(16, Types.INTEGER);
+                    ps.setString(14, specialRequests);
+                    if (actorId != null) ps.setInt(15, actorId); else ps.setNull(15, Types.INTEGER);
                     ps.executeUpdate();
                     try (ResultSet keys = ps.getGeneratedKeys()) {
                         keys.next();
@@ -1371,19 +1325,11 @@ public class HotelPMSDao {
                     ps.executeUpdate();
                 }
 
-                // Cap nhat phong sang CLEANING & DIRTY + tu dong tao task don phong
+                // Cap nhat phong sang CLEANING & DIRTY sau khi tra phong
                 if (roomId != null) {
                     try (PreparedStatement ps = conn.prepareStatement(
                             "UPDATE rooms SET room_status = 'CLEANING', clean_status = 'DIRTY', notes = 'Khách vừa trả phòng' WHERE room_id = ?")) {
                         ps.setInt(1, roomId);
-                        ps.executeUpdate();
-                    }
-                    int hkEmpId = findDefaultHousekeepingEmployee(conn);
-                    try (PreparedStatement ps = conn.prepareStatement(
-                            "INSERT INTO housekeeping_tasks (room_id, assigned_to, task_type, priority, task_status) "
-                            + "VALUES (?, ?, 'CHECKOUT_CLEAN', 'URGENT', 'PENDING')")) {
-                        ps.setInt(1, roomId);
-                        ps.setInt(2, hkEmpId);
                         ps.executeUpdate();
                     }
                 }
@@ -1413,16 +1359,6 @@ public class HotelPMSDao {
                 throw ex;
             }
         }
-    }
-
-    private int findDefaultHousekeepingEmployee(Connection conn) throws SQLException {
-        try (PreparedStatement ps = conn.prepareStatement(
-                "SELECT e.employee_id FROM employees e JOIN roles r ON e.role_id = r.role_id "
-                + "WHERE r.role_code = 'HOUSEKEEPING' AND e.status = 'ACTIVE' LIMIT 1");
-             ResultSet rs = ps.executeQuery()) {
-            if (rs.next()) return rs.getInt(1);
-        }
-        return 1;
     }
 
     public void changeRoom(int reservationId, int newRoomId, Integer actorId, String actorLabel, String ipAddress) throws SQLException {
@@ -1613,101 +1549,7 @@ public class HotelPMSDao {
     }
 
     // =========================================================================
-    // PHAN HE 4: BUONG PHONG (HOUSEKEEPING)
-    // =========================================================================
-    public List<Map<String, Object>> listHousekeepingTasks() throws SQLException {
-        String sql = "SELECT t.task_id, t.room_id, r.room_number, r.floor_number, t.assigned_to, e.full_name AS assignee_name, "
-                + "t.task_type, t.priority, t.task_status, t.minibar_consumed, t.minibar_charge, t.lost_and_found_item, t.scheduled_time, t.completed_at "
-                + "FROM housekeeping_tasks t "
-                + "JOIN rooms r ON t.room_id = r.room_id "
-                + "JOIN employees e ON t.assigned_to = e.employee_id "
-                + "ORDER BY FIELD(t.task_status, 'IN_PROGRESS', 'PENDING', 'COMPLETED', 'INSPECTED'), t.task_id DESC";
-        List<Map<String, Object>> list = new ArrayList<>();
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                Map<String, Object> m = new LinkedHashMap<>();
-                m.put("taskId", rs.getInt("task_id"));
-                m.put("roomId", rs.getInt("room_id"));
-                m.put("roomNumber", rs.getString("room_number"));
-                m.put("assignedTo", rs.getInt("assigned_to"));
-                m.put("assigneeName", rs.getString("assignee_name"));
-                m.put("taskType", rs.getString("task_type"));
-                m.put("priority", rs.getString("priority"));
-                m.put("taskStatus", rs.getString("task_status"));
-                m.put("minibarConsumed", rs.getString("minibar_consumed"));
-                m.put("minibarCharge", rs.getBigDecimal("minibar_charge"));
-                m.put("lostAndFound", rs.getString("lost_and_found_item"));
-                m.put("scheduledTime", rs.getString("scheduled_time"));
-                list.add(m);
-            }
-        }
-        return list;
-    }
-
-    public void createHousekeepingTask(int roomId, int assignedTo, String taskType, String priority,
-                                       Integer actorId, String actorLabel, String ipAddress) throws SQLException {
-        try (Connection conn = DBConnection.getConnection()) {
-            try (PreparedStatement ps = conn.prepareStatement(
-                    "INSERT INTO housekeeping_tasks (room_id, assigned_to, task_type, priority, task_status) VALUES (?, ?, ?, ?, 'PENDING')")) {
-                ps.setInt(1, roomId);
-                ps.setInt(2, assignedTo);
-                ps.setString(3, taskType);
-                ps.setString(4, priority);
-                ps.executeUpdate();
-            }
-            recordAudit(conn, actorId, actorLabel, "Buồng phòng", "ASSIGN_TASK",
-                    "Giao việc " + taskType + " cho phòng #" + roomId, ipAddress);
-        }
-    }
-
-    public void updateHousekeepingTask(int taskId, String taskStatus, String minibarConsumed, double minibarCharge,
-                                       String lostFound, Integer actorId, String actorLabel, String ipAddress) throws SQLException {
-        try (Connection conn = DBConnection.getConnection()) {
-            conn.setAutoCommit(false);
-            try {
-                int roomId;
-                try (PreparedStatement ps = conn.prepareStatement("SELECT room_id FROM housekeeping_tasks WHERE task_id = ? FOR UPDATE")) {
-                    ps.setInt(1, taskId);
-                    try (ResultSet rs = ps.executeQuery()) {
-                        if (!rs.next()) throw new IllegalArgumentException("Không tìm thấy phiếu dọn phòng.");
-                        roomId = rs.getInt("room_id");
-                    }
-                }
-                try (PreparedStatement up = conn.prepareStatement(
-                        "UPDATE housekeeping_tasks SET task_status = ?, minibar_consumed = ?, minibar_charge = ?, "
-                        + "lost_and_found_item = ?, completed_at = IF(? IN ('COMPLETED','INSPECTED'), NOW(), completed_at) "
-                        + "WHERE task_id = ?")) {
-                    up.setString(1, taskStatus);
-                    up.setString(2, minibarConsumed);
-                    up.setBigDecimal(3, BigDecimal.valueOf(Math.max(0, minibarCharge)));
-                    up.setString(4, lostFound);
-                    up.setString(5, taskStatus);
-                    up.setInt(6, taskId);
-                    up.executeUpdate();
-                }
-                if ("COMPLETED".equals(taskStatus) || "INSPECTED".equals(taskStatus)) {
-                    try (PreparedStatement upRoom = conn.prepareStatement(
-                            "UPDATE rooms SET room_status = IF(room_status = 'CLEANING', 'AVAILABLE', room_status), "
-                            + "clean_status = ? WHERE room_id = ?")) {
-                        upRoom.setString(1, "INSPECTED".equals(taskStatus) ? "INSPECTED" : "CLEAN");
-                        upRoom.setInt(2, roomId);
-                        upRoom.executeUpdate();
-                    }
-                }
-                recordAudit(conn, actorId, actorLabel, "Buồng phòng", "UPDATE_TASK",
-                        "Cập nhật phiếu buồng phòng #" + taskId + " → " + taskStatus, ipAddress);
-                conn.commit();
-            } catch (Exception ex) {
-                conn.rollback();
-                throw ex;
-            }
-        }
-    }
-
-    // =========================================================================
-    // PHAN HE 5: KHACH HANG (CRM)
+    // KHACH HANG (CRM)
     // =========================================================================
     public List<Map<String, Object>> listCustomers() throws SQLException {
         String sql = "SELECT customer_id, cust_code, full_name, id_card_passport, nationality, phone, email, "
@@ -1760,7 +1602,8 @@ public class HotelPMSDao {
     }
 
     public List<Map<String, Object>> listFeedbacks() throws SQLException {
-        String sql = "SELECT f.feedback_id, c.full_name, f.rating, f.channel, f.comment, f.special_request, f.status, f.created_at "
+        String sql = "SELECT f.feedback_id, c.full_name, c.nationality, c.membership_tier, f.rating, f.channel, "
+                + "f.comment, f.special_request, f.status, f.created_at "
                 + "FROM customer_feedbacks f JOIN customers c ON f.customer_id = c.customer_id ORDER BY f.feedback_id DESC";
         List<Map<String, Object>> list = new ArrayList<>();
         try (Connection conn = DBConnection.getConnection();
@@ -1770,6 +1613,8 @@ public class HotelPMSDao {
                 Map<String, Object> m = new LinkedHashMap<>();
                 m.put("feedbackId", rs.getInt("feedback_id"));
                 m.put("customerName", rs.getString("full_name"));
+                m.put("nationality", rs.getString("nationality"));
+                m.put("membershipTier", rs.getString("membership_tier"));
                 m.put("rating", rs.getInt("rating"));
                 m.put("channel", rs.getString("channel"));
                 m.put("comment", rs.getString("comment"));
@@ -1780,6 +1625,113 @@ public class HotelPMSDao {
             }
         }
         return list;
+    }
+
+    public Map<String, Object> getFeedbackSummary() throws SQLException {
+        Map<String, Object> summary = new LinkedHashMap<>();
+        String sql = "SELECT COUNT(*) AS total_reviews, COALESCE(ROUND(AVG(rating), 1), 0.0) AS avg_rating, "
+                + "COALESCE(SUM(CASE WHEN status = 'PENDING' THEN 1 ELSE 0 END), 0) AS pending_count "
+                + "FROM customer_feedbacks";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                summary.put("totalReviews", rs.getInt("total_reviews"));
+                summary.put("avgRating", rs.getDouble("avg_rating"));
+                summary.put("pendingCount", rs.getInt("pending_count"));
+            }
+        }
+        return summary;
+    }
+
+    public Map<String, Object> createPublicFeedback(String fullName, String phone, int rating,
+                                                    String comment, String specialRequest,
+                                                    String ipAddress) throws SQLException {
+        String cleanName = fullName == null ? "" : fullName.trim();
+        String cleanPhone = phone == null ? "" : phone.trim();
+        String cleanComment = comment == null ? "" : comment.trim();
+        String cleanReq = (specialRequest == null || specialRequest.isBlank()) ? null : specialRequest.trim();
+
+        if (cleanName.length() < 2) {
+            throw new IllegalArgumentException("Vui lòng nhập họ tên đầy đủ (tối thiểu 2 ký tự).");
+        }
+        if (normalizePhone(cleanPhone).length() < 8) {
+            throw new IllegalArgumentException("Vui lòng nhập số điện thoại hợp lệ (ít nhất 8 chữ số).");
+        }
+        if (rating < 1 || rating > 5) {
+            throw new IllegalArgumentException("Điểm đánh giá phải từ 1 đến 5 sao.");
+        }
+        if (cleanComment.length() < 5) {
+            throw new IllegalArgumentException("Vui lòng nhập nội dung đánh giá (tối thiểu 5 ký tự).");
+        }
+        if (cleanComment.length() > 1000) {
+            cleanComment = cleanComment.substring(0, 1000);
+        }
+        if (cleanReq != null && cleanReq.length() > 255) {
+            cleanReq = cleanReq.substring(0, 255);
+        }
+
+        int feedbackId;
+        try (Connection conn = DBConnection.getConnection()) {
+            conn.setAutoCommit(false);
+            try {
+                int customerId = findOrCreateCustomer(conn, cleanName, cleanPhone, null, null);
+                String ins = "INSERT INTO customer_feedbacks (customer_id, rating, channel, comment, special_request, status) "
+                        + "VALUES (?, ?, 'Website', ?, ?, 'PENDING')";
+                try (PreparedStatement ps = conn.prepareStatement(ins, Statement.RETURN_GENERATED_KEYS)) {
+                    ps.setInt(1, customerId);
+                    ps.setInt(2, rating);
+                    ps.setString(3, cleanComment);
+                    ps.setString(4, cleanReq);
+                    ps.executeUpdate();
+                    try (ResultSet keys = ps.getGeneratedKeys()) {
+                        feedbackId = keys.next() ? keys.getInt(1) : 0;
+                    }
+                }
+                String snippet = cleanComment.length() > 80 ? cleanComment.substring(0, 80) + "..." : cleanComment;
+                recordAudit(conn, null, "Khách đánh giá (" + cleanName + ")", "Đánh giá & Phản hồi",
+                        "PUBLIC_FEEDBACK", rating + " sao — " + snippet, ipAddress);
+                conn.commit();
+            } catch (Exception ex) {
+                conn.rollback();
+                throw ex;
+            }
+        }
+
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("feedbackId", feedbackId);
+        out.put("customerName", cleanName);
+        out.put("rating", rating);
+        out.put("channel", "Website");
+        out.put("comment", cleanComment);
+        out.put("specialRequest", cleanReq);
+        out.put("status", "PENDING");
+        out.put("summary", getFeedbackSummary());
+        out.put("items", listFeedbacks());
+        return out;
+    }
+
+    public void updateFeedbackStatus(int feedbackId, String status,
+                                     Integer actorId, String actorLabel, String ipAddress) throws SQLException {
+        if (feedbackId <= 0) {
+            throw new IllegalArgumentException("Mã phản hồi không hợp lệ.");
+        }
+        String normalized = status == null ? "" : status.trim().toUpperCase(Locale.ROOT);
+        if (!"RESOLVED".equals(normalized) && !"PENDING".equals(normalized)) {
+            throw new IllegalArgumentException("Trạng thái phản hồi chỉ hỗ trợ PENDING hoặc RESOLVED.");
+        }
+        try (Connection conn = DBConnection.getConnection()) {
+            try (PreparedStatement ps = conn.prepareStatement(
+                    "UPDATE customer_feedbacks SET status = ? WHERE feedback_id = ?")) {
+                ps.setString(1, normalized);
+                ps.setInt(2, feedbackId);
+                if (ps.executeUpdate() == 0) {
+                    throw new IllegalArgumentException("Không tìm thấy đánh giá #" + feedbackId + ".");
+                }
+            }
+            recordAudit(conn, actorId, actorLabel, "Khách hàng (CRM)", "UPDATE_FEEDBACK_STATUS",
+                    "Cập nhật phản hồi #" + feedbackId + " → " + normalized, ipAddress);
+        }
     }
 
     // =========================================================================
@@ -1922,106 +1874,11 @@ public class HotelPMSDao {
     }
 
     // =========================================================================
-    // PHAN HE 8: GIA THEO MUA & KHUYEN MAI
-    // =========================================================================
-    public List<Map<String, Object>> listSeasonalPricing() throws SQLException {
-        String sql = "SELECT season_id, season_name, season_type, start_date, end_date, multiplier, surcharge_amount, is_active "
-                + "FROM seasonal_pricing ORDER BY season_id DESC";
-        List<Map<String, Object>> list = new ArrayList<>();
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                Map<String, Object> m = new LinkedHashMap<>();
-                m.put("seasonId", rs.getInt("season_id"));
-                m.put("seasonName", rs.getString("season_name"));
-                m.put("seasonType", rs.getString("season_type"));
-                m.put("startDate", rs.getString("start_date"));
-                m.put("endDate", rs.getString("end_date"));
-                m.put("multiplier", rs.getBigDecimal("multiplier"));
-                m.put("surcharge", rs.getBigDecimal("surcharge_amount"));
-                m.put("isActive", rs.getBoolean("is_active"));
-                list.add(m);
-            }
-        }
-        return list;
-    }
-
-    public void createSeasonalPricing(String name, String type, String startDate, String endDate, double multiplier, double surcharge,
-                                      Integer actorId, String actorLabel, String ipAddress) throws SQLException {
-        try (Connection conn = DBConnection.getConnection()) {
-            try (PreparedStatement ps = conn.prepareStatement(
-                    "INSERT INTO seasonal_pricing (season_name, season_type, start_date, end_date, multiplier, surcharge_amount, is_active) "
-                    + "VALUES (?, ?, ?, ?, ?, ?, TRUE)")) {
-                ps.setString(1, name.trim());
-                ps.setString(2, type);
-                ps.setDate(3, java.sql.Date.valueOf(startDate));
-                ps.setDate(4, java.sql.Date.valueOf(endDate));
-                ps.setBigDecimal(5, BigDecimal.valueOf(multiplier));
-                ps.setBigDecimal(6, BigDecimal.valueOf(surcharge));
-                ps.executeUpdate();
-            }
-            recordAudit(conn, actorId, actorLabel, "Giá & Khuyến mãi", "CREATE_SEASON_PRICE",
-                    "Thêm chính sách giá: " + name, ipAddress);
-        }
-    }
-
-    public List<Map<String, Object>> listPromotions() throws SQLException {
-        String sql = "SELECT promo_id, promo_code, promo_name, promo_type, discount_value, min_order_value, "
-                + "valid_from, valid_to, usage_limit, used_count, status FROM promotions ORDER BY promo_id DESC";
-        List<Map<String, Object>> list = new ArrayList<>();
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                Map<String, Object> m = new LinkedHashMap<>();
-                m.put("promoId", rs.getInt("promo_id"));
-                m.put("promoCode", rs.getString("promo_code"));
-                m.put("promoName", rs.getString("promo_name"));
-                m.put("promoType", rs.getString("promo_type"));
-                m.put("discountValue", rs.getBigDecimal("discount_value"));
-                m.put("minOrderValue", rs.getBigDecimal("min_order_value"));
-                m.put("validFrom", rs.getString("valid_from"));
-                m.put("validTo", rs.getString("valid_to"));
-                m.put("usageLimit", rs.getInt("usage_limit"));
-                m.put("usedCount", rs.getInt("used_count"));
-                m.put("status", rs.getString("status"));
-                list.add(m);
-            }
-        }
-        return list;
-    }
-
-    public void createPromotion(String code, String name, String type, double value, double minOrder,
-                                String validFrom, String validTo, int limit,
-                                Integer actorId, String actorLabel, String ipAddress) throws SQLException {
-        try (Connection conn = DBConnection.getConnection()) {
-            try (PreparedStatement ps = conn.prepareStatement(
-                    "INSERT INTO promotions (promo_code, promo_name, promo_type, discount_value, min_order_value, valid_from, valid_to, usage_limit, status) "
-                    + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'ACTIVE')")) {
-                ps.setString(1, code.trim().toUpperCase(Locale.ROOT));
-                ps.setString(2, name.trim());
-                ps.setString(3, type);
-                ps.setBigDecimal(4, BigDecimal.valueOf(value));
-                ps.setBigDecimal(5, BigDecimal.valueOf(Math.max(0, minOrder)));
-                ps.setDate(6, java.sql.Date.valueOf(validFrom));
-                ps.setDate(7, java.sql.Date.valueOf(validTo));
-                ps.setInt(8, Math.max(1, limit));
-                ps.executeUpdate();
-            }
-            recordAudit(conn, actorId, actorLabel, "Giá & Khuyến mãi", "CREATE_PROMO",
-                    "Tạo mã khuyến mãi " + code.toUpperCase(Locale.ROOT), ipAddress);
-        }
-    }
-
-    // =========================================================================
-    // PHAN HE 9: NHAN SU & CHAM CONG
+    // QUAN TRI HE THONG, NHAN VIEN & NHAT KY AUDIT
     // =========================================================================
     public List<Map<String, Object>> listEmployees() throws SQLException {
         String sql = "SELECT e.employee_id, e.emp_code, e.full_name, e.email, e.phone, e.department, e.position_title, "
-                + "e.username, e.shift_name, e.base_salary, e.status, r.role_code, r.role_name, "
-                + "(SELECT DATE_FORMAT(a.check_in_time, '%H:%i %d/%m') FROM attendance_logs a "
-                + " WHERE a.employee_id = e.employee_id ORDER BY a.attendance_id DESC LIMIT 1) AS last_checkin "
+                + "e.username, e.shift_name, e.status, r.role_code, r.role_name "
                 + "FROM employees e JOIN roles r ON e.role_id = r.role_id ORDER BY e.employee_id ASC";
         List<Map<String, Object>> list = new ArrayList<>();
         try (Connection conn = DBConnection.getConnection();
@@ -2038,181 +1895,15 @@ public class HotelPMSDao {
                 m.put("positionTitle", rs.getString("position_title"));
                 m.put("username", rs.getString("username"));
                 m.put("shiftName", rs.getString("shift_name"));
-                m.put("baseSalary", rs.getBigDecimal("base_salary"));
                 m.put("status", rs.getString("status"));
                 m.put("roleCode", rs.getString("role_code"));
                 m.put("roleName", rs.getString("role_name"));
-                m.put("lastCheckIn", rs.getString("last_checkin"));
                 list.add(m);
             }
         }
         return list;
     }
 
-    public void clockInEmployee(int employeeId, Integer actorId, String actorLabel, String ipAddress) throws SQLException {
-        try (Connection conn = DBConnection.getConnection()) {
-            String shift;
-            String empName;
-            try (PreparedStatement ps = conn.prepareStatement("SELECT full_name, shift_name FROM employees WHERE employee_id = ?")) {
-                ps.setInt(1, employeeId);
-                try (ResultSet rs = ps.executeQuery()) {
-                    if (!rs.next()) throw new IllegalArgumentException("Không tìm thấy nhân viên.");
-                    empName = rs.getString("full_name");
-                    shift = rs.getString("shift_name");
-                }
-            }
-            try (PreparedStatement ps = conn.prepareStatement(
-                    "INSERT INTO attendance_logs (employee_id, work_date, shift_name, check_in_time, attendance_status, note) "
-                    + "VALUES (?, CURDATE(), ?, NOW(), 'ON_TIME', 'Chấm công trực tiếp trên PMS')")) {
-                ps.setInt(1, employeeId);
-                ps.setString(2, shift);
-                ps.executeUpdate();
-            }
-            recordAudit(conn, actorId, actorLabel, "Nhân sự & Ca trực", "CLOCK_IN",
-                    "Ghi nhận chấm công ca trực cho " + empName + " lúc " + LocalDateTime.now().format(DateTimeFormatter.ofPattern("HH:mm")), ipAddress);
-        }
-    }
-
-    // =========================================================================
-    // PHAN HE 10: KHO & VAT TU TIEU HAO
-    // =========================================================================
-    public List<Map<String, Object>> listInventory() throws SQLException {
-        String sql = "SELECT item_id, item_code, item_name, category, unit, stock_qty, min_threshold, unit_cost, supplier_name "
-                + "FROM inventory_items ORDER BY (stock_qty <= min_threshold) DESC, item_code ASC";
-        List<Map<String, Object>> list = new ArrayList<>();
-        try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                Map<String, Object> m = new LinkedHashMap<>();
-                m.put("itemId", rs.getInt("item_id"));
-                m.put("itemCode", rs.getString("item_code"));
-                m.put("itemName", rs.getString("item_name"));
-                m.put("category", rs.getString("category"));
-                m.put("unit", rs.getString("unit"));
-                m.put("stockQty", rs.getInt("stock_qty"));
-                m.put("minThreshold", rs.getInt("min_threshold"));
-                m.put("unitCost", rs.getBigDecimal("unit_cost"));
-                m.put("supplierName", rs.getString("supplier_name"));
-                list.add(m);
-            }
-        }
-        return list;
-    }
-
-    public void adjustInventoryStock(int itemId, String txType, int quantity, String note,
-                                     Integer actorId, String actorLabel, String ipAddress) throws SQLException {
-        if (quantity <= 0) throw new IllegalArgumentException("Số lượng phải lớn hơn 0.");
-        try (Connection conn = DBConnection.getConnection()) {
-            conn.setAutoCommit(false);
-            try {
-                int current;
-                String itemName;
-                BigDecimal unitCost;
-                try (PreparedStatement ps = conn.prepareStatement(
-                        "SELECT item_name, stock_qty, unit_cost FROM inventory_items WHERE item_id = ? FOR UPDATE")) {
-                    ps.setInt(1, itemId);
-                    try (ResultSet rs = ps.executeQuery()) {
-                        if (!rs.next()) throw new IllegalArgumentException("Không tìm thấy vật tư.");
-                        itemName = rs.getString("item_name");
-                        current = rs.getInt("stock_qty");
-                        unitCost = rs.getBigDecimal("unit_cost");
-                    }
-                }
-                int nextQty = "IMPORT".equals(txType) ? current + quantity : Math.max(0, current - quantity);
-                try (PreparedStatement up = conn.prepareStatement("UPDATE inventory_items SET stock_qty = ? WHERE item_id = ?");
-                     PreparedStatement tx = conn.prepareStatement(
-                             "INSERT INTO inventory_transactions (item_id, tx_type, quantity, unit_cost, reference_note, performed_by) "
-                             + "VALUES (?, ?, ?, ?, ?, ?)")) {
-                    up.setInt(1, nextQty);
-                    up.setInt(2, itemId);
-                    up.executeUpdate();
-                    tx.setInt(1, itemId);
-                    tx.setString(2, txType);
-                    tx.setInt(3, quantity);
-                    tx.setBigDecimal(4, unitCost);
-                    tx.setString(5, note != null ? note : ("IMPORT".equals(txType) ? "Nhập kho bổ sung" : "Xuất kho vận hành"));
-                    if (actorId != null) tx.setInt(6, actorId); else tx.setNull(6, Types.INTEGER);
-                    tx.executeUpdate();
-                }
-                recordAudit(conn, actorId, actorLabel, "Kho vật tư", txType,
-                        ("IMPORT".equals(txType) ? "Nhập " : "Xuất ") + quantity + " " + itemName + " (tồn mới: " + nextQty + ")", ipAddress);
-                conn.commit();
-            } catch (Exception ex) {
-                conn.rollback();
-                throw ex;
-            }
-        }
-    }
-
-    // =========================================================================
-    // PHAN HE 11: BAO CAO THONG KE THUC TU MYSQL 8.0
-    // =========================================================================
-    public Map<String, Object> getAnalyticsReport() throws SQLException {
-        Map<String, Object> rep = new LinkedHashMap<>();
-        try (Connection conn = DBConnection.getConnection()) {
-            // 1. Doanh thu phong & dich vu theo thang (tu invoices)
-            List<Map<String, Object>> monthly = new ArrayList<>();
-            String mSql = "SELECT DATE_FORMAT(issued_at, '%Y-%m') AS ym, "
-                    + "COALESCE(SUM(room_charge_total), 0) AS room_rev, "
-                    + "COALESCE(SUM(service_charge_total), 0) AS service_rev, "
-                    + "COALESCE(SUM(final_payable), 0) AS paid_rev "
-                    + "FROM invoices WHERE payment_status IN ('PAID', 'PARTIALLY_PAID') "
-                    + "GROUP BY DATE_FORMAT(issued_at, '%Y-%m') ORDER BY ym ASC";
-            try (PreparedStatement ps = conn.prepareStatement(mSql);
-                 ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    Map<String, Object> row = new LinkedHashMap<>();
-                    row.put("month", rs.getString("ym"));
-                    row.put("roomRevenue", rs.getBigDecimal("room_rev"));
-                    row.put("serviceRevenue", rs.getBigDecimal("service_rev"));
-                    row.put("totalRevenue", rs.getBigDecimal("paid_rev"));
-                    monthly.add(row);
-                }
-            }
-            rep.put("monthlyRevenue", monthly);
-
-            // 2. Ty trong kenh dat phong (tu reservations)
-            List<Map<String, Object>> channels = new ArrayList<>();
-            String cSql = "SELECT booking_channel, COUNT(*) AS cnt FROM reservations "
-                    + "WHERE booking_status <> 'CANCELLED' GROUP BY booking_channel ORDER BY cnt DESC";
-            try (PreparedStatement ps = conn.prepareStatement(cSql);
-                 ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    Map<String, Object> row = new LinkedHashMap<>();
-                    row.put("channel", rs.getString("booking_channel"));
-                    row.put("count", rs.getInt("cnt"));
-                    channels.add(row);
-                }
-            }
-            rep.put("channels", channels);
-
-            // 3. Cong no chua thu du
-            List<Map<String, Object>> unpaid = new ArrayList<>();
-            String uSql = "SELECT i.invoice_code, c.full_name, i.final_payable, i.payment_status, i.vat_company_name "
-                    + "FROM invoices i JOIN reservations r ON i.reservation_id = r.reservation_id "
-                    + "JOIN customers c ON r.customer_id = c.customer_id "
-                    + "WHERE i.payment_status IN ('UNPAID', 'PARTIALLY_PAID') ORDER BY i.issued_at DESC";
-            try (PreparedStatement ps = conn.prepareStatement(uSql);
-                 ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    Map<String, Object> row = new LinkedHashMap<>();
-                    row.put("invoiceCode", rs.getString("invoice_code"));
-                    row.put("customerName", rs.getString("full_name"));
-                    row.put("company", rs.getString("vat_company_name"));
-                    row.put("amount", rs.getBigDecimal("final_payable"));
-                    row.put("status", rs.getString("payment_status"));
-                    unpaid.add(row);
-                }
-            }
-            rep.put("unpaidInvoices", unpaid);
-        }
-        return rep;
-    }
-
-    // =========================================================================
-    // PHAN HE 12: QUAN TRI HE THONG & NHAT KY AUDIT
-    // =========================================================================
     public List<Map<String, Object>> listRoles() throws SQLException {
         String sql = "SELECT role_id, role_code, role_name, permissions_json FROM roles ORDER BY role_id ASC";
         List<Map<String, Object>> list = new ArrayList<>();

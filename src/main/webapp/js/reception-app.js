@@ -1,35 +1,23 @@
 /* ============================================================================
-   Khach san An Tram — Bo dieu khien PMS 12 phan he (100% ket noi MySQL 8.0)
+   Khach san An Tram — Bo dieu khien Cong Le tan (chi danh cho RECEPTIONIST)
    ============================================================================ */
 (() => {
   const ICONS = {
     calendar: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
     key: '<svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/></svg>',
     grid: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>',
-    spark: '<svg viewBox="0 0 24 24"><path d="M4 20h16M7 20l2-11h6l2 11M9 9V6a3 3 0 0 1 6 0v3"/></svg>',
     users: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14a4.5 4.5 0 0 1 5 4.5V20"/></svg>',
     tray: '<svg viewBox="0 0 24 24"><path d="M3 16h18M5 16a7 7 0 0 1 14 0M12 6v3M10 6h4"/></svg>',
-    receipt: '<svg viewBox="0 0 24 24"><path d="M5 3h14v18l-2.5-1.8L14 21l-2-1.8L10 21l-2.5-1.8L5 21V3zM8 8h8M8 12h8M8 16h5"/></svg>',
-    tag: '<svg viewBox="0 0 24 24"><path d="M20 13l-7 7-9-9V4h7l9 9z"/><circle cx="8.5" cy="8.5" r="1.2"/></svg>',
-    clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-    box: '<svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10"/></svg>',
-    chart: '<svg viewBox="0 0 24 24"><path d="M4 20h16M7 20v-7M12 20V7M17 20v-10"/></svg>',
-    shield: '<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.4 8.2-8 9-4.6-.8-8-4-8-9V6l8-3z"/></svg>'
+    receipt: '<svg viewBox="0 0 24 24"><path d="M5 3h14v18l-2.5-1.8L14 21l-2-1.8L10 21l-2.5-1.8L5 21V3zM8 8h8M8 12h8M8 16h5"/></svg>'
   };
 
   const MODULES = [
-    { id: 'reservation', group: 'Vận hành lưu trú', icon: 'calendar', title: 'Đặt phòng', sub: 'Tìm phòng trống theo ngày, đặt phòng đa kênh và quản lý tiền cọc.' },
-    { id: 'frontdesk', group: 'Vận hành lưu trú', icon: 'key', title: 'Lễ tân (Front Desk)', sub: 'Nhận phòng, trả phòng xuất hóa đơn VAT, đổi phòng, gia hạn và khách ở cùng.' },
-    { id: 'rooms', group: 'Vận hành lưu trú', icon: 'grid', title: 'Phòng & Sơ đồ tầng', sub: 'Trạng thái từng phòng theo 4 tầng và danh mục 5 hạng phòng.' },
-    { id: 'housekeeping', group: 'Vận hành lưu trú', icon: 'spark', title: 'Buồng phòng', sub: 'Phân công dọn phòng, kiểm kê minibar và đồ thất lạc.' },
-    { id: 'crm', group: 'Khách hàng & Dịch vụ', icon: 'users', title: 'Khách hàng (CRM)', sub: 'Hồ sơ khách, hạng thành viên, điểm tích lũy và phản hồi.' },
-    { id: 'services', group: 'Khách hàng & Dịch vụ', icon: 'tray', title: 'Dịch vụ phát sinh', sub: 'Ghi nhận nhà hàng, giặt ủi, spa, đưa đón sân bay vào đơn phòng.' },
-    { id: 'billing', group: 'Tài chính & Giá', icon: 'receipt', title: 'Thanh toán & Hóa đơn', sub: 'Danh sách hóa đơn GTGT 8%, xác nhận thu tiền và in phiếu thanh toán.' },
-    { id: 'pricing', group: 'Tài chính & Giá', icon: 'tag', title: 'Giá mùa & Khuyến mãi', sub: 'Cấu hình phụ thu cuối tuần, mùa cao điểm và mã giảm giá.' },
-    { id: 'hr', group: 'Nội bộ & Hệ thống', icon: 'clock', title: 'Nhân sự & Ca trực', sub: 'Danh sách nhân viên, ca làm việc và chấm công trực tiếp.' },
-    { id: 'inventory', group: 'Nội bộ & Hệ thống', icon: 'box', title: 'Kho & Vật tư', sub: 'Tồn kho đồ dùng phòng, F&B, hóa chất và cảnh báo định mức tối thiểu.' },
-    { id: 'reports', group: 'Nội bộ & Hệ thống', icon: 'chart', title: 'Báo cáo & KPI', sub: 'Biểu đồ doanh thu thực tế theo tháng, tỷ trọng kênh đặt và công nợ.' },
-    { id: 'admin', group: 'Nội bộ & Hệ thống', icon: 'shield', title: 'Quản trị hệ thống', sub: 'Nhật ký hoạt động, phân quyền, cấu hình khách sạn và sao lưu MySQL.' }
+    { id: 'reservation', group: 'Lễ tân & Lưu trú', icon: 'calendar', title: 'Đặt phòng', sub: 'Tìm phòng trống theo ngày, đặt phòng đa kênh và quản lý tiền cọc.' },
+    { id: 'frontdesk', group: 'Lễ tân & Lưu trú', icon: 'key', title: 'Lễ tân (Front Desk)', sub: 'Nhận phòng, trả phòng xuất hóa đơn VAT, đổi phòng, gia hạn và khách ở cùng.' },
+    { id: 'rooms', group: 'Lễ tân & Lưu trú', icon: 'grid', title: 'Phòng & Sơ đồ tầng', sub: 'Trạng thái từng phòng theo 4 tầng và danh mục 5 hạng phòng.' },
+    { id: 'crm', group: 'Khách hàng & Hóa đơn', icon: 'users', title: 'Khách hàng (CRM)', sub: 'Hồ sơ khách, hạng thành viên, điểm tích lũy và phản hồi.' },
+    { id: 'services', group: 'Khách hàng & Hóa đơn', icon: 'tray', title: 'Dịch vụ phát sinh', sub: 'Ghi nhận nhà hàng, giặt ủi, spa, đưa đón sân bay vào đơn phòng.' },
+    { id: 'billing', group: 'Khách hàng & Hóa đơn', icon: 'receipt', title: 'Thanh toán & Hóa đơn', sub: 'Danh sách hóa đơn GTGT 8%, xác nhận thu tiền và in phiếu thanh toán.' }
   ];
 
   const STATUS_LABELS = {
@@ -80,8 +68,6 @@
   let statusFilter = 'ALL';
   let resStatusFilter = 'ALL';
   let searchResults = null;
-  let revChart = null;
-  let chChart = null;
 
   const $ = id => document.getElementById(id);
 
@@ -209,23 +195,14 @@
     $('modTitle').textContent = mod.title;
     $('modSub').textContent = mod.sub;
 
-    if (revChart) { revChart.destroy(); revChart = null; }
-    if (chChart) { chChart.destroy(); chChart = null; }
-
     const ws = $('workspace');
     switch (activeTab) {
       case 'reservation': ws.innerHTML = viewReservation(); wireReservation(); break;
       case 'frontdesk': ws.innerHTML = viewFrontDesk(); wireFrontDesk(); break;
       case 'rooms': ws.innerHTML = viewRooms(); wireRooms(); break;
-      case 'housekeeping': ws.innerHTML = viewHousekeeping(); wireHousekeeping(); break;
       case 'crm': ws.innerHTML = viewCrm(); wireCrm(); break;
       case 'services': ws.innerHTML = viewServices(); wireServices(); break;
       case 'billing': ws.innerHTML = viewBilling(); wireBilling(); break;
-      case 'pricing': ws.innerHTML = viewPricing(); wirePricing(); break;
-      case 'hr': ws.innerHTML = viewHr(); wireHr(); break;
-      case 'inventory': ws.innerHTML = viewInventory(); wireInventory(); break;
-      case 'reports': ws.innerHTML = viewReports(); initCharts(); break;
-      case 'admin': ws.innerHTML = viewAdmin(); wireAdmin(); break;
     }
   }
 
@@ -294,8 +271,7 @@
             <div class="p-field"><label for="rIn">Ngày nhận phòng</label><input id="rIn" type="date" value="${today}" required></div>
             <div class="p-field"><label for="rOut">Ngày trả phòng</label><input id="rOut" type="date" value="${plus2}" required></div>
             <div class="p-field"><label for="rDeposit">Tiền đặt cọc (₫)</label><input id="rDeposit" type="number" min="0" step="50000" value="500000"></div>
-            <div class="p-field"><label for="rPromo">Mã khuyến mãi</label><input id="rPromo" type="text" placeholder="Ví dụ: VIP20, MICE10"></div>
-            <div class="p-field p-field--full"><label for="rNotes">Ghi chú / Yêu cầu đặc biệt</label><input id="rNotes" type="text" placeholder="Nhận phòng muộn, xuất VAT công ty..."></div>
+            <div class="p-field"><label for="rNotes">Ghi chú / Yêu cầu đặc biệt</label><input id="rNotes" type="text" placeholder="Nhận phòng muộn, xuất VAT công ty..."></div>
             <div class="p-field p-field--full"><button class="p-btn p-btn--primary" type="submit">Lưu đơn đặt phòng</button></div>
           </form>
         </section>
@@ -384,7 +360,6 @@
           checkIn: $('rIn').value,
           checkOut: $('rOut').value,
           deposit: $('rDeposit').value,
-          promoCode: $('rPromo').value,
           specialRequests: $('rNotes').value
         });
         toast(res.message);
@@ -682,98 +657,7 @@
   }
 
   // =========================================================================
-  // 4. BUONG PHONG (HOUSEKEEPING)
-  // =========================================================================
-  function viewHousekeeping() {
-    return `
-      <section class="p-card">
-        <div class="p-card__head"><div><h2>Phân công dọn phòng mới</h2></div></div>
-        <form id="hkCreateForm" class="p-form p-form--4">
-          <div class="p-field"><label for="hkRoom">Phòng</label>
-            <select id="hkRoom">${pmsState.rooms.map(rm => `<option value="${rm.roomId}">Phòng ${esc(rm.roomNumber)} (${esc(STATUS_LABELS[rm.roomStatus][0])})</option>`).join('')}</select>
-          </div>
-          <div class="p-field"><label for="hkEmp">Nhân viên thực hiện</label>
-            <select id="hkEmp">${pmsState.employees.map(e => `<option value="${e.employeeId}" ${e.roleCode === 'HOUSEKEEPING' ? 'selected' : ''}>${esc(e.fullName)}</option>`).join('')}</select>
-          </div>
-          <div class="p-field"><label for="hkType">Loại công việc</label>
-            <select id="hkType">
-              <option value="CHECKOUT_CLEAN">Dọn trả phòng</option>
-              <option value="DAILY_CLEAN">Dọn hàng ngày</option>
-              <option value="DEEP_CLEAN">Tổng vệ sinh</option>
-              <option value="MAINTENANCE_CHECK">Kiểm tra kỹ thuật</option>
-            </select>
-          </div>
-          <div class="p-field"><label for="hkPrio">Độ ưu tiên</label>
-            <select id="hkPrio"><option value="NORMAL">Bình thường</option><option value="HIGH">Cao</option><option value="URGENT">Khẩn</option></select>
-          </div>
-          <div class="p-field p-field--full"><button class="p-btn p-btn--primary" type="submit">Giao việc buồng phòng</button></div>
-        </form>
-      </section>
-
-      <section class="p-card">
-        <div class="p-card__head"><div><h2>Phiếu buồng phòng, Minibar &amp; Đồ thất lạc</h2></div></div>
-        <div class="p-table-wrap"><table class="p-table">
-          <thead><tr><th>Phòng</th><th>Nhân viên</th><th>Công việc</th><th>Ưu tiên</th><th>Minibar tiêu thụ</th><th class="num">Phí minibar</th><th>Đồ thất lạc</th><th>Trạng thái</th><th class="num">Cập nhật</th></tr></thead>
-          <tbody>${pmsState.housekeepingTasks.map(t => `
-            <tr>
-              <td><strong>${esc(t.roomNumber)}</strong></td>
-              <td>${esc(t.assigneeName)}</td>
-              <td>${esc(t.taskType)}</td>
-              <td>${esc(t.priority)}</td>
-              <td>${esc(t.minibarConsumed || 'Không sử dụng')}</td>
-              <td class="num">${vnd(t.minibarCharge)}</td>
-              <td>${esc(t.lostAndFound || 'Không có')}</td>
-              <td>${badge(t.taskStatus)}</td>
-              <td class="num"><button type="button" class="p-btn p-btn--secondary p-btn--sm" data-hk-edit="${t.taskId}">Cập nhật</button></td>
-            </tr>
-          `).join('')}</tbody>
-        </table></div>
-      </section>
-    `;
-  }
-
-  function wireHousekeeping() {
-    $('hkCreateForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      try {
-        const res = await apiPost('api/pms/housekeeping/create', {
-          roomId: $('hkRoom').value, assignedTo: $('hkEmp').value,
-          taskType: $('hkType').value, priority: $('hkPrio').value
-        });
-        toast(res.message); await reloadState();
-      } catch (err) { toast(err.message, true); }
-    });
-
-    document.querySelectorAll('[data-hk-edit]').forEach(btn => btn.addEventListener('click', () => {
-      const t = pmsState.housekeepingTasks.find(x => String(x.taskId) === btn.dataset.hkEdit);
-      openModal(`Cập nhật buồng phòng — Phòng ${t.roomNumber}`, `
-        <form id="hkUpdateForm" class="p-form">
-          <div class="p-field"><label for="huStatus">Trạng thái</label>
-            <select id="huStatus">
-              ${['PENDING', 'IN_PROGRESS', 'COMPLETED', 'INSPECTED'].map(s => `<option value="${s}" ${t.taskStatus === s ? 'selected' : ''}>${STATUS_LABELS[s][0]}</option>`).join('')}
-            </select>
-          </div>
-          <div class="p-field"><label for="huCharge">Phí minibar (₫)</label><input id="huCharge" type="number" min="0" step="5000" value="${Number(t.minibarCharge || 0)}"></div>
-          <div class="p-field p-field--full"><label for="huMini">Chi tiết minibar đã dùng</label><input id="huMini" type="text" value="${esc(t.minibarConsumed || '')}"></div>
-          <div class="p-field p-field--full"><label for="huLost">Đồ thất lạc (Lost &amp; Found)</label><input id="huLost" type="text" value="${esc(t.lostAndFound || '')}"></div>
-          <div class="p-field p-field--full"><button class="p-btn p-btn--primary" type="submit">Lưu cập nhật</button></div>
-        </form>
-      `);
-      $('hkUpdateForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        try {
-          const res = await apiPost('api/pms/housekeeping/update', {
-            taskId: t.taskId, taskStatus: $('huStatus').value,
-            minibarConsumed: $('huMini').value, minibarCharge: $('huCharge').value, lostAndFound: $('huLost').value
-          });
-          closeModal(); toast(res.message); await reloadState();
-        } catch (err) { toast(err.message, true); }
-      });
-    }));
-  }
-
-  // =========================================================================
-  // 5. KHACH HANG (CRM)
+  // 4. KHACH HANG (CRM)
   // =========================================================================
   function viewCrm() {
     return `
@@ -810,6 +694,41 @@
           `).join('')}</tbody>
         </table></div>
       </section>
+
+      <section class="p-card">
+        <div class="p-card__head">
+          <div>
+            <h2>Đánh giá &amp; Phản hồi khách hàng (${(pmsState.feedbacks || []).length})</h2>
+            <p>Phản hồi gửi từ trang chủ Website và khách lưu trú. Lễ tân xác nhận xử lý ngay tại đây.</p>
+          </div>
+        </div>
+        <div class="p-table-wrap"><table class="p-table">
+          <thead><tr><th>Khách hàng</th><th>Đánh giá</th><th>Kênh</th><th>Nội dung &amp; Góp ý</th><th>Thời gian</th><th>Trạng thái</th><th class="num">Thao tác</th></tr></thead>
+          <tbody>${(pmsState.feedbacks || []).map(f => {
+            const stars = '★'.repeat(Math.max(1, Math.min(5, Number(f.rating || 5)))) + '☆'.repeat(5 - Math.max(1, Math.min(5, Number(f.rating || 5))));
+            const isResolved = f.status === 'RESOLVED';
+            const nextStatus = isResolved ? 'PENDING' : 'RESOLVED';
+            return `
+              <tr>
+                <td><strong>${esc(f.customerName)}</strong></td>
+                <td style="white-space:nowrap;color:#b45309;font-weight:700;">${stars} <span style="color:var(--muted);font-weight:500;">(${f.rating}/5)</span></td>
+                <td><span class="p-badge p-badge--neutral">${esc(f.channel || 'Website')}</span></td>
+                <td>
+                  <div>${esc(f.comment || '—')}</div>
+                  ${f.specialRequest ? `<div style="font-size:12px;color:var(--muted);margin-top:4px;">Yêu cầu thêm: ${esc(f.specialRequest)}</div>` : ''}
+                </td>
+                <td style="font-size:12px;color:var(--muted);white-space:nowrap;">${esc(f.createdAt || '—')}</td>
+                <td><span class="p-badge ${isResolved ? 'p-badge--ok' : 'p-badge--warn'}">${isResolved ? 'Đã xử lý' : 'Chờ xử lý'}</span></td>
+                <td class="num">
+                  <button class="p-btn p-btn--sm ${isResolved ? '' : 'p-btn--primary'}" data-fb-id="${f.feedbackId}" data-fb-next="${nextStatus}">
+                    ${isResolved ? 'Mở lại' : 'Đánh dấu đã xử lý'}
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join('') || '<tr><td colspan="7" style="text-align:center;color:var(--muted);">Chưa có đánh giá nào.</td></tr>'}</tbody>
+        </table></div>
+      </section>
     `;
   }
 
@@ -824,6 +743,15 @@
         toast(res.message); await reloadState();
       } catch (err) { toast(err.message, true); }
     });
+    document.querySelectorAll('[data-fb-id]').forEach(btn => btn.addEventListener('click', async () => {
+      try {
+        const res = await apiPost('api/pms/feedbacks/status', {
+          feedbackId: Number(btn.dataset.fbId),
+          status: btn.dataset.fbNext
+        });
+        toast(res.message); await reloadState();
+      } catch (err) { toast(err.message, true); }
+    }));
   }
 
   // =========================================================================
@@ -959,278 +887,6 @@
     }));
   }
 
-  // =========================================================================
-  // 8. GIA MUA & KHUYEN MAI
-  // =========================================================================
-  function viewPricing() {
-    return `
-      <div class="p-grid-2">
-        <section class="p-card">
-          <div class="p-card__head"><div><h2>Giá theo mùa &amp; Ngày lễ</h2></div></div>
-          <form id="seasonForm" class="p-form">
-            <div class="p-field p-field--full"><label for="spName">Tên chính sách giá</label><input id="spName" type="text" required placeholder="Ví dụ: Lễ 30/4 - 01/5"></div>
-            <div class="p-field"><label for="spType">Loại</label><select id="spType"><option value="SEASONAL">Theo mùa</option><option value="HOLIDAY">Ngày lễ</option><option value="WEEKEND">Cuối tuần</option></select></div>
-            <div class="p-field"><label for="spMult">Hệ số nhân (VD: 1.25)</label><input id="spMult" type="number" step="0.05" value="1.20" required></div>
-            <div class="p-field"><label for="spStart">Từ ngày</label><input id="spStart" type="date" value="2026-12-20" required></div>
-            <div class="p-field"><label for="spEnd">Đến ngày</label><input id="spEnd" type="date" value="2027-01-05" required></div>
-            <div class="p-field p-field--full"><button class="p-btn p-btn--primary" type="submit">Thêm chính sách giá</button></div>
-          </form>
-          <div class="p-table-wrap"><table class="p-table">
-            <thead><tr><th>Chính sách</th><th>Thời gian</th><th class="num">Hệ số</th><th class="num">Phụ thu</th></tr></thead>
-            <tbody>${pmsState.seasonalPricing.map(s => `
-              <tr><td>${esc(s.seasonName)}</td><td>${esc(s.startDate)} → ${esc(s.endDate)}</td><td class="num">×${s.multiplier}</td><td class="num">${vnd(s.surcharge)}</td></tr>
-            `).join('')}</tbody>
-          </table></div>
-        </section>
-
-        <section class="p-card">
-          <div class="p-card__head"><div><h2>Mã khuyến mãi (Promo Code)</h2><p>Mã tạo tại đây có hiệu lực ngay trên trang đặt phòng khách hàng.</p></div></div>
-          <form id="promoForm" class="p-form">
-            <div class="p-field"><label for="prCode">Mã khuyến mãi</label><input id="prCode" type="text" required placeholder="SONTRA10"></div>
-            <div class="p-field"><label for="prType">Kiểu giảm</label><select id="prType"><option value="PERCENT">Theo phần trăm (%)</option><option value="FIXED_AMOUNT">Số tiền cố định (₫)</option></select></div>
-            <div class="p-field p-field--full"><label for="prName">Tên chương trình</label><input id="prName" type="text" required placeholder="Giảm 10% khách đặt trực tuyến"></div>
-            <div class="p-field"><label for="prVal">Giá trị giảm</label><input id="prVal" type="number" min="1" value="10" required></div>
-            <div class="p-field"><label for="prMin">Đơn tối thiểu (₫)</label><input id="prMin" type="number" min="0" value="1500000"></div>
-            <div class="p-field"><label for="prFrom">Hiệu lực từ</label><input id="prFrom" type="date" value="2026-12-01" required></div>
-            <div class="p-field"><label for="prTo">Đến ngày</label><input id="prTo" type="date" value="2027-06-30" required></div>
-            <div class="p-field p-field--full"><button class="p-btn p-btn--primary" type="submit">Tạo mã khuyến mãi</button></div>
-          </form>
-          <div class="p-table-wrap"><table class="p-table">
-            <thead><tr><th>Mã</th><th>Chương trình</th><th class="num">Mức giảm</th><th class="num">Đã dùng</th></tr></thead>
-            <tbody>${pmsState.promotions.map(p => `
-              <tr><td><strong>${esc(p.promoCode)}</strong></td><td>${esc(p.promoName)}</td><td class="num">${p.promoType === 'PERCENT' ? p.discountValue + '%' : vnd(p.discountValue)}</td><td class="num">${p.usedCount}/${p.usageLimit}</td></tr>
-            `).join('')}</tbody>
-          </table></div>
-        </section>
-      </div>
-    `;
-  }
-
-  function wirePricing() {
-    $('seasonForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      try {
-        const res = await apiPost('api/pms/pricing/seasonal/create', {
-          seasonName: $('spName').value, seasonType: $('spType').value,
-          startDate: $('spStart').value, endDate: $('spEnd').value, multiplier: $('spMult').value, surcharge: 0
-        });
-        toast(res.message); await reloadState();
-      } catch (err) { toast(err.message, true); }
-    });
-    $('promoForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      try {
-        const res = await apiPost('api/pms/pricing/promotions/create', {
-          promoCode: $('prCode').value, promoName: $('prName').value, promoType: $('prType').value,
-          discountValue: $('prVal').value, minOrderValue: $('prMin').value,
-          validFrom: $('prFrom').value, validTo: $('prTo').value, usageLimit: 100
-        });
-        toast(res.message); await reloadState();
-      } catch (err) { toast(err.message, true); }
-    });
-  }
-
-  // =========================================================================
-  // 9. NHAN SU & CA TRUC
-  // =========================================================================
-  function viewHr() {
-    return `
-      <section class="p-card">
-        <div class="p-card__head"><div><h2>Nhân sự &amp; Chấm công ca trực (${pmsState.employees.length})</h2><p>Ghi nhận thời gian vào ca thực tế xuống bảng <code>attendance_logs</code>.</p></div></div>
-        <div class="p-table-wrap"><table class="p-table">
-          <thead><tr><th>Mã NV</th><th>Họ tên</th><th>Bộ phận</th><th>Vai trò</th><th>Ca trực</th><th>Chấm công gần nhất</th><th class="num">Lương cơ bản</th><th class="num">Thao tác</th></tr></thead>
-          <tbody>${pmsState.employees.map(e => `
-            <tr>
-              <td><strong>${esc(e.empCode)}</strong></td>
-              <td>${esc(e.fullName)}<div style="font-size:12px;color:var(--muted)">${esc(e.phone)}</div></td>
-              <td>${esc(e.department)}</td>
-              <td><span class="p-badge p-badge--neutral">${esc(e.roleCode)}</span></td>
-              <td>${esc(e.shiftName)}</td>
-              <td>${esc(e.lastCheckIn || 'Chưa chấm công')}</td>
-              <td class="num">${vnd(e.baseSalary)}</td>
-              <td class="num"><button type="button" class="p-btn p-btn--secondary p-btn--sm" data-clockin="${e.employeeId}">Chấm công</button></td>
-            </tr>
-          `).join('')}</tbody>
-        </table></div>
-      </section>
-    `;
-  }
-
-  function wireHr() {
-    document.querySelectorAll('[data-clockin]').forEach(btn => btn.addEventListener('click', async () => {
-      try {
-        const res = await apiPost('api/pms/hr/clockin', { employeeId: btn.dataset.clockin });
-        toast(res.message); await reloadState();
-      } catch (err) { toast(err.message, true); }
-    }));
-  }
-
-  // =========================================================================
-  // 10. KHO & VAT TU
-  // =========================================================================
-  function viewInventory() {
-    const lowCount = pmsState.inventory.filter(i => i.stockQty <= i.minThreshold).length;
-    return `
-      <section class="p-card">
-        <div class="p-card__head">
-          <div><h2>Kho đồ dùng phòng, thực phẩm &amp; vật tư tiêu hao</h2><p>Mỗi thao tác nhập/xuất được ghi lịch sử vào bảng <code>inventory_transactions</code>.</p></div>
-          <span class="p-badge ${lowCount > 0 ? 'p-badge--danger' : 'p-badge--ok'}">${lowCount} mặt hàng dưới định mức tối thiểu</span>
-        </div>
-        <div class="p-table-wrap"><table class="p-table">
-          <thead><tr><th>Mã VT</th><th>Tên vật tư</th><th>ĐVT</th><th class="num">Tồn kho</th><th class="num">Định mức</th><th>Trạng thái</th><th>Nhà cung cấp</th><th class="num">Nhập / Xuất</th></tr></thead>
-          <tbody>${pmsState.inventory.map(item => {
-            const low = item.stockQty <= item.minThreshold;
-            return `<tr class="${low ? 'is-alert' : ''}">
-              <td><strong>${esc(item.itemCode)}</strong></td>
-              <td>${esc(item.itemName)}</td>
-              <td>${esc(item.unit)}</td>
-              <td class="num"><strong>${item.stockQty}</strong></td>
-              <td class="num">${item.minThreshold}</td>
-              <td>${low ? '<span class="p-badge p-badge--danger">Cần nhập thêm</span>' : '<span class="p-badge p-badge--ok">Đủ định mức</span>'}</td>
-              <td>${esc(item.supplierName)}</td>
-              <td class="num" style="white-space:nowrap;">
-                <button type="button" class="p-btn p-btn--primary p-btn--sm" data-inv="${item.itemId}:IMPORT:30">+ Nhập 30</button>
-                <button type="button" class="p-btn p-btn--secondary p-btn--sm" data-inv="${item.itemId}:EXPORT:5">- Xuất 5</button>
-              </td>
-            </tr>`;
-          }).join('')}</tbody>
-        </table></div>
-      </section>
-    `;
-  }
-
-  function wireInventory() {
-    document.querySelectorAll('[data-inv]').forEach(btn => btn.addEventListener('click', async () => {
-      const [itemId, txType, quantity] = btn.dataset.inv.split(':');
-      try {
-        const res = await apiPost('api/pms/inventory/adjust', { itemId, txType, quantity });
-        toast(res.message); await reloadState();
-      } catch (err) { toast(err.message, true); }
-    }));
-  }
-
-  // =========================================================================
-  // 11. BAO CAO & THONG KE KPI THUC TU MYSQL
-  // =========================================================================
-  function viewReports() {
-    const rep = pmsState.reports || {};
-    const unpaid = rep.unpaidInvoices || [];
-    return `
-      <div class="p-grid-2">
-        <section class="p-card">
-          <div class="p-card__head"><div><h2>Doanh thu phòng và dịch vụ theo tháng</h2><p>Tổng hợp trực tiếp từ bảng <code>invoices</code> trong MySQL 8.0.</p></div></div>
-          <div class="chart-box"><canvas id="revChartCanvas"></canvas></div>
-        </section>
-        <section class="p-card">
-          <div class="p-card__head"><div><h2>Số lượng đơn theo kênh đặt phòng</h2><p>Tổng hợp trực tiếp từ bảng <code>reservations</code>.</p></div></div>
-          <div class="chart-box"><canvas id="chChartCanvas"></canvas></div>
-        </section>
-      </div>
-
-      <section class="p-card">
-        <div class="p-card__head"><div><h2>Công nợ hóa đơn chưa thu đủ (${unpaid.length})</h2></div></div>
-        ${unpaid.length === 0 ? '<p style="color:var(--muted);">Tất cả hóa đơn đã được thanh toán đủ.</p>' : `
-          <div class="p-table-wrap"><table class="p-table">
-            <thead><tr><th>Mã hóa đơn</th><th>Khách hàng</th><th>Đơn vị VAT</th><th>Trạng thái</th><th class="num">Số tiền còn lại</th></tr></thead>
-            <tbody>${unpaid.map(u => `
-              <tr><td><strong>${esc(u.invoiceCode)}</strong></td><td>${esc(u.customerName)}</td><td>${esc(u.company || '—')}</td><td>${badge(u.status)}</td><td class="num"><strong>${vnd(u.amount)}</strong></td></tr>
-            `).join('')}</tbody>
-          </table></div>
-        `}
-      </section>
-    `;
-  }
-
-  function initCharts() {
-    if (typeof Chart === 'undefined') return;
-    const rep = pmsState.reports || {};
-    const monthly = rep.monthlyRevenue || [];
-    const channels = rep.channels || [];
-
-    const revEl = $('revChartCanvas');
-    if (revEl) {
-      revChart = new Chart(revEl, {
-        type: 'bar',
-        data: {
-          labels: monthly.map(m => m.month),
-          datasets: [
-            { label: 'Tiền phòng (₫)', data: monthly.map(m => Number(m.roomRevenue || 0)), backgroundColor: '#5c6b54' },
-            { label: 'Dịch vụ (₫)', data: monthly.map(m => Number(m.serviceRevenue || 0)), backgroundColor: '#9c978d' }
-          ]
-        },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
-      });
-    }
-
-    const chEl = $('chChartCanvas');
-    if (chEl) {
-      chChart = new Chart(chEl, {
-        type: 'doughnut',
-        data: {
-          labels: channels.map(c => CHANNEL_LABELS[c.channel] || c.channel),
-          datasets: [{
-            data: channels.map(c => c.count),
-            backgroundColor: ['#5c6b54', '#333231', '#8b7b66', '#b8a993', '#73857a', '#c9c2b8']
-          }]
-        },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
-      });
-    }
-  }
-
-  // =========================================================================
-  // 12. QUAN TRI HE THONG & BACKUP MYSQL THUC
-  // =========================================================================
-  function viewAdmin() {
-    const cfgs = Object.entries(pmsState.configs || {});
-    return `
-      <div class="p-grid-2">
-        <section class="p-card">
-          <div class="p-card__head"><div><h2>Nhật ký hoạt động (Audit Logs)</h2><p>Ghi vết thực tế từng thao tác trên hệ thống.</p></div></div>
-          <div class="p-table-wrap"><table class="p-table">
-            <thead><tr><th>Thời gian</th><th>Người thực hiện</th><th>Phân hệ</th><th>Nội dung</th></tr></thead>
-            <tbody>${pmsState.auditLogs.slice(0, 25).map(l => `
-              <tr>
-                <td style="font-size:12px;color:var(--muted);white-space:nowrap;">${esc(l.createdAt)}</td>
-                <td>${esc(l.actor)}</td>
-                <td><span class="p-badge p-badge--neutral">${esc(l.module)}</span></td>
-                <td>${esc(l.description)}</td>
-              </tr>
-            `).join('')}</tbody>
-          </table></div>
-        </section>
-
-        <section class="p-card">
-          <div class="p-card__head"><div><h2>Cấu hình &amp; Sao lưu MySQL 8.0</h2></div></div>
-          <div style="display:grid;gap:10px;">
-            ${cfgs.map(([k, v]) => `
-              <form class="p-form" data-cfg-form="${esc(k)}" style="grid-template-columns:1fr auto;align-items:end;">
-                <div class="p-field"><label>${esc(k)}</label><input type="text" name="val" value="${esc(v)}"></div>
-                <button class="p-btn p-btn--secondary p-btn--sm" type="submit" style="height:40px;">Lưu</button>
-              </form>
-            `).join('')}
-          </div>
-          <div style="border-top:1px solid var(--line);padding-top:16px;display:grid;gap:10px;">
-            <p style="font-size:13px;color:var(--muted);">Xuất trực tiếp toàn bộ cấu trúc bảng, trigger và dữ liệu hiện hành của <code>hotel_pms_db</code> bằng <code>mysqldump</code>.</p>
-            <a href="api/pms/backup" class="p-btn p-btn--primary">Tải bản sao lưu CSDL (.sql)</a>
-          </div>
-        </section>
-      </div>
-    `;
-  }
-
-  function wireAdmin() {
-    document.querySelectorAll('[data-cfg-form]').forEach(f => f.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      try {
-        const res = await apiPost('api/pms/admin/config', {
-          configKey: f.dataset.cfgForm,
-          configValue: f.querySelector('input[name="val"]').value
-        });
-        toast(res.message); await reloadState();
-      } catch (err) { toast(err.message, true); }
-    }));
-  }
 
   // =========================================================================
   // BOOTSTRAP
@@ -1238,6 +894,10 @@
   async function boot() {
     try {
       currentUser = await apiGet('api/pms/auth/me');
+      if (String(currentUser.roleCode || '').toUpperCase() === 'ADMIN') {
+        location.href = 'admin.html';
+        return;
+      }
       permissions = JSON.parse(currentUser.permissionsJson || '{}');
       $('userFullName').textContent = currentUser.fullName;
       $('userRoleLabel').textContent = `${currentUser.roleName} (${currentUser.username})`;

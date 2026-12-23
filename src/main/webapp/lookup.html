@@ -1,315 +1,230 @@
-<!doctype html>
-<html lang="vi" data-type="place" data-radius="sharp" data-buttons="arrow" data-motion>
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tra cứu đơn đặt phòng — Khách sạn An Tràm</title>
-<meta name="description" content="Tra cứu thông tin phòng, trạng thái xác nhận, điểm thành viên và hủy đặt phòng miễn phí trước 48 giờ bằng mã đơn và số điện thoại tại Khách sạn An Tràm, Đà Nẵng.">
-<meta name="site-kind" content="other">
-<meta name="page-type" content="place">
-<meta name="page-kind" content="place">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#eeecea">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400..600&family=Hanken+Grotesk:wght@400..600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/system.css">
-<link rel="stylesheet" href="assets/motion/motion.css">
-<link rel="stylesheet" href="assets/layout/layout.css">
-<style>
-:root {
-  --p-bg: #eeecea; --p-surface: #e4e1dd; --p-ink: #333231; --p-muted: #625f5b;
-  --p-accent: #5c6b54; --p-accent-ink: #ffffff; --p-action: #5c6b54; --p-action-ink: #ffffff;
-  --p-inv-bg: #333231; --p-inv-surface: #3e3d3c; --p-inv-ink: #eeecea; --p-inv-muted: #adaba9;
-  --font-display: "Newsreader", Georgia, serif;
-  --font-text: "Hanken Grotesk", system-ui, sans-serif;
-  --display-weight: 400;
-  --display-tracking: -0.018em;
-}
-main.lookup-page {
-  padding: calc(var(--nav) + 40px) 0 64px;
-  min-height: calc(100svh - 84px);
-}
-.lookup-head {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--s-5);
-  flex-wrap: wrap;
-  margin-bottom: var(--s-6);
-}
-.lookup-head h1 {
-  font-size: clamp(32px, 3vw + 16px, 46px);
-  line-height: 1.12;
-  margin-bottom: var(--s-3);
-}
-.lookup-head p {
-  max-width: 58ch;
-  color: var(--ink);
-  font-size: var(--t-lead);
-}
-.lookup-panel {
-  background: var(--surface);
-  padding: var(--s-6);
-  display: grid;
-  gap: var(--s-5);
-  align-content: start;
-}
-.lookup-form {
-  display: grid;
-  gap: var(--s-4);
-}
-.lookup-form .field :is(input, textarea) {
-  background: var(--bg);
-}
-.lookup-demo {
-  border-top: 1px solid var(--line);
-  padding-top: var(--s-4);
-  font-size: var(--t-small);
-  color: var(--ink);
-}
-.lookup-demo summary {
-  cursor: pointer;
-  font-weight: 500;
-  color: var(--ink);
-}
-.lookup-demo ul {
-  margin-top: var(--s-3);
-  display: grid;
-  gap: var(--s-2);
-  list-style: none;
-  padding: 0;
-}
-.lookup-demo button.sample-btn {
-  background: none;
-  border: 0;
-  padding: 0;
-  color: var(--action);
-  font: 500 var(--t-small)/1.4 var(--font-text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-  text-align: left;
-}
-.lookup-result {
-  display: grid;
-  gap: var(--s-5);
-  align-content: start;
-}
-.result-card {
-  border: 1px solid var(--line-strong);
-  background: var(--bg);
-  padding: var(--s-6);
-  display: grid;
-  gap: var(--s-5);
-}
-.result-card__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--s-4);
-  flex-wrap: wrap;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: var(--s-4);
-}
-.result-card__code {
-  font-family: var(--font-display);
-  font-size: 28px;
-  line-height: 1.15;
-  letter-spacing: var(--display-tracking);
-}
-.result-card__sub {
-  font-size: var(--t-small);
-  color: var(--muted);
-  margin-top: var(--s-1);
-}
-.status-tag {
-  display: inline-flex;
-  align-items: center;
-  height: 30px;
-  padding: 0 var(--s-3);
-  font-size: var(--t-small);
-  font-weight: 500;
-  border: 1px solid var(--line-strong);
-  background: var(--surface);
-  color: var(--ink);
-}
-.status-tag--ok { background: #5c6b54; color: #ffffff; border-color: #5c6b54; }
-.status-tag--stay { background: #333231; color: #eeecea; border-color: #333231; }
-.status-tag--cancelled { background: #f2e4e2; color: #8c261d; border-color: #d6b2ae; }
-.rows .rows__sub { display: block; font-weight: 400; color: var(--ink); font-size: var(--t-small); }
-.policy-box {
-  background: var(--surface);
-  padding: var(--s-4);
-  font-size: var(--t-small);
-  color: var(--ink);
-  display: grid;
-  gap: var(--s-3);
-}
-.cancel-box {
-  border-top: 1px solid var(--line);
-  padding-top: var(--s-4);
-  display: grid;
-  gap: var(--s-3);
-}
-.btn--danger {
-  background: #8c261d;
-  color: #ffffff;
-  border-color: #8c261d;
-}
-.btn--danger:hover {
-  background: #6f1d16;
-  border-color: #6f1d16;
-}
-.lookup-alert {
-  padding: var(--s-3) var(--s-4);
-  font-size: var(--t-small);
-  border-left: 3px solid var(--action);
-  background: var(--surface);
-  color: var(--ink);
-}
-.lookup-alert--error {
-  border-left-color: #8c261d;
-  background: #f2e4e2;
-  color: #6f1d16;
-}
-.lookup-footer {
-  border-top: 1px solid var(--line);
-  padding: var(--s-6) 0;
-  font-size: var(--t-small);
-  color: var(--muted);
-}
-.lookup-footer .wrap {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--s-4);
-}
-.lookup-footer a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
-.nav-auth-btn {
-  display: inline-flex; align-items: center; justify-content: center;
-  height: var(--btn-h); padding: 0 14px;
-  border: 1px solid var(--line-strong); border-radius: var(--r-btn);
-  background: transparent; color: var(--ink);
-  font: 500 14px/1 var(--font-text); white-space: nowrap; cursor: pointer;
-  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
-}
-.nav-auth-btn:hover { background: var(--surface); border-color: color-mix(in oklab, var(--ink) 40%, transparent); }
-.nav-auth-btn--logout:hover { border-color: #9c3329; color: #9c3329; background: #f5e2df; }
-.nav-toast {
-  position: fixed; right: 20px; bottom: 20px; z-index: 80; max-width: 380px;
-  padding: 12px 16px; background: var(--p-inv-bg); color: var(--p-inv-ink);
-  border-left: 4px solid var(--p-accent); font: 400 14px/1.45 var(--font-text);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16);
-}
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .nav__bar { gap: var(--s-2); }
-  .nav__logo { font-size: 18px; }
-  .nav__link { font-size: 13.5px; padding: 0 5px; }
-  .nav__actions { gap: var(--s-2); }
-  .nav-auth-btn { padding: 0 9px; font-size: 13.5px; }
-  .nav__actions .btn { padding-inline: 12px; font-size: 13.5px; }
-}
-@media (max-width: 1023px) {
-  .nav.is-open .nav-auth-btn { width: 100%; height: 44px; font-size: var(--t-body); }
-}
-@media (max-width: 639px) {
-  .lookup-panel, .result-card { padding: var(--s-5); }
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tra cứu đơn đặt phòng — Khách sạn An Tràm</title>
+  <meta name="description" content="Tra cứu thông tin phòng, trạng thái xác nhận, điểm thành viên và hủy đặt phòng miễn phí trước 48 giờ bằng mã đơn và số điện thoại tại Khách sạn An Tràm, Đà Nẵng." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; color: #1c1917; background-color: #fafaf9; }
+    .hero-overlay {
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.72) 0%, rgba(15, 23, 42, 0.58) 55%, rgba(15, 23, 42, 0.88) 100%);
+    }
+    .field-err[hidden] { display: none; }
+    input[aria-invalid="true"] { border-color: #e11d48 !important; background-color: #fff1f2 !important; }
+    .toast-enter { animation: slideUp 0.25s ease-out; }
+    @keyframes slideUp {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+  </style>
 </head>
-<body>
-<header class="nav">
-  <div class="wrap nav__bar">
-    <a class="skip-link" href="#top">Chuyển tới nội dung</a>
-    <a class="nav__logo" href="index.html"><span class="mark" data-mark="petal" aria-hidden="true"></span>Khách sạn An Tràm</a>
-    <nav class="nav__links" aria-label="Điều hướng chính">
-      <div class="nav__item"><a class="nav__link" href="index.html#rooms">Phòng</a></div>
-      <div class="nav__item"><a class="nav__link" href="index.html#services">Dịch vụ</a></div>
-      <div class="nav__item"><a class="nav__link" href="index.html#visit">Vị trí</a></div>
-      <div class="nav__item"><a class="nav__link" href="lookup.html" aria-current="page">Tra cứu đơn</a></div>
-    </nav>
-    <div class="nav__actions">
-      <a class="nav-auth-btn" id="navLoginBtn" href="login.html">Đăng nhập</a>
-      <a class="nav-auth-btn" id="navRegisterBtn" href="login.html?tab=register">Đăng ký</a>
-      <a class="nav-auth-btn" id="navAccountLink" href="lookup.html" hidden>Đơn của tôi</a>
-      <button class="nav-auth-btn nav-auth-btn--logout" id="navLogoutBtn" type="button" hidden>Đăng xuất</button>
-      <a class="btn btn--primary" href="index.html#booking">Đặt phòng<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
-    </div>
-    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Mở trình đơn">
-      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-    </button>
-  </div>
-</header>
+<body class="antialiased min-h-screen flex flex-col overflow-x-hidden">
+  <!-- Navbar (synced with index.html) -->
+  <header id="navbar" class="fixed top-0 inset-x-0 z-40 transition-all duration-300 bg-slate-900/90 backdrop-blur-md border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-2.5 text-white shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center shadow-lg">
+          <i data-lucide="sun" class="w-5 h-5 text-slate-950"></i>
+        </div>
+        <div>
+          <div class="font-bold tracking-wide text-base leading-none">AN TRÀM</div>
+          <div class="text-[10px] tracking-[0.18em] text-amber-200 uppercase mt-0.5">Hotel &amp; Resort</div>
+        </div>
+      </a>
 
-<main id="top" class="lookup-page">
-  <div class="wrap">
-    <div class="lookup-head">
-      <div>
-        <h1>Tra cứu đơn đặt phòng</h1>
-        <p>Nhập mã đặt phòng và số điện thoại đã dùng khi đặt để xem trạng thái phòng, dịch vụ, điểm thành viên hoặc hủy miễn phí trước 48 giờ.</p>
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-white/90" aria-label="Điều hướng chính">
+        <a href="index.html#rooms" class="hover:text-amber-300 transition">Hạng phòng</a>
+        <a href="index.html#amenities" class="hover:text-amber-300 transition">Không gian &amp; Tiện ích</a>
+        <a href="index.html#policies" class="hover:text-amber-300 transition">Chính sách</a>
+        <a href="index.html#reviews" class="hover:text-amber-300 transition">Đánh giá</a>
+        <a href="lookup.html" aria-current="page" class="text-amber-300 font-semibold">Tra cứu đơn</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <a id="navLoginBtn" href="login.html" class="hidden sm:inline-flex items-center px-3.5 py-2 rounded-full border border-white/25 text-white hover:bg-white/10 text-xs font-semibold transition">Đăng nhập</a>
+        <a id="navRegisterBtn" href="login.html?tab=register" class="hidden xl:inline-flex items-center px-3.5 py-2 rounded-full border border-white/25 text-white hover:bg-white/10 text-xs font-semibold transition">Đăng ký</a>
+        <a id="navAccountLink" href="lookup.html" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-full border border-amber-300/40 bg-amber-400/15 text-amber-200 hover:bg-amber-400/25 text-xs font-semibold transition">Đơn của tôi</a>
+        <button id="navLogoutBtn" type="button" class="hidden items-center px-3.5 py-2 rounded-full border border-white/25 text-white/90 hover:bg-rose-500/20 hover:border-rose-300 hover:text-rose-100 text-xs font-semibold transition">Đăng xuất</button>
+        <a href="index.html#booking" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-semibold shadow-sm transition">
+          <i data-lucide="calendar-check" class="w-4 h-4"></i>
+          Đặt phòng ngay
+        </a>
+        <button id="mobileMenuBtn" type="button" class="lg:hidden p-2 rounded-xl text-white hover:bg-white/10" aria-label="Mở menu">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
       </div>
-      <a class="link" href="index.html#booking">Tạo đơn đặt phòng mới</a>
     </div>
 
-    <div class="grid grid--top">
-      <section class="lookup-panel span-5" aria-labelledby="lookup-form-h">
-        <h2 id="lookup-form-h" style="font-size: 24px;">Thông tin tra cứu</h2>
-        <form id="lookupForm" class="lookup-form" novalidate>
-          <div class="field">
-            <label for="l-code">Mã đặt phòng</label>
-            <input id="l-code" name="code" type="text" placeholder="Ví dụ: BK-202612-004" autocomplete="off" required aria-describedby="l-code-err">
-            <p class="field__error" id="l-code-err" hidden>Nhập mã đặt phòng được cấp khi xác nhận.</p>
+    <!-- Mobile Nav -->
+    <div id="mobileMenu" class="hidden lg:hidden bg-slate-900/95 border-t border-white/10 px-4 py-4 space-y-2">
+      <a href="index.html#rooms" class="block py-2 text-sm font-medium text-white/90 hover:text-amber-300">Hạng phòng</a>
+      <a href="index.html#amenities" class="block py-2 text-sm font-medium text-white/90 hover:text-amber-300">Không gian &amp; Tiện ích</a>
+      <a href="index.html#policies" class="block py-2 text-sm font-medium text-white/90 hover:text-amber-300">Chính sách</a>
+      <a href="index.html#reviews" class="block py-2 text-sm font-medium text-white/90 hover:text-amber-300">Đánh giá &amp; Phản hồi</a>
+      <a href="lookup.html" class="block py-2 text-sm font-semibold text-amber-300">Tra cứu đơn đặt phòng</a>
+      <div class="pt-2 border-t border-white/10 flex flex-wrap gap-2">
+        <a id="mobileLoginBtn" href="login.html" class="flex-1 text-center py-2 rounded-xl border border-white/20 text-white text-sm font-medium">Đăng nhập</a>
+        <a id="mobileRegisterBtn" href="login.html?tab=register" class="flex-1 text-center py-2 rounded-xl border border-white/20 text-white text-sm font-medium">Đăng ký</a>
+        <a id="mobileAccountLink" href="lookup.html" class="hidden flex-1 text-center py-2 rounded-xl bg-white/10 text-amber-200 text-sm font-semibold">Đơn của tôi</a>
+        <button id="mobileLogoutBtn" type="button" class="hidden flex-1 py-2 rounded-xl border border-rose-400/40 text-rose-200 text-sm font-medium">Đăng xuất</button>
+      </div>
+      <a href="index.html#booking" class="block text-center w-full mt-2 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-semibold">Đặt phòng ngay</a>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="relative pt-28 pb-16 sm:pb-20 bg-slate-900 overflow-hidden">
+    <img src="assets/img/photo-f184662445-1280.jpg" alt="Khách sạn An Tràm bên biển Sơn Trà, Đà Nẵng" class="absolute inset-0 w-full h-full object-cover" />
+    <div class="absolute inset-0 hero-overlay"></div>
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div class="max-w-2xl space-y-3">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur border border-white/20 text-amber-200 text-xs font-semibold">
+          <i data-lucide="search-check" class="w-3.5 h-3.5 text-amber-300"></i>
+          Tra cứu trực tuyến • Miễn phí hủy trước 48 giờ
+        </span>
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight">
+          Tra cứu đơn đặt phòng
+        </h1>
+        <p class="text-sm sm:text-base text-slate-200 leading-relaxed max-w-xl">
+          Nhập mã đặt phòng và số điện thoại đã dùng khi đặt để kiểm tra trạng thái phòng, dịch vụ phát sinh, điểm thành viên hoặc hủy đơn trực tuyến.
+        </p>
+      </div>
+      <a href="index.html#booking" class="self-start md:self-auto inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold shadow-lg transition shrink-0">
+        <i data-lucide="plus-circle" class="w-4 h-4"></i>
+        Tạo đơn đặt phòng mới
+      </a>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main id="top" class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 -mt-8 pb-16 relative z-20">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+      <!-- Left: Lookup Form + Sample Orders -->
+      <section class="lg:col-span-5 bg-white rounded-3xl border border-stone-200 shadow-xl p-6 sm:p-7 space-y-6" aria-labelledby="lookup-form-h">
+        <div class="space-y-1">
+          <span class="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-600">Kiểm tra nhanh</span>
+          <h2 id="lookup-form-h" class="text-xl font-extrabold text-slate-900">Thông tin tra cứu đơn</h2>
+        </div>
+
+        <form id="lookupForm" class="space-y-4" novalidate>
+          <div>
+            <label for="l-code" class="block text-xs font-semibold text-stone-600 mb-1.5">Mã đặt phòng *</label>
+            <input id="l-code" name="code" type="text" placeholder="Nhập mã đặt phòng (VD: BK-...)" autocomplete="off" required aria-describedby="l-code-err" class="w-full text-sm font-medium uppercase rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-slate-900 placeholder-stone-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-amber-500 transition" />
+            <p class="field-err text-xs font-medium text-rose-600 mt-1" id="l-code-err" hidden>Nhập mã đặt phòng được cấp khi xác nhận.</p>
           </div>
-          <div class="field">
-            <label for="l-phone">Số điện thoại đã đặt</label>
-            <input id="l-phone" name="phone" type="tel" placeholder="Ví dụ: 0918234567" autocomplete="tel" required aria-describedby="l-phone-err">
-            <p class="field__error" id="l-phone-err" hidden>Nhập đúng số điện thoại (ít nhất 8 chữ số).</p>
+
+          <div>
+            <label for="l-phone" class="block text-xs font-semibold text-stone-600 mb-1.5">Số điện thoại đã đặt *</label>
+            <input id="l-phone" name="phone" type="tel" placeholder="Ví dụ: 0918234567" autocomplete="tel" required aria-describedby="l-phone-err" class="w-full text-sm rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 text-slate-900 placeholder-stone-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-amber-500 transition" />
+            <p class="field-err text-xs font-medium text-rose-600 mt-1" id="l-phone-err" hidden>Nhập đúng số điện thoại (ít nhất 8 chữ số).</p>
           </div>
-          <div class="btn-row">
-            <button class="btn btn--primary" type="submit" id="lookupBtn">Tra cứu đơn<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button>
-          </div>
-          <p class="form__status" role="status" id="lookupStatus"></p>
+
+          <button id="lookupBtn" type="submit" class="w-full py-3 rounded-xl bg-slate-900 hover:bg-amber-500 hover:text-slate-950 text-white text-sm font-bold transition shadow-sm flex items-center justify-center gap-2">
+            <i data-lucide="search" class="w-4 h-4"></i>
+            Tra cứu đơn đặt phòng
+          </button>
+
+          <p id="lookupStatus" role="status" class="text-xs font-medium text-stone-500 empty:hidden"></p>
         </form>
 
-        <details class="lookup-demo">
-          <summary>Mã đơn mẫu có sẵn để kiểm thử nhanh</summary>
-          <ul>
-            <li><button type="button" class="sample-btn" data-sample-code="BK-202612-001" data-sample-phone="0909123456">BK-202612-001 · 0909123456 (Đang lưu trú, VIP Diamond)</button></li>
-            <li><button type="button" class="sample-btn" data-sample-code="BK-202612-004" data-sample-phone="0918234567">BK-202612-004 · 0918234567 (Đã xác nhận, trong khung 48h)</button></li>
-            <li><button type="button" class="sample-btn" data-sample-code="BK-202612-006" data-sample-phone="0935118822">BK-202612-006 · 0935118822 (Đặt qua Website, có mã giảm giá)</button></li>
-          </ul>
-        </details>
+        <!-- Real lookup guide (no fake sample booking codes) -->
+        <div class="rounded-2xl border border-stone-200 bg-stone-50/80 p-4 space-y-2 text-xs text-stone-600">
+          <div class="font-bold text-slate-800 flex items-center gap-2">
+            <i data-lucide="info" class="w-4 h-4 text-amber-600"></i>
+            Hướng dẫn tra cứu đơn thật
+          </div>
+          <p class="leading-relaxed">
+            Nhập đúng <strong>Mã đặt phòng</strong> (được cấp sau khi đặt phòng thành công trên trang chủ) cùng <strong>Số điện thoại</strong> đã đăng ký, hoặc
+            <a href="login.html" class="font-bold text-amber-700 underline">đăng nhập tài khoản khách hàng</a>
+            để hệ thống tự động tải toàn bộ lịch sử đơn đặt phòng của bạn.
+          </p>
+        </div>
       </section>
 
-      <section class="lookup-result span-7 start-6" id="lookupResult" aria-live="polite">
-        <div class="result-card">
-          <div class="result-card__head">
-            <div>
-              <h2 style="font-size: 24px;">Tra cứu nhanh hoặc tài khoản thành viên</h2>
-              <p class="result-card__sub">Tra cứu ngay bằng mã đơn và số điện thoại, hoặc <a class="link" href="login.html?tab=register">đăng ký tài khoản khách hàng</a> để tự động lưu lịch sử đặt phòng và điểm thưởng.</p>
+      <!-- Right: Dynamic Result / Customer History -->
+      <section class="lg:col-span-7 space-y-5" id="lookupResult" aria-live="polite">
+        <div class="bg-white rounded-3xl border border-stone-200 shadow-xl p-6 sm:p-8 space-y-6">
+          <div class="space-y-2 pb-5 border-b border-stone-200">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              Cổng thành viên Khách sạn An Tràm
+            </span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Tra cứu nhanh hoặc đăng nhập xem toàn bộ đơn</h2>
+            <p class="text-sm text-stone-600 leading-relaxed">
+              Tra cứu ngay bằng mã đơn và số điện thoại bên trái, hoặc
+              <a href="login.html" class="font-bold text-amber-700 underline hover:text-amber-600">đăng nhập tài khoản khách hàng</a>
+              để tự động xem lịch sử đặt phòng và điểm thưởng tích lũy.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-2">
+              <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                <i data-lucide="bed-double" class="w-4 h-4"></i>
+              </div>
+              <div class="font-bold text-sm text-slate-900">Chi tiết phòng tức thì</div>
+              <p class="text-xs text-stone-500 leading-relaxed">Xem số phòng đã xếp, diện tích, lịch lưu trú và tổng tạm tính.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-2">
+              <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                <i data-lucide="award" class="w-4 h-4"></i>
+              </div>
+              <div class="font-bold text-sm text-slate-900">Hạng &amp; Điểm thưởng</div>
+              <p class="text-xs text-stone-500 leading-relaxed">Tự động tích điểm thành viên sau mỗi lần trả phòng tại quầy lễ tân.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-2">
+              <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+              </div>
+              <div class="font-bold text-sm text-slate-900">Hủy miễn phí 48 giờ</div>
+              <p class="text-xs text-stone-500 leading-relaxed">Tự hủy trực tuyến miễn phí nếu còn từ 48 giờ trở lên trước giờ nhận phòng.</p>
             </div>
           </div>
-          <ul class="rows">
-            <li><span class="rows__name">Kiểm tra xác nhận &amp; số phòng<span class="rows__sub">Xem trực tiếp hạng phòng, số phòng đã xếp và tổng tạm tính</span></span><span class="rows__value">Tức thì</span></li>
-            <li><span class="rows__name">Điểm thưởng &amp; hạng khách hàng<span class="rows__sub">Tự động cộng điểm sau mỗi lần trả phòng tại quầy lễ tân</span></span><span class="rows__value">CRM</span></li>
-            <li><span class="rows__name">Hủy miễn phí trước 48 giờ<span class="rows__sub">Tự hủy trực tuyến nếu còn từ 48 giờ trở lên trước 14:00 ngày nhận phòng</span></span><span class="rows__value">48 giờ</span></li>
-          </ul>
+
+          <div class="flex flex-wrap gap-3 pt-1">
+            <a href="login.html" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-amber-500 hover:text-slate-950 text-white text-xs font-bold transition">
+              <i data-lucide="log-in" class="w-4 h-4"></i>
+              Đăng nhập xem đơn của tôi
+            </a>
+            <a href="login.html?tab=register" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-800 text-xs font-bold transition">
+              <i data-lucide="user-plus" class="w-4 h-4"></i>
+              Đăng ký thành viên mới
+            </a>
+          </div>
         </div>
       </section>
     </div>
-  </div>
-</main>
+  </main>
 
-<footer class="lookup-footer">
-  <div class="wrap">
-    <span>&copy; 2026 Khách sạn An Tràm · Đường Võ Nguyên Giáp, quận Sơn Trà, Đà Nẵng</span>
-    <span><a href="index.html">Trang chủ</a> &nbsp; <a href="privacy.html">Bảo mật</a> &nbsp; <a href="terms.html">Điều khoản</a></span>
-  </div>
-</footer>
+  <!-- Footer (synced with index.html) -->
+  <footer class="bg-slate-950 text-slate-400 py-10 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div class="flex items-center gap-2.5 text-white">
+        <div class="w-7 h-7 rounded-lg bg-amber-500 flex items-center justify-center"><i data-lucide="sun" class="w-3.5 h-3.5 text-slate-950"></i></div>
+        <span class="font-bold tracking-wide">KHÁCH SẠN AN TRÀM</span>
+        <span class="text-slate-500 hidden md:inline">• Đường Võ Nguyên Giáp, quận Sơn Trà, Đà Nẵng</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-5">
+        <a href="index.html" class="hover:text-amber-300 transition">Trang chủ</a>
+        <a href="login.html" class="hover:text-amber-300 transition">Đăng nhập</a>
+        <a href="reception.html" class="hover:text-amber-300 transition">Cổng Lễ tân</a>
+        <a href="admin.html" class="hover:text-amber-300 transition">Quản trị (Admin)</a>
+        <a href="privacy.html" class="hover:text-slate-200 transition">Bảo mật</a>
+        <a href="terms.html" class="hover:text-slate-200 transition">Điều khoản</a>
+      </div>
+    </div>
+  </footer>
 
-<script type="module" src="assets/system.js"></script>
-<script type="module" src="assets/motion/motion.js"></script>
-<script src="js/lookup.js" defer></script>
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none max-w-sm"></div>
+
+  <script src="js/lookup.js" defer></script>
 </body>
 </html>

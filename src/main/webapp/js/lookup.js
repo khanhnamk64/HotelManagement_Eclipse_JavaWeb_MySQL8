@@ -1,98 +1,146 @@
-/* Tra cuu va huy don dat phong (ho tro ca khach chua dang nhap bang Ma don + SDT
-   va khach hang da dang nhap tu dong hien thi ho so thanh vien + lich su don dat phong) */
+/* Tra cuu va huy don dat phong — Dong bo giao dien AN TRAM Hotel & Resort
+   Ho tro ca khach chua dang nhap (Ma don + SDT) va khach hang da dang nhap (ho so + lich su don). */
 (() => {
-  const form = document.getElementById('lookupForm');
-  const codeInput = document.getElementById('l-code');
-  const phoneInput = document.getElementById('l-phone');
-  const codeErr = document.getElementById('l-code-err');
-  const phoneErr = document.getElementById('l-phone-err');
-  const statusEl = document.getElementById('lookupStatus');
-  const resultEl = document.getElementById('lookupResult');
-  const submitBtn = document.getElementById('lookupBtn');
+  const $ = id => document.getElementById(id);
 
-  const navLoginBtn = document.getElementById('navLoginBtn');
-  const navRegisterBtn = document.getElementById('navRegisterBtn');
-  const navAccountLink = document.getElementById('navAccountLink');
-  const navLogoutBtn = document.getElementById('navLogoutBtn');
+  const form = $('lookupForm');
+  const codeInput = $('l-code');
+  const phoneInput = $('l-phone');
+  const codeErr = $('l-code-err');
+  const phoneErr = $('l-phone-err');
+  const statusEl = $('lookupStatus');
+  const resultEl = $('lookupResult');
+  const submitBtn = $('lookupBtn');
 
   const isStaticPreview = window.location.protocol === 'file:'
     || (window.location.hostname === '127.0.0.1' && window.location.port !== '8080');
 
   let sessionState = { loggedIn: false, accountType: null, user: null };
-  let toastTimer = null;
 
   const vnd = n => Math.round(Number(n || 0)).toLocaleString('vi-VN') + ' ₫';
   const esc = s => String(s == null ? '' : s)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+  const refreshIcons = () => {
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+  };
+
+  async function fetchJson(url, options = {}) {
+    const res = await fetch(url, {
+      ...options,
+      headers: { Accept: 'application/json', ...(options.headers || {}) }
+    });
+    const text = await res.text();
+    let json = null;
+    try {
+      json = text ? JSON.parse(text) : null;
+    } catch {
+      json = null;
+    }
+    return { res, json };
+  }
+
   const STATUS_META = {
-    PENDING: { label: 'Chờ xác nhận', cls: '' },
-    CONFIRMED: { label: 'Đã xác nhận', cls: 'status-tag--ok' },
-    CHECKED_IN: { label: 'Đang lưu trú', cls: 'status-tag--stay' },
-    CHECKED_OUT: { label: 'Đã trả phòng', cls: '' },
-    CANCELLED: { label: 'Đã hủy', cls: 'status-tag--cancelled' },
-    NO_SHOW: { label: 'Không nhận phòng', cls: 'status-tag--cancelled' }
+    PENDING: { label: 'Chờ xác nhận', cls: 'bg-amber-50 text-amber-800 border-amber-200' },
+    CONFIRMED: { label: 'Đã xác nhận', cls: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+    CHECKED_IN: { label: 'Đang lưu trú', cls: 'bg-sky-50 text-sky-800 border-sky-200' },
+    CHECKED_OUT: { label: 'Đã trả phòng', cls: 'bg-stone-100 text-stone-700 border-stone-200' },
+    CANCELLED: { label: 'Đã hủy', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
+    NO_SHOW: { label: 'Không nhận phòng', cls: 'bg-rose-50 text-rose-700 border-rose-200' }
   };
 
   const TIER_LABEL = {
-    STANDARD: 'Tiêu chuẩn (Standard)',
+    STANDARD: 'Thành viên Standard',
     SILVER: 'Hạng Bạc (Silver)',
     GOLD: 'Hạng Vàng (Gold)',
     VIP_DIAMOND: 'VIP Kim Cương (Diamond)'
   };
 
-  function showNavToast(msg) {
-    let el = document.getElementById('navAuthToast');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'navAuthToast';
-      el.className = 'nav-toast';
-      el.setAttribute('role', 'status');
-      document.body.appendChild(el);
+  function showToast(msg, type = 'success') {
+    const wrap = $('toastContainer');
+    if (!wrap) return;
+    const el = document.createElement('div');
+    const cls = type === 'success' ? 'bg-slate-900 text-white' : 'bg-rose-600 text-white';
+    el.className = `toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-xl text-sm font-medium ${cls}`;
+    el.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle-2' : 'alert-circle'}" class="w-4 h-4 shrink-0 ${type === 'success' ? 'text-amber-400' : 'text-white'}"></i><span>${esc(msg)}</span>`;
+    wrap.appendChild(el);
+    refreshIcons();
+    setTimeout(() => el.remove(), 3800);
+  }
+
+  function toggleHidden(el, shouldHide, showClass = 'block') {
+    if (!el) return;
+    if (shouldHide) {
+      el.classList.add('hidden');
+      el.classList.remove(showClass);
+    } else {
+      el.classList.remove('hidden');
+      if (showClass) el.classList.add(showClass);
     }
-    el.textContent = msg;
-    el.hidden = false;
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.hidden = true; }, 3600);
   }
 
   function applyNavSession(payload) {
     sessionState = (payload && payload.loggedIn && payload.user)
       ? payload
       : { loggedIn: false, accountType: null, user: null };
+
     const loggedIn = sessionState.loggedIn;
-    if (navLoginBtn) navLoginBtn.hidden = loggedIn;
-    if (navRegisterBtn) navRegisterBtn.hidden = loggedIn;
-    if (navAccountLink) navAccountLink.hidden = !loggedIn;
-    if (navLogoutBtn) navLogoutBtn.hidden = !loggedIn;
-    if (loggedIn && navAccountLink) {
-      if (sessionState.accountType === 'STAFF') {
-        navAccountLink.textContent = 'Quản lý';
-        navAccountLink.href = 'pms.html';
-      } else {
-        navAccountLink.textContent = 'Đơn của tôi';
-        navAccountLink.href = 'lookup.html';
-      }
+    const navLogin = $('navLoginBtn');
+    const navReg = $('navRegisterBtn');
+    const navAcc = $('navAccountLink');
+    const navOut = $('navLogoutBtn');
+    const mLogin = $('mobileLoginBtn');
+    const mReg = $('mobileRegisterBtn');
+    const mAcc = $('mobileAccountLink');
+    const mOut = $('mobileLogoutBtn');
+
+    if (navLogin) navLogin.classList.toggle('sm:inline-flex', !loggedIn);
+    if (navLogin) navLogin.classList.toggle('hidden', true);
+    if (navReg) navReg.classList.toggle('xl:inline-flex', !loggedIn);
+    if (navReg) navReg.classList.toggle('hidden', true);
+    if (navAcc) navAcc.classList.toggle('sm:inline-flex', loggedIn);
+    if (navAcc) navAcc.classList.toggle('hidden', true);
+    if (navOut) navOut.classList.toggle('sm:inline-flex', loggedIn);
+    if (navOut) navOut.classList.toggle('hidden', true);
+
+    toggleHidden(mLogin, loggedIn, 'block');
+    toggleHidden(mReg, loggedIn, 'block');
+    toggleHidden(mAcc, !loggedIn, 'block');
+    toggleHidden(mOut, !loggedIn, 'block');
+
+    if (loggedIn) {
+      const isStaff = sessionState.accountType === 'STAFF';
+      const isAdmin = isStaff && String(sessionState.user && sessionState.user.roleCode || '').toUpperCase() === 'ADMIN';
+      const label = isStaff ? (isAdmin ? 'Quản trị hệ thống' : 'Cổng Lễ tân') : 'Đơn của tôi';
+      const href = isStaff ? (isAdmin ? 'admin.html' : 'reception.html') : 'lookup.html';
+      if (navAcc) { navAcc.textContent = label; navAcc.href = href; }
+      if (mAcc) { mAcc.textContent = label; mAcc.href = href; }
     }
   }
 
-  if (navLogoutBtn) {
-    navLogoutBtn.addEventListener('click', async () => {
-      navLogoutBtn.disabled = true;
-      const prevName = sessionState.user ? (sessionState.user.fullName || sessionState.user.username) : '';
-      try {
-        await fetch('api/customer/logout', { method: 'POST', headers: { Accept: 'application/json' } });
-        applyNavSession(null);
-        showNavToast(prevName ? `Đã đăng xuất khỏi tài khoản ${prevName}.` : 'Đã đăng xuất thành công.');
-      } catch {
-        showNavToast('Không kết nối được máy chủ Tomcat để đăng xuất.');
-      } finally {
-        navLogoutBtn.disabled = false;
-      }
-    });
+  async function handleLogout() {
+    const prevName = sessionState.user ? (sessionState.user.fullName || sessionState.user.username) : '';
+    try {
+      await fetchJson('api/customer/logout', { method: 'POST' });
+      applyNavSession(null);
+      showToast(prevName ? `Đã đăng xuất khỏi tài khoản ${prevName}.` : 'Đã đăng xuất thành công.');
+    } catch {
+      showToast('Không kết nối được máy chủ Tomcat để đăng xuất.', 'error');
+    }
   }
 
-  if (!form || !codeInput || !phoneInput || !resultEl) return;
+  if ($('navLogoutBtn')) $('navLogoutBtn').addEventListener('click', handleLogout);
+  if ($('mobileLogoutBtn')) $('mobileLogoutBtn').addEventListener('click', handleLogout);
+  if ($('mobileMenuBtn')) {
+    $('mobileMenuBtn').addEventListener('click', () => $('mobileMenu').classList.toggle('hidden'));
+  }
+
+  if (!form || !codeInput || !phoneInput || !resultEl) {
+    refreshIcons();
+    return;
+  }
 
   function clearFieldError(input, errEl) {
     input.removeAttribute('aria-invalid');
@@ -126,45 +174,72 @@
   }
 
   function renderError(msg) {
-    resultEl.innerHTML = `<div class="lookup-alert lookup-alert--error" role="alert">${esc(msg)}</div>`;
+    resultEl.innerHTML = `
+      <div class="rounded-3xl bg-rose-50 border border-rose-200 p-6 flex items-start gap-3 text-rose-800 shadow-sm" role="alert">
+        <i data-lucide="alert-circle" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i>
+        <div class="space-y-1">
+          <div class="font-bold text-sm">Không tra cứu được đơn đặt phòng</div>
+          <p class="text-sm text-rose-700">${esc(msg)}</p>
+        </div>
+      </div>`;
+    refreshIcons();
   }
 
   function renderAccountHistory(customer, bookings) {
-    const tier = TIER_LABEL[customer.membershipTier] || customer.membershipTier || 'Tiêu chuẩn';
+    const tier = TIER_LABEL[customer.membershipTier] || customer.membershipTier || 'Thành viên';
     const listHtml = bookings && bookings.length
-      ? `<ul class="rows">
+      ? `<div class="divide-y divide-stone-200 border border-stone-200 rounded-2xl overflow-hidden">
           ${bookings.map(b => {
-            const st = STATUS_META[b.status] || { label: b.status, cls: '' };
+            const st = STATUS_META[b.status] || { label: b.status, cls: 'bg-stone-100 text-stone-700 border-stone-200' };
             const roomText = b.roomNumber ? `Phòng ${esc(b.roomNumber)}` : esc(b.roomTypeName);
             return `
-              <li>
-                <span class="rows__name">
-                  <button type="button" class="sample-btn" data-open-booking="${esc(b.bookingCode)}" style="font-size:15px;">
-                    ${esc(b.bookingCode)} · ${roomText} (${esc(b.roomTypeName)})
-                  </button>
-                  <span class="rows__sub">${esc(b.checkIn)} → ${esc(b.checkOut)} (${esc(b.nights)} đêm) · ${vnd(b.estimatedTotal)}</span>
-                </span>
-                <span class="status-tag ${st.cls}">${esc(st.label)}</span>
-              </li>`;
+              <button type="button" data-open-booking="${esc(b.bookingCode)}" class="w-full text-left px-4 py-3.5 bg-white hover:bg-amber-50/70 transition flex items-center justify-between gap-4">
+                <div class="min-w-0">
+                  <div class="font-bold text-sm text-slate-900 flex flex-wrap items-center gap-1.5">
+                    <span class="font-mono text-amber-700">${esc(b.bookingCode)}</span>
+                    <span class="text-stone-400">•</span>
+                    <span>${roomText} (${esc(b.roomTypeName)})</span>
+                  </div>
+                  <div class="text-xs text-stone-500 mt-1">
+                    ${esc(b.checkIn)} → ${esc(b.checkOut)} (${esc(b.nights)} đêm) · <strong class="text-slate-800">${vnd(b.estimatedTotal)}</strong>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full border text-[11px] font-bold shrink-0 ${st.cls}">${esc(st.label)}</span>
+              </button>`;
           }).join('')}
-        </ul>`
-      : `<p class="result-card__sub">Tài khoản của bạn chưa có đơn đặt phòng nào. <a class="link" href="index.html#booking">Đặt phòng ngay</a></p>`;
+        </div>`
+      : `<div class="rounded-2xl bg-stone-50 border border-stone-200 p-5 text-sm text-stone-600">
+           Tài khoản của bạn chưa có đơn đặt phòng nào.
+           <a href="index.html#booking" class="font-bold text-amber-700 underline ml-1">Đặt phòng ngay →</a>
+         </div>`;
 
     resultEl.innerHTML = `
-      <article class="result-card">
-        <div class="result-card__head">
+      <article class="bg-white rounded-3xl border border-stone-200 shadow-xl p-6 sm:p-8 space-y-6">
+        <div class="flex items-start justify-between gap-4 flex-wrap pb-5 border-b border-stone-200">
           <div>
-            <p class="result-card__code">${esc(customer.fullName)}</p>
-            <p class="result-card__sub">@${esc(customer.username)} · ${esc(customer.phone)}${customer.email ? ` · ${esc(customer.email)}` : ''}</p>
+            <span class="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-600">Hồ sơ thành viên</span>
+            <h2 class="text-2xl font-extrabold text-slate-900 mt-1">${esc(customer.fullName)}</h2>
+            <p class="text-xs text-stone-500 mt-1">@${esc(customer.username)} · ${esc(customer.phone)}${customer.email ? ` · ${esc(customer.email)}` : ''}</p>
           </div>
-          <span class="status-tag status-tag--ok">${esc(tier)}</span>
+          <span class="px-3 py-1 rounded-full bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold">${esc(tier)}</span>
         </div>
-        <ul class="rows">
-          <li><span class="rows__name">Điểm thành viên tích lũy</span><span class="rows__value">${Number(customer.loyaltyPoints || 0).toLocaleString('vi-VN')} điểm</span></li>
-          <li><span class="rows__name">Số lần lưu trú &amp; tổng chi tiêu</span><span class="rows__value">${Number(customer.totalStays || 0)} lượt · ${vnd(customer.totalSpent || 0)}</span></li>
-        </ul>
-        <div style="margin-top: 4px;">
-          <p class="t-label" style="margin-bottom: 12px; color: var(--ink);">Lịch sử đơn đặt phòng (${bookings ? bookings.length : 0} đơn) — bấm mã đơn để xem chi tiết / hủy</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200">
+            <div class="text-xs font-semibold text-amber-800">Điểm thành viên tích lũy</div>
+            <div class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums">${Number(customer.loyaltyPoints || 0).toLocaleString('vi-VN')} <span class="text-xs font-semibold text-stone-500">điểm</span></div>
+          </div>
+          <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200">
+            <div class="text-xs font-semibold text-stone-500">Lượt lưu trú &amp; Tổng chi tiêu</div>
+            <div class="text-xl font-extrabold text-slate-900 mt-1 tabular-nums">${Number(customer.totalStays || 0)} lượt · ${vnd(customer.totalSpent || 0)}</div>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-slate-900">Lịch sử đơn đặt phòng (${bookings ? bookings.length : 0} đơn)</h3>
+            <span class="text-xs text-stone-500">Bấm mã đơn để xem chi tiết hoặc hủy</span>
+          </div>
           ${listHtml}
         </div>
       </article>
@@ -181,13 +256,13 @@
         }
       });
     });
+    refreshIcons();
   }
 
   async function loadCustomerAccountBookings() {
     try {
-      const res = await fetch('api/customer/bookings', { headers: { Accept: 'application/json' } });
-      if (!res.ok) return;
-      const json = await res.json();
+      const { res, json } = await fetchJson('api/customer/bookings');
+      if (!res.ok || !json) return;
       if (json.status === 'success' && json.data && json.data.customer) {
         if (!phoneInput.value.trim() && json.data.customer.phone) {
           phoneInput.value = json.data.customer.phone;
@@ -198,146 +273,191 @@
   }
 
   function renderBooking(b, flashMsg, onBackToAccount) {
-    const st = STATUS_META[b.status] || { label: b.status, cls: '' };
-    const tier = TIER_LABEL[b.membershipTier] || b.membershipTier || 'Tiêu chuẩn';
+    const st = STATUS_META[b.status] || { label: b.status, cls: 'bg-stone-100 text-stone-700 border-stone-200' };
+    const tier = TIER_LABEL[b.membershipTier] || b.membershipTier || 'Thành viên';
     const roomLabel = b.roomNumber
       ? `Phòng ${esc(b.roomNumber)}${b.floorNumber ? ` (Tầng ${esc(b.floorNumber)})` : ''}`
       : 'Lễ tân xếp khi nhận phòng';
 
     const servicesHtml = (b.services && b.services.length)
-      ? `<div style="margin-top: 8px;">
-           <p class="t-label" style="margin-bottom: 12px; color: var(--ink);">Dịch vụ phát sinh đã ghi nhận</p>
-           <ul class="rows">
+      ? `<div class="space-y-2.5 pt-2">
+           <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500">Dịch vụ phát sinh đã ghi nhận</h3>
+           <div class="divide-y divide-stone-200 rounded-2xl border border-stone-200 overflow-hidden bg-stone-50/50">
              ${b.services.map(sv => `
-               <li>
-                 <span class="rows__name">${esc(sv.serviceName)} × ${esc(sv.quantity)}${sv.note ? `<span class="rows__sub">${esc(sv.note)}</span>` : ''}</span>
-                 <span class="rows__value">${vnd(sv.lineTotal)}</span>
-               </li>
+               <div class="px-4 py-3 flex items-center justify-between gap-3 text-sm">
+                 <div>
+                   <span class="font-semibold text-slate-900">${esc(sv.serviceName)} × ${esc(sv.quantity)}</span>
+                   ${sv.note ? `<div class="text-xs text-stone-500">${esc(sv.note)}</div>` : ''}
+                 </div>
+                 <span class="font-bold text-slate-900 tabular-nums shrink-0">${vnd(sv.lineTotal)}</span>
+               </div>
              `).join('')}
-           </ul>
+           </div>
          </div>`
       : '';
 
     const cancelSection = b.canCancel
-      ? `<div class="cancel-box" id="cancelSection">
-           <div class="btn-row" id="cancelTriggerRow">
-             <button type="button" class="btn btn--secondary" id="openCancelBtn">Hủy đặt phòng miễn phí</button>
+      ? `<div class="pt-3 border-t border-amber-200/80 space-y-3" id="cancelSection">
+           <div id="cancelTriggerRow">
+             <button type="button" id="openCancelBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white border border-rose-300 text-rose-700 hover:bg-rose-50 text-xs font-bold transition">
+               <i data-lucide="x-circle" class="w-4 h-4"></i>
+               Hủy đặt phòng miễn phí
+             </button>
            </div>
-           <div id="cancelConfirmBox" hidden style="display: none; gap: 12px;">
-             <div class="field">
-               <label for="cancelReason">Lý do hủy (không bắt buộc)</label>
-               <input id="cancelReason" type="text" placeholder="Ví dụ: Thay đổi lịch trình công tác">
+           <div id="cancelConfirmBox" hidden class="hidden space-y-3 bg-white rounded-2xl border border-rose-200 p-4">
+             <div>
+               <label for="cancelReason" class="block text-xs font-semibold text-stone-600 mb-1">Lý do hủy (không bắt buộc)</label>
+               <input id="cancelReason" type="text" placeholder="Ví dụ: Thay đổi lịch trình công tác" class="w-full text-sm rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 focus:outline-none focus:bg-white focus:ring-2 focus:ring-amber-500" />
              </div>
-             <div class="btn-row">
-               <button type="button" class="btn btn--danger" id="confirmCancelBtn">Xác nhận hủy đơn ${esc(b.bookingCode)}</button>
-               <button type="button" class="btn btn--secondary" id="abortCancelBtn">Giữ lại đơn</button>
+             <div class="flex flex-wrap gap-2">
+               <button type="button" id="confirmCancelBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">Xác nhận hủy đơn ${esc(b.bookingCode)}</button>
+               <button type="button" id="abortCancelBtn" class="px-4 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-800 text-xs font-bold transition">Giữ lại đơn</button>
              </div>
            </div>
          </div>`
       : '';
 
     const backBtnHtml = (onBackToAccount || (sessionState.loggedIn && sessionState.accountType === 'CUSTOMER'))
-      ? `<p style="margin-bottom: 4px;"><button type="button" class="sample-btn" id="backToHistoryBtn">← Quay lại danh sách đơn của tài khoản</button></p>`
+      ? `<button type="button" id="backToHistoryBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white border border-stone-200 shadow-sm text-xs font-bold text-slate-700 hover:bg-stone-100 transition">
+           <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+           Quay lại danh sách đơn của tài khoản
+         </button>`
       : '';
 
     resultEl.innerHTML = `
       ${backBtnHtml}
-      ${flashMsg ? `<div class="lookup-alert" role="status">${esc(flashMsg)}</div>` : ''}
-      <article class="result-card">
-        <div class="result-card__head">
+      ${flashMsg ? `<div class="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm font-semibold text-emerald-800 flex items-center gap-2" role="status"><i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i><span>${esc(flashMsg)}</span></div>` : ''}
+      <article class="bg-white rounded-3xl border border-stone-200 shadow-xl p-6 sm:p-8 space-y-6">
+        <div class="flex items-start justify-between gap-4 flex-wrap pb-5 border-b border-stone-200">
           <div>
-            <p class="result-card__code">${esc(b.bookingCode)}</p>
-            <p class="result-card__sub">${esc(b.customerName)} · ${esc(b.phone)} · ${esc(tier)} (${Number(b.loyaltyPoints || 0).toLocaleString('vi-VN')} điểm)</p>
+            <span class="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-600">Chi tiết đơn đặt phòng</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 font-mono mt-1">${esc(b.bookingCode)}</h2>
+            <p class="text-xs text-stone-500 mt-1">${esc(b.customerName)} · ${esc(b.phone)} · ${esc(tier)} (${Number(b.loyaltyPoints || 0).toLocaleString('vi-VN')} điểm)</p>
           </div>
-          <span class="status-tag ${st.cls}">${esc(st.label)}</span>
+          <span class="px-3.5 py-1.5 rounded-full border text-xs font-bold ${st.cls}">${esc(st.label)}</span>
         </div>
 
-        <ul class="rows">
-          <li>
-            <span class="rows__name">Hạng phòng &amp; số phòng<span class="rows__sub">${esc(b.roomTypeName)}${b.areaM2 ? ` · ${esc(b.areaM2)} m²` : ''}${b.bedConfig ? ` · ${esc(b.bedConfig)}` : ''}</span></span>
-            <span class="rows__value">${roomLabel}</span>
-          </li>
-          <li>
-            <span class="rows__name">Thời gian lưu trú<span class="rows__sub">Nhận phòng từ 14:00 (${esc(b.checkIn)}) · Trả phòng trước 12:00 (${esc(b.checkOut)})</span></span>
-            <span class="rows__value">${esc(b.nights)} đêm</span>
-          </li>
-          <li>
-            <span class="rows__name">Số lượng khách<span class="rows__sub">${esc(b.adults || b.guests)} người lớn${b.children ? `, ${esc(b.children)} trẻ em` : ''}</span></span>
-            <span class="rows__value">${esc(b.guests)} khách</span>
-          </li>
-          <li>
-            <span class="rows__name">Tiền phòng tạm tính<span class="rows__sub">Đơn giá ${vnd(b.ratePerNight)}/đêm${b.promoCode ? ` · Mã ưu đãi ${esc(b.promoCode)}` : ''}</span></span>
-            <span class="rows__value">${vnd(b.roomSubtotal != null ? b.roomSubtotal : b.estimatedTotal)}</span>
-          </li>
-          <li>
-            <span class="rows__name">Tổng ước tính (chưa gồm VAT 8%)<span class="rows__sub">Đã đặt cọc: ${vnd(b.deposit)}</span></span>
-            <span class="rows__value">${vnd(b.estimatedTotal)}</span>
-          </li>
-          ${b.specialRequests ? `<li><span class="rows__name">Ghi chú &amp; lịch sử yêu cầu<span class="rows__sub">${esc(b.specialRequests)}</span></span><span class="rows__value">Ghi chú</span></li>` : ''}
-        </ul>
+        <div class="divide-y divide-stone-200 text-sm">
+          <div class="py-3 flex items-start justify-between gap-4">
+            <div>
+              <div class="font-semibold text-slate-900">Hạng phòng &amp; số phòng</div>
+              <div class="text-xs text-stone-500 mt-0.5">${esc(b.roomTypeName)}${b.areaM2 ? ` · ${esc(b.areaM2)} m²` : ''}${b.bedConfig ? ` · ${esc(b.bedConfig)}` : ''}</div>
+            </div>
+            <div class="font-bold text-slate-900 text-right shrink-0">${roomLabel}</div>
+          </div>
+
+          <div class="py-3 flex items-start justify-between gap-4">
+            <div>
+              <div class="font-semibold text-slate-900">Thời gian lưu trú</div>
+              <div class="text-xs text-stone-500 mt-0.5">Nhận phòng từ 14:00 (${esc(b.checkIn)}) · Trả phòng trước 12:00 (${esc(b.checkOut)})</div>
+            </div>
+            <div class="font-bold text-slate-900 text-right shrink-0">${esc(b.nights)} đêm</div>
+          </div>
+
+          <div class="py-3 flex items-start justify-between gap-4">
+            <div>
+              <div class="font-semibold text-slate-900">Số lượng khách</div>
+              <div class="text-xs text-stone-500 mt-0.5">${esc(b.adults || b.guests)} người lớn${b.children ? `, ${esc(b.children)} trẻ em` : ''}</div>
+            </div>
+            <div class="font-bold text-slate-900 text-right shrink-0">${esc(b.guests)} khách</div>
+          </div>
+
+          <div class="py-3 flex items-start justify-between gap-4">
+            <div>
+              <div class="font-semibold text-slate-900">Tiền phòng tạm tính</div>
+              <div class="text-xs text-stone-500 mt-0.5">Đơn giá ${vnd(b.ratePerNight)}/đêm</div>
+            </div>
+            <div class="font-bold text-slate-900 text-right tabular-nums shrink-0">${vnd(b.roomSubtotal != null ? b.roomSubtotal : b.estimatedTotal)}</div>
+          </div>
+
+          <div class="py-3.5 flex items-start justify-between gap-4">
+            <div>
+              <div class="font-bold text-slate-900">Tổng ước tính (chưa gồm VAT 8%)</div>
+              <div class="text-xs text-stone-500 mt-0.5">Đã đặt cọc: ${vnd(b.deposit)}</div>
+            </div>
+            <div class="text-lg font-extrabold text-amber-700 text-right tabular-nums shrink-0">${vnd(b.estimatedTotal)}</div>
+          </div>
+
+          ${b.specialRequests ? `
+          <div class="py-3 flex items-start justify-between gap-4">
+            <div>
+              <div class="font-semibold text-slate-900">Ghi chú &amp; yêu cầu</div>
+              <div class="text-xs text-stone-600 mt-0.5">${esc(b.specialRequests)}</div>
+            </div>
+            <span class="text-xs font-semibold text-stone-400 shrink-0">Ghi chú</span>
+          </div>` : ''}
+        </div>
 
         ${servicesHtml}
 
-        <div class="policy-box">
-          <p>${esc(b.cancelPolicyNote || 'Chính sách: Miễn phí hủy trước 48 giờ; sau 48 giờ tính 50% tiền cọc.')}</p>
+        <div class="rounded-2xl bg-amber-50/80 border border-amber-200 p-4 space-y-3 text-xs text-amber-950">
+          <div class="flex items-start gap-2">
+            <i data-lucide="info" class="w-4 h-4 text-amber-700 shrink-0 mt-0.5"></i>
+            <p class="leading-relaxed">${esc(b.cancelPolicyNote || 'Chính sách: Miễn phí hủy trước 48 giờ; sau 48 giờ tính 50% tiền cọc.')}</p>
+          </div>
           ${cancelSection}
         </div>
       </article>
     `;
 
-    const backBtn = document.getElementById('backToHistoryBtn');
+    const backBtn = $('backToHistoryBtn');
     if (backBtn) {
       backBtn.addEventListener('click', () => loadCustomerAccountBookings());
     }
 
     if (b.canCancel) {
-      const openBtn = document.getElementById('openCancelBtn');
-      const triggerRow = document.getElementById('cancelTriggerRow');
-      const confirmBox = document.getElementById('cancelConfirmBox');
-      const abortBtn = document.getElementById('abortCancelBtn');
-      const confirmBtn = document.getElementById('confirmCancelBtn');
-      const reasonInput = document.getElementById('cancelReason');
+      const openBtn = $('openCancelBtn');
+      const triggerRow = $('cancelTriggerRow');
+      const confirmBox = $('cancelConfirmBox');
+      const abortBtn = $('abortCancelBtn');
+      const confirmBtn = $('confirmCancelBtn');
+      const reasonInput = $('cancelReason');
 
       openBtn.addEventListener('click', () => {
-        triggerRow.style.display = 'none';
+        triggerRow.classList.add('hidden');
         confirmBox.hidden = false;
-        confirmBox.style.display = 'grid';
+        confirmBox.classList.remove('hidden');
         reasonInput.focus();
       });
 
       abortBtn.addEventListener('click', () => {
         confirmBox.hidden = true;
-        confirmBox.style.display = 'none';
-        triggerRow.style.display = '';
+        confirmBox.classList.add('hidden');
+        triggerRow.classList.remove('hidden');
       });
 
       confirmBtn.addEventListener('click', async () => {
         confirmBtn.disabled = true;
         statusEl.textContent = 'Đang xử lý yêu cầu hủy đơn...';
         try {
-          const res = await fetch('api/public/booking-cancel', {
+          const { res, json } = await fetchJson('api/public/booking-cancel', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               code: b.bookingCode,
               phone: phoneInput.value.trim() || b.phone,
               reason: reasonInput.value.trim()
             })
           });
-          const json = await res.json();
-          if (!res.ok || json.status !== 'success') {
-            statusEl.textContent = json.message || 'Không thể hủy đơn đặt phòng.';
+          if (!res.ok || !json || json.status !== 'success') {
+            const msg = (json && json.message) || `Lỗi HTTP ${res.status} — không thể hủy đơn đặt phòng.`;
+            statusEl.textContent = msg;
+            showToast(msg, 'error');
             confirmBtn.disabled = false;
             return;
           }
           statusEl.textContent = '';
-          renderBooking(json.data, json.message || 'Đã hủy đơn đặt phòng thành công.');
+          const okMsg = json.message || 'Đã hủy đơn đặt phòng thành công.';
+          showToast(okMsg);
+          renderBooking(json.data, okMsg);
         } catch {
           statusEl.textContent = 'Không kết nối được máy chủ Tomcat. Vui lòng thử lại.';
+          showToast(statusEl.textContent, 'error');
           confirmBtn.disabled = false;
         }
       });
     }
+    refreshIcons();
   }
 
   async function runLookup(code, phone) {
@@ -345,11 +465,12 @@
     if (submitBtn) submitBtn.disabled = true;
     try {
       const qs = new URLSearchParams({ code: code.trim(), phone: phone.trim() });
-      const res = await fetch('api/public/booking-lookup?' + qs.toString(), { headers: { Accept: 'application/json' } });
-      const json = await res.json();
-      if (!res.ok || json.status !== 'success') {
+      const { res, json } = await fetchJson('api/public/booking-lookup?' + qs.toString());
+      if (!res.ok || !json || json.status !== 'success') {
         statusEl.textContent = '';
-        renderError(json.message || 'Không tìm thấy đơn đặt phòng khớp với thông tin đã nhập.');
+        renderError((json && json.message) || (res.status >= 400
+          ? `Lỗi HTTP ${res.status} từ Tomcat — không tìm thấy đơn đặt phòng hoặc hãy Restart Tomcat.`
+          : 'Không tìm thấy đơn đặt phòng khớp với thông tin đã nhập.'));
         return;
       }
       statusEl.textContent = '';
@@ -383,14 +504,12 @@
   const qPhone = params.get('phone');
 
   async function initPage() {
+    refreshIcons();
     if (!isStaticPreview) {
       try {
-        const res = await fetch('api/customer/me', { headers: { Accept: 'application/json' } });
-        if (res.ok) {
-          const json = await res.json();
-          if (json && json.status === 'success') {
-            applyNavSession(json.data);
-          }
+        const { res, json } = await fetchJson('api/customer/me');
+        if (res.ok && json && json.status === 'success') {
+          applyNavSession(json.data);
         }
       } catch {
         applyNavSession(null);

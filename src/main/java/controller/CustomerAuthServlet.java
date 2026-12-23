@@ -138,8 +138,10 @@ public class CustomerAuthServlet extends HttpServlet {
                             staff.get("username") + " (" + staff.get("fullName") + ")",
                             "Đăng nhập", "LOGIN", "Đăng nhập hệ thống quản lý khách sạn thành công", req.getRemoteAddr());
 
+                    String roleCode = String.valueOf(staff.get("roleCode"));
+                    String targetPage = "ADMIN".equalsIgnoreCase(roleCode) ? "admin.html" : "reception.html";
                     JsonUtil.sendMessage(resp, "Đăng nhập tài khoản nhân viên thành công.",
-                            SessionView.authRedirect("STAFF", "pms.html", staff).toMap());
+                            SessionView.authRedirect("STAFF", targetPage, staff).toMap());
                     return;
                 }
 

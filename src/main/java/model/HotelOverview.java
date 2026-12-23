@@ -11,15 +11,21 @@ public final class HotelOverview {
     private final List<Map<String, Object>> roomTypes;
     private final List<Map<String, Object>> rooms;
     private final List<Map<String, Object>> services;
+    private final List<Map<String, Object>> feedbacks;
+    private final Map<String, Object> feedbackSummary;
 
     public HotelOverview(Map<String, String> configs,
                          List<Map<String, Object>> roomTypes,
                          List<Map<String, Object>> rooms,
-                         List<Map<String, Object>> services) {
+                         List<Map<String, Object>> services,
+                         List<Map<String, Object>> feedbacks,
+                         Map<String, Object> feedbackSummary) {
         this.configs = configs;
         this.roomTypes = roomTypes;
         this.rooms = rooms;
         this.services = services;
+        this.feedbacks = feedbacks;
+        this.feedbackSummary = feedbackSummary;
     }
 
     public Map<String, String> getConfigs() {
@@ -36,5 +42,13 @@ public final class HotelOverview {
 
     public List<Map<String, Object>> getServices() {
         return services;
+    }
+
+    public List<Map<String, Object>> getFeedbacks() {
+        return feedbacks;
+    }
+
+    public Map<String, Object> getFeedbackSummary() {
+        return feedbackSummary;
     }
 }

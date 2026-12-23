@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Cổng Lễ tân (Front Desk) — Khách sạn An Tràm</title>
+  <meta name="description" content="Cổng nghiệp vụ Lễ tân Khách sạn An Tràm — Đặt phòng, Check-in/Check-out, Sơ đồ 12 phòng, Khách hàng CRM & Phản hồi, Dịch vụ phát sinh và Hóa đơn VAT 8%." />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/pms.css" />
+</head>
+<body>
+<div class="pms-shell">
+  <aside id="pmsSidebar" class="pms-sidebar" aria-label="Điều hướng Cổng Lễ tân">
+    <div class="pms-brand">
+      <a href="index.html">
+        <span class="pms-logo-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2"/><path d="M12 20v2"/>
+            <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+            <path d="M2 12h2"/><path d="M20 12h2"/>
+            <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+        </span>
+        <span class="pms-brand__text">
+          <strong>AN TRÀM</strong>
+          <small>Cổng Lễ tân • Front Desk</small>
+        </span>
+      </a>
+    </div>
+
+    <div class="pms-user">
+      <div class="pms-user__eyebrow">Quầy Lễ tân (Front Desk)</div>
+      <div id="userFullName" class="pms-user__name">Đang tải phiên...</div>
+      <div id="userRoleLabel" class="pms-user__role">—</div>
+    </div>
+
+    <nav id="pmsNav" class="pms-nav" aria-label="Danh mục nghiệp vụ lễ tân"></nav>
+
+    <div class="pms-sidebar__foot">
+      <a class="p-btn p-btn--sidebar p-btn--sm p-btn--full" href="index.html">← Xem trang chủ khách hàng</a>
+      <button type="button" id="logoutBtn" class="p-btn p-btn--sidebar-danger p-btn--sm p-btn--full">Đăng xuất</button>
+    </div>
+  </aside>
+
+  <div class="pms-main">
+    <header class="pms-topbar">
+      <div class="pms-topbar__left">
+        <button type="button" id="mobileMenuBtn" class="p-btn p-btn--secondary p-btn--sm mobile-menu-btn" aria-label="Mở menu">Menu</button>
+        <div>
+          <span class="pms-topbar__eyebrow">Cổng nghiệp vụ Lễ tân (Front Desk) • Khách sạn An Tràm</span>
+          <h1 id="modTitle">Quản lý đặt phòng</h1>
+          <p id="modSub" class="pms-topbar__sub">Tìm phòng trống theo ngày, đặt phòng đa kênh và theo dõi lịch giữ phòng.</p>
+        </div>
+      </div>
+      <div class="pms-topbar__actions">
+        <button type="button" id="quickRoomsBtn" class="p-btn p-btn--amber-soft p-btn--sm">Sơ đồ phòng (<span id="topAvailCount">0</span> trống)</button>
+        <button type="button" id="refreshStateBtn" class="p-btn p-btn--secondary p-btn--sm">Làm mới dữ liệu</button>
+      </div>
+    </header>
+
+    <section class="kpi-strip" aria-label="Chỉ số quầy lễ tân hiện tại">
+      <div class="kpi-cell">
+        <span class="kpi-cell__label">Công suất phòng</span>
+        <span id="kpiOcc" class="kpi-cell__value">0%</span>
+        <span id="kpiOccSub" class="kpi-cell__sub">Đang tải từ MySQL...</span>
+      </div>
+      <div class="kpi-cell">
+        <span class="kpi-cell__label">Giá trung bình (ADR)</span>
+        <span id="kpiAdr" class="kpi-cell__value">0 ₫</span>
+        <span class="kpi-cell__sub">Theo đơn đang ở &amp; đã trả</span>
+      </div>
+      <div class="kpi-cell">
+        <span class="kpi-cell__label">Doanh thu / phòng (RevPAR)</span>
+        <span id="kpiRevpar" class="kpi-cell__value">0 ₫</span>
+        <span class="kpi-cell__sub">ADR × tỷ lệ lấp đầy</span>
+      </div>
+      <div class="kpi-cell">
+        <span class="kpi-cell__label">Lưu trú / Chờ nhận</span>
+        <span id="kpiBookings" class="kpi-cell__value">0 / 0</span>
+        <span class="kpi-cell__sub">Đang ở / Đã xác nhận</span>
+      </div>
+      <div class="kpi-cell">
+        <span class="kpi-cell__label">Cần dọn / Bảo trì</span>
+        <span id="kpiHk" class="kpi-cell__value">0 / 0</span>
+        <span class="kpi-cell__sub">Phòng cần dọn / bảo trì</span>
+      </div>
+      <div class="kpi-cell kpi-cell--accent">
+        <span class="kpi-cell__label">Doanh thu đã thu</span>
+        <span id="kpiRev" class="kpi-cell__value">0 ₫</span>
+        <span class="kpi-cell__sub">Tổng hóa đơn đã thanh toán</span>
+      </div>
+    </section>
+
+    <main id="workspace" class="pms-workspace"></main>
+  </div>
+</div>
+
+<div id="pmsModal" class="p-modal" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
+  <div class="p-modal__dialog">
+    <div class="p-modal__head">
+      <h3 id="modalHeading">Chi tiết</h3>
+      <button type="button" id="modalCloseBtn" class="p-modal__close" aria-label="Đóng">×</button>
+    </div>
+    <div id="modalContent" class="p-modal__body"></div>
+  </div>
+</div>
+
+<div id="toastStack" class="p-toasts" aria-live="polite"></div>
+
+<script src="js/reception-app.js"></script>
+</body>
+</html>

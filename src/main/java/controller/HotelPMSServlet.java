@@ -20,7 +20,7 @@ import java.time.LocalDate;
 import java.util.Map;
 
 /**
- * Controller trung tam phuc vu 12 phan he Quan ly Khach san An Tram (Jakarta EE 10 / Tomcat 10.1).
+ * Controller trung tam phuc vu PMS Khach san An Tram (Le tan, Khach hang, Quan tri he thong).
  */
 @WebServlet(urlPatterns = {"/dashboard", "/pms", "/api/pms/*"})
 public class HotelPMSServlet extends HttpServlet {
@@ -37,7 +37,6 @@ public class HotelPMSServlet extends HttpServlet {
         String permStr = (String) user.get("permissionsJson");
         if (permStr == null) return false;
         JsonObject perm = JsonParser.parseString(permStr).getAsJsonObject();
-        if (perm.has("all") && perm.get("all").getAsBoolean()) return true;
         return moduleKey == null || (perm.has(moduleKey) && perm.get(moduleKey).getAsBoolean());
     }
 
@@ -48,13 +47,18 @@ public class HotelPMSServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         String servletPath = req.getServletPath();
+        Map<String, Object> user = currentUser(req);
         if ("/dashboard".equals(servletPath) || "/pms".equals(servletPath)) {
-            resp.sendRedirect(req.getContextPath() + "/pms.html");
+            if (user == null) {
+                resp.sendRedirect(req.getContextPath() + "/login.html");
+                return;
+            }
+            boolean isAdmin = "ADMIN".equalsIgnoreCase(String.valueOf(user.get("roleCode")));
+            resp.sendRedirect(req.getContextPath() + (isAdmin ? "/admin.html" : "/reception.html"));
             return;
         }
 
         String path = req.getPathInfo() == null ? "" : req.getPathInfo();
-        Map<String, Object> user = currentUser(req);
 
         try {
             if ("/state".equals(path) || path.isEmpty() || "/".equals(path)) {
@@ -119,7 +123,6 @@ public class HotelPMSServlet extends HttpServlet {
                             JsonUtil.numInt(body, "adults", 2),
                             JsonUtil.numInt(body, "children", 0),
                             JsonUtil.numDouble(body, "deposit", 0),
-                            JsonUtil.str(body, "promoCode", ""),
                             JsonUtil.str(body, "specialRequests", ""),
                             actorId, actor, ip);
                     JsonUtil.sendMessage(resp, "Đã tạo đơn đặt phòng " + created.get("bookingCode"), created);
@@ -200,7 +203,7 @@ public class HotelPMSServlet extends HttpServlet {
                     return;
                 }
                 case "/rooms/status": {
-                    if (!hasModuleAccess(user, "rooms") && !hasModuleAccess(user, "housekeeping")) {
+                    if (!hasModuleAccess(user, "rooms")) {
                         JsonUtil.sendError(resp, HttpServletResponse.SC_FORBIDDEN, "Không có quyền cập nhật trạng thái phòng.");
                         return;
                     }
@@ -211,35 +214,6 @@ public class HotelPMSServlet extends HttpServlet {
                             JsonUtil.str(body, "notes", ""),
                             actorId, actor, ip);
                     JsonUtil.sendMessage(resp, "Đã cập nhật trạng thái phòng.", null);
-                    return;
-                }
-                case "/housekeeping/create": {
-                    if (!hasModuleAccess(user, "housekeeping")) {
-                        JsonUtil.sendError(resp, HttpServletResponse.SC_FORBIDDEN, "Không có quyền giao việc buồng phòng.");
-                        return;
-                    }
-                    dao.createHousekeepingTask(
-                            JsonUtil.numInt(body, "roomId", 0),
-                            JsonUtil.numInt(body, "assignedTo", 5),
-                            JsonUtil.str(body, "taskType", "CHECKOUT_CLEAN"),
-                            JsonUtil.str(body, "priority", "NORMAL"),
-                            actorId, actor, ip);
-                    JsonUtil.sendMessage(resp, "Đã tạo phiếu phân công buồng phòng.", null);
-                    return;
-                }
-                case "/housekeeping/update": {
-                    if (!hasModuleAccess(user, "housekeeping")) {
-                        JsonUtil.sendError(resp, HttpServletResponse.SC_FORBIDDEN, "Không có quyền cập nhật buồng phòng.");
-                        return;
-                    }
-                    dao.updateHousekeepingTask(
-                            JsonUtil.numInt(body, "taskId", 0),
-                            JsonUtil.str(body, "taskStatus", "COMPLETED"),
-                            JsonUtil.str(body, "minibarConsumed", "Không sử dụng"),
-                            JsonUtil.numDouble(body, "minibarCharge", 0),
-                            JsonUtil.str(body, "lostAndFound", "Không có"),
-                            actorId, actor, ip);
-                    JsonUtil.sendMessage(resp, "Đã cập nhật tiến độ buồng phòng.", null);
                     return;
                 }
                 case "/customers/create": {
@@ -257,6 +231,18 @@ public class HotelPMSServlet extends HttpServlet {
                             JsonUtil.str(body, "preferences", ""),
                             actorId, actor, ip);
                     JsonUtil.sendMessage(resp, "Đã thêm hồ sơ khách hàng mới.", null);
+                    return;
+                }
+                case "/feedbacks/status": {
+                    if (!hasModuleAccess(user, "crm")) {
+                        JsonUtil.sendError(resp, HttpServletResponse.SC_FORBIDDEN, "Không có quyền xử lý đánh giá & phản hồi.");
+                        return;
+                    }
+                    dao.updateFeedbackStatus(
+                            JsonUtil.numInt(body, "feedbackId", 0),
+                            JsonUtil.str(body, "status", "RESOLVED"),
+                            actorId, actor, ip);
+                    JsonUtil.sendMessage(resp, "Đã cập nhật trạng thái phản hồi khách hàng.", null);
                     return;
                 }
                 case "/services/add": {
@@ -283,63 +269,6 @@ public class HotelPMSServlet extends HttpServlet {
                             JsonUtil.str(body, "paymentMethod", "BANK_TRANSFER"),
                             actorId, actor, ip);
                     JsonUtil.sendMessage(resp, "Đã xác nhận thanh toán đủ hóa đơn.", null);
-                    return;
-                }
-                case "/pricing/seasonal/create": {
-                    if (!hasModuleAccess(user, "pricing")) {
-                        JsonUtil.sendError(resp, HttpServletResponse.SC_FORBIDDEN, "Không có quyền cấu hình giá theo mùa.");
-                        return;
-                    }
-                    dao.createSeasonalPricing(
-                            JsonUtil.str(body, "seasonName", ""),
-                            JsonUtil.str(body, "seasonType", "SEASONAL"),
-                            JsonUtil.str(body, "startDate", ""),
-                            JsonUtil.str(body, "endDate", ""),
-                            JsonUtil.numDouble(body, "multiplier", 1.2),
-                            JsonUtil.numDouble(body, "surcharge", 0),
-                            actorId, actor, ip);
-                    JsonUtil.sendMessage(resp, "Đã lưu chính sách giá theo mùa.", null);
-                    return;
-                }
-                case "/pricing/promotions/create": {
-                    if (!hasModuleAccess(user, "pricing")) {
-                        JsonUtil.sendError(resp, HttpServletResponse.SC_FORBIDDEN, "Không có quyền tạo mã khuyến mãi.");
-                        return;
-                    }
-                    dao.createPromotion(
-                            JsonUtil.str(body, "promoCode", ""),
-                            JsonUtil.str(body, "promoName", ""),
-                            JsonUtil.str(body, "promoType", "PERCENT"),
-                            JsonUtil.numDouble(body, "discountValue", 10),
-                            JsonUtil.numDouble(body, "minOrderValue", 0),
-                            JsonUtil.str(body, "validFrom", ""),
-                            JsonUtil.str(body, "validTo", ""),
-                            JsonUtil.numInt(body, "usageLimit", 50),
-                            actorId, actor, ip);
-                    JsonUtil.sendMessage(resp, "Đã tạo mã khuyến mãi mới.", null);
-                    return;
-                }
-                case "/hr/clockin": {
-                    if (!hasModuleAccess(user, "hr") && !hasModuleAccess(user, "admin")) {
-                        JsonUtil.sendError(resp, HttpServletResponse.SC_FORBIDDEN, "Không có quyền chấm công nhân sự.");
-                        return;
-                    }
-                    dao.clockInEmployee(JsonUtil.numInt(body, "employeeId", 0), actorId, actor, ip);
-                    JsonUtil.sendMessage(resp, "Đã ghi nhận chấm công ca trực.", null);
-                    return;
-                }
-                case "/inventory/adjust": {
-                    if (!hasModuleAccess(user, "inventory")) {
-                        JsonUtil.sendError(resp, HttpServletResponse.SC_FORBIDDEN, "Không có quyền xuất/nhập kho.");
-                        return;
-                    }
-                    dao.adjustInventoryStock(
-                            JsonUtil.numInt(body, "itemId", 0),
-                            JsonUtil.str(body, "txType", "IMPORT"),
-                            JsonUtil.numInt(body, "quantity", 10),
-                            JsonUtil.str(body, "note", ""),
-                            actorId, actor, ip);
-                    JsonUtil.sendMessage(resp, "Đã cập nhật tồn kho vật tư.", null);
                     return;
                 }
                 case "/admin/config": {

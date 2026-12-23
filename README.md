@@ -10,10 +10,21 @@
 - `build/classes`: Thư mục biên dịch của Eclipse (không theo dõi trong Git).
 - `database`: Kịch bản khởi tạo CSDL MySQL 8.0.
 
-## Chức năng chính
-- **Cổng khách hàng (`index.html`):** Giới thiệu 5 hạng phòng, dịch vụ, vị trí, kiểm tra phòng trống theo ngày và đặt phòng trực tuyến (`POST /api/public/book`).
-- **Tra cứu & Hủy đặt phòng không cần tài khoản (`lookup.html`):** Tra cứu trạng thái đơn, số phòng, dịch vụ phát sinh, điểm hạng thành viên bằng Mã đơn + SĐT (`GET /api/public/booking-lookup`) và tự hủy miễn phí trước 48 giờ (`POST /api/public/booking-cancel`).
-- **Cổng quản trị PMS 12 phân hệ (`login.html` → `pms.html`):** Đăng nhập session với mật khẩu băm SHA-256, phân quyền 5 vai trò (Admin, Manager, Receptionist, Housekeeping, Accountant), Check-in/Check-out xuất hóa đơn VAT 8%, buồng phòng, CRM, dịch vụ, giá theo mùa & khuyến mãi, nhân sự chấm công, kho vật tư, báo cáo doanh thu Chart.js từ SQL thật, nhật ký hệ thống và sao lưu `.sql` bằng `mysqldump`.
+## Chức năng chính (3 nhóm vai trò: Khách hàng · Lễ tân · Quản trị hệ thống)
+- **Cổng khách hàng (`index.html`):** Giới thiệu 5 hạng phòng & hình ảnh Khách sạn An Tràm, dịch vụ, kiểm tra phòng trống theo ngày, đặt phòng trực tuyến có xem trước ảnh từng phòng (`POST /api/public/book`), và gửi/xem đánh giá & phản hồi (`POST /api/public/feedback`).
+- **Tra cứu & Hủy đặt phòng (`lookup.html`):** Tra cứu trạng thái đơn, số phòng, dịch vụ phát sinh, điểm hạng thành viên bằng Mã đơn + SĐT (`GET /api/public/booking-lookup`) hoặc đăng nhập tài khoản khách hàng (`khach01`, `khach02`, `khach03`), tự hủy miễn phí trước 48 giờ (`POST /api/public/booking-cancel`).
+- **Cổng Lễ tân (`login.html` → `reception.html`):** Riêng cho vai trò `RECEPTIONIST` (`letan01`/`letan02`) với 6 phân hệ nghiệp vụ quầy lễ tân: Đặt phòng, Check-in/Check-out xuất hóa đơn VAT 8%, Phòng & Sơ đồ 4 tầng, Khách hàng CRM & xử lý đánh giá/phản hồi, Dịch vụ phát sinh, Thanh toán & Hóa đơn.
+- **Cổng Quản trị hệ thống (`login.html` → `admin.html`):** Riêng cho vai trò `ADMIN` (`admin`) gồm 4 phân hệ quản trị độc lập: Tổng quan & Ma trận phân quyền, Tài khoản & Nhân sự, Cấu hình hệ thống & Sao lưu MySQL `.sql`, và Nhật ký hoạt động (Audit Logs). Hai cổng được tách riêng hoàn toàn và chặn truy cập chéo ở tầng `AuthFilter` + `HotelPMSServlet`.
+
+## Tài khoản hệ thống (đồng bộ 3 nhóm vai trò — không dùng số liệu giao dịch ảo)
+| Nhóm vai trò | Tài khoản | Mật khẩu | Họ tên | Ghi chú |
+|---|---|---|---|---|
+| **Khách hàng** | `khach01` | `123456` | Phạm Nhật Minh | SĐT `0909123456` (bắt đầu từ 0 điểm, tích lũy theo đơn thật) |
+| **Khách hàng** | `khach02` | `123456` | Lê Hoàng Lan Anh | SĐT `0918234567` (bắt đầu từ 0 điểm, tích lũy theo đơn thật) |
+| **Khách hàng** | `khach03` | `123456` | Trần Đức Thắng | SĐT `0935118822` (bắt đầu từ 0 điểm, tích lũy theo đơn thật) |
+| **Lễ tân** | `letan01` | `letan123` | Trần Thị Mai Hương | Trưởng ca Lễ tân · Ca Sáng (`06:00–14:00`) → `reception.html` |
+| **Lễ tân** | `letan02` | `letan123` | Lê Quốc Bảo | Nhân viên Lễ tân · Ca Chiều (`14:00–22:00`) → `reception.html` |
+| **Quản trị hệ thống** | `admin` | `admin123` | Nguyễn Minh Hoàng | Quản trị hệ thống, cấu hình & sao lưu CSDL → `admin.html` |
 
 ## Yêu cầu môi trường (bắt buộc đúng phiên bản)
 - **JDK:** 17 trở lên *(khuyến nghị JDK 17 LTS hoặc JDK 21)*.
@@ -29,7 +40,7 @@
 2. **Nạp cơ sở dữ liệu vào MySQL Workbench 8.0 CE:**
    - Mở **File → Open SQL Script...**, chọn **1 trong 2** tệp trong thư mục `database/`:
      - `database/hotel_pms_db_workbench_export.sql`: bản xuất đầy đủ (*Self-Contained Dump*) mới nhất từ máy trưởng nhóm (đã bỏ `DEFINER=` để mọi tài khoản MySQL nạp không lỗi quyền).
-     - `database/hotel_management_mysql8.sql`: bản cấu trúc 20 bảng + view + dữ liệu mẫu sạch ban đầu.
+     - `database/hotel_management_mysql8.sql`: bản cấu trúc 14 bảng + 1 view + dữ liệu mẫu sạch ban đầu.
    - Bấm biểu tượng tia sét **Execute** → **Refresh** cột `Schemas` để thấy `hotel_pms_db`.
 3. **Cấu hình mật khẩu MySQL (nếu máy bạn khác `root` / `123456`):**
    - Sao chép `src/main/java/dal/db.properties.example` thành `src/main/java/dal/db.properties` và sửa `db.password` *(tệp này đã có trong `.gitignore` nên không xung đột Git với thành viên khác)*.
@@ -42,7 +53,9 @@
 ## Đường dẫn sau khi chạy
 - **Trang khách hàng:** `http://localhost:8080/HotelManagementWeb/`
 - **Tra cứu & Hủy đặt phòng:** `http://localhost:8080/HotelManagementWeb/lookup.html`
-- **Đăng nhập PMS quản trị:** `http://localhost:8080/HotelManagementWeb/login.html`
+- **Đăng nhập / Đăng ký:** `http://localhost:8080/HotelManagementWeb/login.html`
+- **Cổng Lễ tân (Front Desk):** `http://localhost:8080/HotelManagementWeb/reception.html`
+- **Cổng Quản trị hệ thống (Admin):** `http://localhost:8080/HotelManagementWeb/admin.html`
 
 ## Xử lý nhanh 5 lỗi hay gặp khi kéo về Eclipse
 | Lỗi gặp phải | Cách sửa |

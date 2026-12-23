@@ -13,6 +13,7 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 @WebServlet(urlPatterns = {"/api/public/*"})
@@ -29,8 +30,17 @@ public class PublicHotelServlet extends HttpServlet {
                         dao.getSystemConfigs(),
                         dao.listRoomTypes(),
                         dao.listRooms(),
-                        dao.listServiceCatalog());
+                        dao.listServiceCatalog(),
+                        dao.listFeedbacks(),
+                        dao.getFeedbackSummary());
                 JsonUtil.sendOk(resp, overview);
+                return;
+            }
+            if ("/feedbacks".equals(path)) {
+                Map<String, Object> payload = new LinkedHashMap<>();
+                payload.put("summary", dao.getFeedbackSummary());
+                payload.put("items", dao.listFeedbacks());
+                JsonUtil.sendOk(resp, payload);
                 return;
             }
             if ("/search-rooms".equals(path)) {
@@ -111,7 +121,6 @@ public class PublicHotelServlet extends HttpServlet {
                 int adults = paramInt(req, body, "adults", 2);
                 int children = paramInt(req, body, "children", 0);
                 String notes = param(req, body, "specialRequests", "");
-                String promoCode = param(req, body, "promoCode", "");
 
                 if (fullName.isEmpty()) {
                     JsonUtil.sendError(resp, HttpServletResponse.SC_BAD_REQUEST, "Vui lòng nhập họ tên người đặt phòng.");
@@ -128,7 +137,7 @@ public class PublicHotelServlet extends HttpServlet {
 
                 Map<String, Object> result = dao.createPublicBooking(
                         fullName, phone, email, idCard, roomTypeId, requestedRoomId, checkIn, checkOut,
-                        adults, children, notes, promoCode, req.getRemoteAddr());
+                        adults, children, notes, req.getRemoteAddr());
                 JsonUtil.sendMessage(resp, "Yêu cầu đặt phòng đã được ghi nhận vào hệ thống.", result);
             } catch (IllegalArgumentException | IllegalStateException e) {
                 JsonUtil.sendError(resp, HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
@@ -154,6 +163,26 @@ public class PublicHotelServlet extends HttpServlet {
                 JsonUtil.sendError(resp, HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
             } catch (Exception e) {
                 JsonUtil.sendError(resp, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Không thể hủy đơn đặt phòng: " + e.getMessage());
+            }
+            return;
+        }
+        if ("/feedback".equals(path)) {
+            try {
+                String ct = req.getContentType() == null ? "" : req.getContentType().toLowerCase();
+                JsonObject body = ct.contains("application/json") ? JsonUtil.readBody(req) : new JsonObject();
+                String fullName = param(req, body, "fullName", "");
+                String phone = param(req, body, "phone", "");
+                int rating = paramInt(req, body, "rating", 5);
+                String comment = param(req, body, "comment", "");
+                String specialRequest = param(req, body, "specialRequest", "");
+
+                Map<String, Object> created = dao.createPublicFeedback(
+                        fullName, phone, rating, comment, specialRequest, req.getRemoteAddr());
+                JsonUtil.sendMessage(resp, "Cảm ơn bạn đã gửi đánh giá & phản hồi cho Khách sạn An Tràm!", created);
+            } catch (IllegalArgumentException | IllegalStateException e) {
+                JsonUtil.sendError(resp, HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
+            } catch (Exception e) {
+                JsonUtil.sendError(resp, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Không thể lưu đánh giá: " + e.getMessage());
             }
             return;
         }
